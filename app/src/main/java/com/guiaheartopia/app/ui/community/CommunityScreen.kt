@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -40,14 +42,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.DrawStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.FontFamily
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.painterResource
@@ -55,13 +62,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.guiaheartopia.app.R
 import com.guiaheartopia.app.data.SkyCatalog
-import com.guiaheartopia.app.domain.Countries
 import com.guiaheartopia.app.domain.DexSchedule
 import com.guiaheartopia.app.domain.ResourceCalendar
 import com.guiaheartopia.app.domain.SkyKind
 import com.guiaheartopia.app.domain.SkyWeatherGameDay
 import com.guiaheartopia.app.domain.climateDisplay
-import com.guiaheartopia.app.ui.components.PickerField
 import com.guiaheartopia.app.ui.contentRevision
 import java.time.LocalDate
 import java.time.YearMonth
@@ -74,10 +79,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CommunityScreen(
-    countryId: String,
     zoneId: String,
-    regionKey: String = "",
-    onRegion: (String, String, String) -> Unit,
     onBack: () -> Unit = {},
     savedCommunityName: String? = null,
     onSaveCommunityName: (String) -> Unit = {},
@@ -88,9 +90,7 @@ fun CommunityScreen(
     val graphicsLayer = rememberGraphicsLayer()
     val revision = contentRevision()
 
-    val country = Countries.byId(countryId)
-    val chosenZone = Countries.zone(country.id, zoneId, regionKey)
-    val safeZone = chosenZone.zoneId
+    val safeZone = zoneId
     val zone: ZoneId = DexSchedule.zoneOf(safeZone)
 
     val sky = remember(revision, safeZone) { SkyCatalog.load(context, safeZone) }
@@ -102,12 +102,11 @@ fun CommunityScreen(
         mutableStateOf((savedCommunityName ?: CommunityNameStore.load(context)).take(CommunityNameStore.MAX_NAME_LENGTH))
     }
 
-    var monthToken by rememberSaveable { mutableStateOf(YearMonth.now(zone).toString()) }
-    var selectedToken by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedOffset by rememberSaveable { mutableStateOf(0) }
 
     val today = LocalDate.now(zone)
-    val selected = selectedToken?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: today
-    val month = runCatching { YearMonth.parse(monthToken) }.getOrElse { YearMonth.from(selected) }
+    val selected = if (selectedOffset == 1) today.plusDays(1) else today
+    val month = YearMonth.from(selected)
     val dateText = remember(selected) {
         val formatter = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale("es", "ES"))
         selected.format(formatter).replaceFirstChar { it.uppercase() }
@@ -143,25 +142,6 @@ fun CommunityScreen(
                 style = MaterialTheme.typography.bodySmall,
             )
 
-            PickerField(
-                label = "País",
-                value = country.name,
-                options = Countries.all.map { it.id to it.name },
-                onPick = { id ->
-                    val next = Countries.byId(id).zones.first()
-                    onRegion(id, next.zoneId, next.key)
-                },
-            )
-            PickerField(
-                label = if (country.zones.size > 1) "Estado o región" else "Zona horaria",
-                value = chosenZone.label,
-                options = country.zones.map { it.key to it.label },
-                onPick = { key ->
-                    val next = country.zones.first { it.key == key }
-                    onRegion(country.id, next.zoneId, next.key)
-                },
-            )
-
             // Selector de plantilla
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 CommunityCardMode.entries.forEachIndexed { index, mode ->
@@ -191,22 +171,9 @@ fun CommunityScreen(
                 shape = RoundedCornerShape(16.dp),
             )
 
-            if (selectedMode == CommunityCardMode.DAILY) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { selectedToken = selected.minusDays(1).toString() }) { Text("Día anterior") }
-                    TextButton(onClick = { selectedToken = selected.plusDays(1).toString() }) { Text("Día siguiente") }
-                    TextButton(onClick = { selectedToken = today.toString(); monthToken = YearMonth.from(today).toString() }) { Text("Volver a hoy") }
-                }
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    TextButton(onClick = { monthToken = month.minusMonths(1).toString() }) { Text("Mes anterior") }
-                    Text(
-                        remember(month) { CommunityCalendarGridTitle(month) },
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    TextButton(onClick = { monthToken = month.plusMonths(1).toString() }) { Text("Mes siguiente") }
-                }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { selectedOffset = 0 }, enabled = selectedOffset != 0) { Text("Hoy") }
+                TextButton(onClick = { selectedOffset = 1 }, enabled = selectedOffset != 1) { Text("Mañana") }
             }
 
             // Lienzo capturable en alta nitidez (proporción 4:5 ideal para WhatsApp)
@@ -226,7 +193,10 @@ fun CommunityScreen(
                     CommunityCardMode.DAILY -> DailyReportCard(
                         dateText = dateText,
                         weather = selectedWeather,
-                        spots = listOf(resourceLabel(resource.liuliu), resourceLabel(resource.flurita)),
+                        spots = listOf(
+                            "Árbol de liuliu" to resourceLabel(resource.liuliu),
+                            "Cristal de fluorita" to resourceLabel(resource.flurita),
+                        ),
                         communityName = communityName,
                     )
                     CommunityCardMode.MONTHLY -> MonthlyCalendarCard(
@@ -319,64 +289,116 @@ enum class WeatherTheme(
     ),
 }
 
+private val CommunityFont = FontFamily(Font(R.font.nunito))
+
 @OptIn(ExperimentalTextApi::class)
 @Composable
-private fun CommunityNameText(name: String, accent: Color, modifier: Modifier = Modifier) {
-    if (name.isBlank()) return
-    Text(
-        text = name,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 44.dp),
+private fun OutlinedTitleText(
+    text: String,
+    fill: Color,
+    outline: Color,
+    fontSizeSp: Int,
+    modifier: Modifier = Modifier,
+    maxLines: Int = 2,
+) {
+    val outlinePx = LocalDensity.current.run { 3.dp.toPx() }
+    val style = TextStyle(
+        fontFamily = CommunityFont,
+        fontWeight = FontWeight.Black,
+        fontSize = fontSizeSp.sp,
         textAlign = TextAlign.Center,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        style = MaterialTheme.typography.headlineMedium.copy(
-            brush = Brush.horizontalGradient(
-                listOf(accent, Color(0xFFF72585), Color(0xFFFFD166), accent),
-            ),
-            fontWeight = FontWeight.Black,
-        ),
     )
-}
-
-@Composable
-private fun SpotNumberBox(text: String, modifier: Modifier) {
-    Surface(
-        modifier = modifier,
-        color = Color.White.copy(alpha = 0.62f),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.85f)),
-    ) {
+    Box(modifier = modifier) {
         Text(
             text = text,
-            modifier = Modifier.padding(horizontal = 15.dp, vertical = 7.dp),
-            textAlign = TextAlign.Center,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 14.sp,
-            color = Color(0xFF1F2937),
-            maxLines = 1,
+            style = style.copy(
+                color = outline,
+                drawStyle = DrawStyle.Stroke(width = outlinePx),
+            ),
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = text,
+            style = style.copy(color = fill),
+            maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
+@OptIn(ExperimentalTextApi::class)
 @Composable
-private fun WeatherInfoPill(dateText: String, weather: WeatherTheme, modifier: Modifier) {
+private fun CommunityNameText(name: String, modifier: Modifier = Modifier) {
+    if (name.isBlank()) return
+    OutlinedTitleText(
+        text = name,
+        fill = Color(0xFFFFF3C4),
+        outline = Color(0xFF5B3A29),
+        fontSizeSp = 22,
+        modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp),
+    )
+}
+
+@Composable
+private fun ResourceCallout(name: String, place: String, modifier: Modifier) {
     Surface(
         modifier = modifier,
-        color = Color.White.copy(alpha = 0.54f),
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.75f)),
+        color = Color(0xFFFFF3C4),
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(2.dp, Color(0xFF8A5A2B)),
+        shadowElevation = 3.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = name,
+                fontFamily = CommunityFont,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 16.sp,
+                color = Color(0xFF5B3A29),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.width(8.dp))
+            Surface(
+                color = Color(0xFFF2B233),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, Color(0xFF8A5A2B)),
+            ) {
+                Text(
+                    text = place,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                    fontFamily = CommunityFont,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 13.sp,
+                    color = Color(0xFF5B3A29),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeatherBadge(weather: WeatherTheme, modifier: Modifier) {
+    Surface(
+        modifier = modifier,
+        color = Color(0xFFFFF3C4).copy(alpha = 0.94f),
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(2.dp, Color(0xFF8A5A2B)),
+        shadowElevation = 2.dp,
     ) {
         Text(
-            text = "$dateText · ${weather.emoji} ${weather.label}",
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            fontWeight = FontWeight.Bold,
-            fontSize = 11.sp,
-            color = Color(0xFF1F2937),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            text = "${weather.label} ${weather.emoji}",
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+            fontFamily = CommunityFont,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 14.sp,
+            color = Color(0xFF5B3A29),
         )
     }
 }
@@ -385,7 +407,7 @@ private fun WeatherInfoPill(dateText: String, weather: WeatherTheme, modifier: M
 private fun DailyReportCard(
     dateText: String,
     weather: WeatherTheme,
-    spots: List<String>,
+    spots: List<Pair<String, String>>,
     communityName: String,
 ) {
     Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(weather.gradient))) {
@@ -397,35 +419,44 @@ private fun DailyReportCard(
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
             )
-            Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.12f)))
+            Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.10f)))
         }
 
-        WeatherInfoPill(
-            dateText = dateText,
-            weather = weather,
-            modifier = Modifier.align(Alignment.TopStart).padding(16.dp),
+        OutlinedTitleText(
+            text = "REPORTE DIARIO · HEARTOPIA",
+            fill = Color(0xFFFFF3C4),
+            outline = Color(0xFF5B3A29),
+            fontSizeSp = 22,
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(top = 14.dp),
         )
-
+        OutlinedTitleText(
+            text = dateText,
+            fill = Color(0xFFFFF3C4),
+            outline = Color(0xFF5B3A29),
+            fontSizeSp = 32,
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(top = 54.dp),
+        )
+        WeatherBadge(
+            weather = weather,
+            modifier = Modifier.align(Alignment.TopEnd).padding(14.dp),
+        )
         CommunityNameText(
             name = communityName,
-            accent = weather.accent,
-            modifier = Modifier.align(Alignment.TopCenter).padding(vertical = 8.dp),
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = 116.dp),
         )
 
-        spots.getOrNull(0)?.let { liuliu ->
-            SpotNumberBox(
-                text = liuliu,
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = 150.dp, top = 36.dp),
+        spots.getOrNull(0)?.let { (name, place) ->
+            ResourceCallout(
+                name = name,
+                place = place,
+                modifier = Modifier.align(Alignment.CenterStart).padding(start = 140.dp, top = 36.dp),
             )
         }
-        spots.getOrNull(1)?.let { fluorita ->
-            SpotNumberBox(
-                text = fluorita,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 72.dp, bottom = 158.dp),
+        spots.getOrNull(1)?.let { (name, place) ->
+            ResourceCallout(
+                name = name,
+                place = place,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 72.dp, bottom = 150.dp),
             )
         }
     }
@@ -466,7 +497,6 @@ private fun MonthlyCalendarCard(
 
         CommunityNameText(
             name = communityName,
-            accent = accent,
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
 
@@ -532,8 +562,8 @@ private fun MonthlyCalendarCard(
 
 private fun resourceLabel(raw: String?): String = when {
     raw == null -> ResourceCalendar.label(null)
-    raw.toIntOrNull() != null -> raw.toInt().coerceIn(1, 12).toString().padStart(2, '0')
-    else -> ResourceCalendar.label(raw)
+    raw.toIntOrNull() != null -> "(Parcela ${raw.toInt().coerceIn(1, 12).toString().padStart(2, '0')})"
+    else -> "(${ResourceCalendar.label(raw)})"
 }
 
 private fun CommunityCalendarGridTitle(month: YearMonth): String {

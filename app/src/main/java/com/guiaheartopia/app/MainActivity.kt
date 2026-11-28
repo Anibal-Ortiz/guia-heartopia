@@ -914,12 +914,7 @@ private fun AppScaffold(
             }
             composable("comunidad") {
                 CommunityScreen(
-                    countryId = ui.profile.countryId,
                     zoneId = ui.profile.zoneId,
-                    regionKey = ui.profile.regionKey,
-                    onRegion = { country, zone, region ->
-                        vm.updateRegion(country, zone, regionKey = region)
-                    },
                     onBack = { nav.popBackStack() },
                 )
             }
