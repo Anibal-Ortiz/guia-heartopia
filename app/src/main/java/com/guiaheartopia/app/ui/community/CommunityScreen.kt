@@ -1,6 +1,7 @@
 package com.guiaheartopia.app.ui.community
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -44,6 +45,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -308,8 +312,10 @@ private fun OutlinedTitleText(
         textAlign = TextAlign.Center,
     )
     val outlineOffsets = listOf(
-        -2.dp to 0.dp, 2.dp to 0.dp, 0.dp to -2.dp, 0.dp to 2.dp,
-        -2.dp to -2.dp, 2.dp to -2.dp, -2.dp to 2.dp, 2.dp to 2.dp,
+        -3.dp to 0.dp, 3.dp to 0.dp, 0.dp to -3.dp, 0.dp to 3.dp,
+        -3.dp to -3.dp, 3.dp to -3.dp, -3.dp to 3.dp, 3.dp to 3.dp,
+        -2.dp to -3.dp, 2.dp to -3.dp, -2.dp to 3.dp, 2.dp to 3.dp,
+        -3.dp to -2.dp, 3.dp to -2.dp, -3.dp to 2.dp, 3.dp to 2.dp,
     )
     Box(modifier = modifier) {
         outlineOffsets.forEach { (dx, dy) ->
@@ -353,14 +359,14 @@ private fun ResourceCallout(name: String, place: String, modifier: Modifier) {
         shadowElevation = 3.dp,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = name,
                 fontFamily = CommunityFont,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 16.sp,
+                fontSize = 13.sp,
                 color = Color(0xFF5B3A29),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -373,10 +379,10 @@ private fun ResourceCallout(name: String, place: String, modifier: Modifier) {
             ) {
                 Text(
                     text = place,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                     fontFamily = CommunityFont,
                     fontWeight = FontWeight.Black,
-                    fontSize = 13.sp,
+                    fontSize = 11.sp,
                     color = Color(0xFF5B3A29),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -400,7 +406,7 @@ private fun WeatherBadge(weather: WeatherTheme, modifier: Modifier) {
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
             fontFamily = CommunityFont,
             fontWeight = FontWeight.ExtraBold,
-            fontSize = 14.sp,
+            fontSize = 12.sp,
             color = Color(0xFF5B3A29),
         )
     }
@@ -425,25 +431,52 @@ private fun DailyReportCard(
             Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.10f)))
         }
 
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val brown = Color(0xFF5B3A29)
+            val dash = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()))
+            val dashed = Stroke(width = 3.dp.toPx(), pathEffect = dash)
+            val solid = Stroke(width = 3.dp.toPx())
+
+            val liuliuEnd = androidx.compose.ui.geometry.Offset(size.width * 0.34f, size.height * 0.50f)
+            val liuliuPath = Path().apply {
+                moveTo(size.width * 0.56f, size.height * 0.36f)
+                quadraticBezierTo(size.width * 0.50f, size.height * 0.43f, liuliuEnd.x, liuliuEnd.y)
+            }
+            drawPath(liuliuPath, brown, style = dashed)
+            drawLine(brown, liuliuEnd, liuliuEnd.copy(x = liuliuEnd.x - 14f, y = liuliuEnd.y - 8f), style = solid)
+            drawLine(brown, liuliuEnd, liuliuEnd.copy(x = liuliuEnd.x - 6f, y = liuliuEnd.y - 16f), style = solid)
+
+            val fluoritaEnd = androidx.compose.ui.geometry.Offset(size.width * 0.78f, size.height * 0.78f)
+            val fluoritaPath = Path().apply {
+                moveTo(size.width * 0.60f, size.height * 0.66f)
+                quadraticBezierTo(size.width * 0.72f, size.height * 0.70f, fluoritaEnd.x, fluoritaEnd.y)
+            }
+            drawPath(fluoritaPath, brown, style = dashed)
+            drawLine(brown, fluoritaEnd, fluoritaEnd.copy(x = fluoritaEnd.x + 12f, y = fluoritaEnd.y - 12f), style = solid)
+            drawLine(brown, fluoritaEnd, fluoritaEnd.copy(x = fluoritaEnd.x + 2f, y = fluoritaEnd.y - 18f), style = solid)
+        }
+
         // Posiciones calculadas como fracción de la tarjeta, copiadas de la referencia.
         OutlinedTitleText(
             text = "REPORTE DIARIO · HEARTOPIA",
             fill = Color(0xFFFFF3C4),
             outline = Color(0xFF5B3A29),
-            fontSizeSp = 22,
+            fontSizeSp = 18,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
+                .padding(horizontal = 56.dp)
                 .offset(y = maxHeight * 0.035f),
         )
         OutlinedTitleText(
             text = dateText,
             fill = Color(0xFFFFF3C4),
             outline = Color(0xFF5B3A29),
-            fontSizeSp = 30,
+            fontSizeSp = 23,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
+                .padding(horizontal = 48.dp)
                 .offset(y = maxHeight * 0.095f),
         )
         WeatherBadge(
@@ -466,6 +499,7 @@ private fun DailyReportCard(
                 place = place,
                 modifier = Modifier
                     .align(Alignment.TopStart)
+                    .width(maxWidth * 0.42f)
                     .offset(x = maxWidth * 0.40f, y = maxHeight * 0.285f),
             )
         }
@@ -475,6 +509,7 @@ private fun DailyReportCard(
                 place = place,
                 modifier = Modifier
                     .align(Alignment.TopStart)
+                    .width(maxWidth * 0.42f)
                     .offset(x = maxWidth * 0.52f, y = maxHeight * 0.59f),
             )
         }
