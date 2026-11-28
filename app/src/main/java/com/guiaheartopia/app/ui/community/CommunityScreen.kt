@@ -47,7 +47,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.Stroke
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -73,6 +73,7 @@ import com.guiaheartopia.app.domain.SkyWeatherGameDay
 import com.guiaheartopia.app.domain.climateDisplay
 import com.guiaheartopia.app.ui.contentRevision
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -293,6 +294,83 @@ enum class WeatherTheme(
     ),
 }
 
+private data class CountryClock(val flag: String, val name: String, val zoneId: String)
+
+private data class CountryClockRow(val flag: String, val name: String, val time: String)
+
+private val COUNTRY_CLOCKS = listOf(
+    CountryClock("🇲🇽", "México", "America/Mexico_City"),
+    CountryClock("🇬🇹", "Guatemala", "America/Guatemala"),
+    CountryClock("🇸🇻", "El Salvador", "America/El_Salvador"),
+    CountryClock("🇭🇳", "Honduras", "America/Tegucigalpa"),
+    CountryClock("🇳🇮", "Nicaragua", "America/Managua"),
+    CountryClock("🇨🇷", "Costa Rica", "America/Costa_Rica"),
+    CountryClock("🇵🇦", "Panamá", "America/Panama"),
+    CountryClock("🇨🇺", "Cuba", "America/Havana"),
+    CountryClock("🇩🇴", "R. Dominicana", "America/Santo_Domingo"),
+    CountryClock("🇵🇷", "Puerto Rico", "America/Puerto_Rico"),
+    CountryClock("🇨🇴", "Colombia", "America/Bogota"),
+    CountryClock("🇻🇪", "Venezuela", "America/Caracas"),
+    CountryClock("🇪🇨", "Ecuador", "America/Guayaquil"),
+    CountryClock("🇵🇪", "Perú", "America/Lima"),
+    CountryClock("🇧🇴", "Bolivia", "America/La_Paz"),
+    CountryClock("🇵🇾", "Paraguay", "America/Asuncion"),
+    CountryClock("🇦🇷", "Argentina", "America/Argentina/Buenos_Aires"),
+    CountryClock("🇺🇾", "Uruguay", "America/Montevideo"),
+    CountryClock("🇨🇱", "Chile", "America/Santiago"),
+    CountryClock("🇧🇷", "Brasil", "America/Sao_Paulo"),
+    CountryClock("🇪🇸", "España", "Europe/Madrid"),
+)
+
+@Composable
+private fun CountryTimeLegend(modifier: Modifier = Modifier) {
+    val clockFormat = remember { DateTimeFormatter.ofPattern("HH:mm") }
+    val rows = remember(clockFormat) {
+        COUNTRY_CLOCKS.map { entry ->
+            val zone = runCatching { ZoneId.of(entry.zoneId) }.getOrElse { DexSchedule.zoneOf(entry.zoneId) }
+            CountryClockRow(entry.flag, entry.name, LocalTime.now(zone).format(clockFormat))
+        }
+    }
+    val columns = rows.chunked((rows.size + 2) / 3)
+    Surface(
+        modifier = modifier,
+        color = Color.Black.copy(alpha = 0.42f),
+        shape = RoundedCornerShape(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            columns.forEach { column ->
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(1.dp),
+                ) {
+                    column.forEach { row ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "${row.flag} ${row.name}",
+                                modifier = Modifier.weight(1f),
+                                fontFamily = CommunityFont,
+                                fontSize = 6.sp,
+                                color = Color(0xFFFFF3C4),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = row.time,
+                                fontSize = 6.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFFFF3C4),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 private val CommunityFont = FontFamily(Font(R.font.nunito))
 
 @OptIn(ExperimentalTextApi::class)
@@ -435,7 +513,7 @@ private fun DailyReportCard(
             val brown = Color(0xFF5B3A29)
             val dash = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()))
             val dashed = Stroke(width = 3.dp.toPx(), pathEffect = dash)
-            val solid = Stroke(width = 3.dp.toPx())
+            val solidWidth = 3.dp.toPx()
 
             val liuliuEnd = androidx.compose.ui.geometry.Offset(size.width * 0.34f, size.height * 0.50f)
             val liuliuPath = Path().apply {
@@ -443,8 +521,8 @@ private fun DailyReportCard(
                 quadraticBezierTo(size.width * 0.50f, size.height * 0.43f, liuliuEnd.x, liuliuEnd.y)
             }
             drawPath(liuliuPath, brown, style = dashed)
-            drawLine(brown, liuliuEnd, liuliuEnd.copy(x = liuliuEnd.x - 14f, y = liuliuEnd.y - 8f), style = solid)
-            drawLine(brown, liuliuEnd, liuliuEnd.copy(x = liuliuEnd.x - 6f, y = liuliuEnd.y - 16f), style = solid)
+            drawLine(brown, liuliuEnd, liuliuEnd.copy(x = liuliuEnd.x - 14f, y = liuliuEnd.y - 8f), strokeWidth = solidWidth)
+            drawLine(brown, liuliuEnd, liuliuEnd.copy(x = liuliuEnd.x - 6f, y = liuliuEnd.y - 16f), strokeWidth = solidWidth)
 
             val fluoritaEnd = androidx.compose.ui.geometry.Offset(size.width * 0.78f, size.height * 0.78f)
             val fluoritaPath = Path().apply {
@@ -452,8 +530,8 @@ private fun DailyReportCard(
                 quadraticBezierTo(size.width * 0.72f, size.height * 0.70f, fluoritaEnd.x, fluoritaEnd.y)
             }
             drawPath(fluoritaPath, brown, style = dashed)
-            drawLine(brown, fluoritaEnd, fluoritaEnd.copy(x = fluoritaEnd.x + 12f, y = fluoritaEnd.y - 12f), style = solid)
-            drawLine(brown, fluoritaEnd, fluoritaEnd.copy(x = fluoritaEnd.x + 2f, y = fluoritaEnd.y - 18f), style = solid)
+            drawLine(brown, fluoritaEnd, fluoritaEnd.copy(x = fluoritaEnd.x + 12f, y = fluoritaEnd.y - 12f), strokeWidth = solidWidth)
+            drawLine(brown, fluoritaEnd, fluoritaEnd.copy(x = fluoritaEnd.x + 2f, y = fluoritaEnd.y - 18f), strokeWidth = solidWidth)
         }
 
         // Posiciones calculadas como fracción de la tarjeta, copiadas de la referencia.
@@ -513,6 +591,13 @@ private fun DailyReportCard(
                     .offset(x = maxWidth * 0.52f, y = maxHeight * 0.59f),
             )
         }
+
+        CountryTimeLegend(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, bottom = 26.dp),
+        )
     }
 }
 
