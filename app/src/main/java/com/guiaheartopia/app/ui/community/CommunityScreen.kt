@@ -44,19 +44,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.drawscope.DrawStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.ExperimentalTextApi
-import androidx.compose.ui.text.FontFamily
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.painterResource
@@ -303,23 +301,26 @@ private fun OutlinedTitleText(
     modifier: Modifier = Modifier,
     maxLines: Int = 2,
 ) {
-    val outlinePx = LocalDensity.current.run { 3.dp.toPx() }
     val style = TextStyle(
         fontFamily = CommunityFont,
         fontWeight = FontWeight.Black,
         fontSize = fontSizeSp.sp,
         textAlign = TextAlign.Center,
     )
+    val outlineOffsets = listOf(
+        -2.dp to 0.dp, 2.dp to 0.dp, 0.dp to -2.dp, 0.dp to 2.dp,
+        -2.dp to -2.dp, 2.dp to -2.dp, -2.dp to 2.dp, 2.dp to 2.dp,
+    )
     Box(modifier = modifier) {
-        Text(
-            text = text,
-            style = style.copy(
-                color = outline,
-                drawStyle = DrawStyle.Stroke(width = outlinePx),
-            ),
-            maxLines = maxLines,
-            overflow = TextOverflow.Ellipsis,
-        )
+        outlineOffsets.forEach { (dx, dy) ->
+            Text(
+                text = text,
+                style = style.copy(color = outline),
+                modifier = Modifier.offset(x = dx, y = dy),
+                maxLines = maxLines,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Text(
             text = text,
             style = style.copy(color = fill),
