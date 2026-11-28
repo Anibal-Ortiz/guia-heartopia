@@ -108,6 +108,11 @@ fun CommunityScreen(
     val today = LocalDate.now(zone)
     val selected = selectedToken?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: today
     val month = runCatching { YearMonth.parse(monthToken) }.getOrElse { YearMonth.from(selected) }
+    val dateText = remember(selected) {
+        val formatter = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale("es", "ES"))
+        selected.format(formatter).replaceFirstChar { it.uppercase() }
+    }
+
     val resource = remember(selected) { ResourceCalendar.on(selected) }
     val selectedWeather = remember(selected, safeZone, sky, zone) {
         weatherThemeFromSky(sky, selected, zone)
@@ -219,6 +224,7 @@ fun CommunityScreen(
             ) {
                 when (selectedMode) {
                     CommunityCardMode.DAILY -> DailyReportCard(
+                        dateText = dateText,
                         weather = selectedWeather,
                         spots = listOf(resourceLabel(resource.liuliu), resourceLabel(resource.flurita)),
                         communityName = communityName,
@@ -338,16 +344,37 @@ private fun CommunityNameText(name: String, accent: Color, modifier: Modifier = 
 private fun SpotNumberBox(text: String, modifier: Modifier) {
     Surface(
         modifier = modifier,
-        color = Color(0xFFFFD54F).copy(alpha = 0.94f),
-        shape = RoundedCornerShape(12.dp),
+        color = Color.White.copy(alpha = 0.62f),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.85f)),
     ) {
         Text(
             text = text,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 15.dp, vertical = 7.dp),
             textAlign = TextAlign.Center,
-            fontWeight = FontWeight.Black,
-            fontSize = 15.sp,
-            color = Color(0xFF3E2723),
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 14.sp,
+            color = Color(0xFF1F2937),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun WeatherInfoPill(dateText: String, weather: WeatherTheme, modifier: Modifier) {
+    Surface(
+        modifier = modifier,
+        color = Color.White.copy(alpha = 0.54f),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.75f)),
+    ) {
+        Text(
+            text = "$dateText · ${weather.emoji} ${weather.label}",
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            fontWeight = FontWeight.Bold,
+            fontSize = 11.sp,
+            color = Color(0xFF1F2937),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -356,6 +383,7 @@ private fun SpotNumberBox(text: String, modifier: Modifier) {
 
 @Composable
 private fun DailyReportCard(
+    dateText: String,
     weather: WeatherTheme,
     spots: List<String>,
     communityName: String,
@@ -372,10 +400,16 @@ private fun DailyReportCard(
             Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.12f)))
         }
 
+        WeatherInfoPill(
+            dateText = dateText,
+            weather = weather,
+            modifier = Modifier.align(Alignment.TopStart).padding(16.dp),
+        )
+
         CommunityNameText(
             name = communityName,
             accent = weather.accent,
-            modifier = Modifier.align(Alignment.TopCenter),
+            modifier = Modifier.align(Alignment.TopCenter).padding(vertical = 8.dp),
         )
 
         spots.getOrNull(0)?.let { liuliu ->
@@ -383,7 +417,7 @@ private fun DailyReportCard(
                 text = liuliu,
                 modifier = Modifier
                     .align(Alignment.CenterStart)
-                    .padding(start = 24.dp, top = 64.dp),
+                    .padding(start = 150.dp, top = 36.dp),
             )
         }
         spots.getOrNull(1)?.let { fluorita ->
@@ -391,7 +425,7 @@ private fun DailyReportCard(
                 text = fluorita,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 48.dp, bottom = 210.dp),
+                    .padding(end = 72.dp, bottom = 158.dp),
             )
         }
     }
