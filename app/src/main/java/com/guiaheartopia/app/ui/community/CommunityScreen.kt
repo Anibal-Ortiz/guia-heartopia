@@ -1,7 +1,6 @@
 package com.guiaheartopia.app.ui.community
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,14 +8,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -43,9 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -73,7 +66,6 @@ import com.guiaheartopia.app.ui.contentRevision
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
-import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.launch
@@ -116,13 +108,6 @@ fun CommunityScreen(
     val today = LocalDate.now(zone)
     val selected = selectedToken?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: today
     val month = runCatching { YearMonth.parse(monthToken) }.getOrElse { YearMonth.from(selected) }
-    val now = ZonedDateTime.now(zone)
-
-    val todayFormatted = remember(selected) {
-        val formatter = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale("es", "ES"))
-        selected.format(formatter).replaceFirstChar { it.uppercase() }
-    }
-
     val resource = remember(selected) { ResourceCalendar.on(selected) }
     val selectedWeather = remember(selected, safeZone, sky, zone) {
         weatherThemeFromSky(sky, selected, zone)
@@ -132,9 +117,6 @@ fun CommunityScreen(
         buildMonthlySpecialDays(month, zone, sky)
     }
     val specialDays = monthlySpecialDays ?: generatedMonthlySpecialDays
-
-    val plotNumber1 = toPlotNumber(resource.liuliu)
-    val plotNumber2 = toPlotNumber(resource.flurita)
 
     Scaffold(
         topBar = {
@@ -237,12 +219,8 @@ fun CommunityScreen(
             ) {
                 when (selectedMode) {
                     CommunityCardMode.DAILY -> DailyReportCard(
-                        dateText = todayFormatted,
                         weather = selectedWeather,
-                        spots = listOf(
-                            DailyResourceSpot("Árbol de Liuliu", "🌳", plotNumber1, plotNumberLabel(plotNumber1)),
-                            DailyResourceSpot("Cristal de Fluorita", "💎", plotNumber2, plotNumberLabel(plotNumber2)),
-                        ),
+                        spots = listOf(resourceLabel(resource.liuliu), resourceLabel(resource.flurita)),
                         communityName = communityName,
                     )
                     CommunityCardMode.MONTHLY -> MonthlyCalendarCard(
@@ -335,43 +313,52 @@ enum class WeatherTheme(
     ),
 }
 
-data class DailyResourceSpot(
-    val name: String,
-    val emoji: String,
-    val plotNumber: Int,
-    val plotLabel: String,
-)
-
 @OptIn(ExperimentalTextApi::class)
 @Composable
-private fun CommunityNamePlate(name: String, accent: Color) {
+private fun CommunityNameText(name: String, accent: Color) {
     if (name.isBlank()) return
+    Text(
+        text = name,
+        modifier = Modifier
+            .align(Alignment.TopCenter)
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 44.dp),
+        textAlign = TextAlign.Center,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.headlineMedium.copy(
+            brush = Brush.horizontalGradient(
+                listOf(accent, Color(0xFFF72585), Color(0xFFFFD166), accent),
+            ),
+            fontWeight = FontWeight.Black,
+        ),
+    )
+}
+
+@Composable
+private fun SpotNumberBox(text: String, modifier: Modifier) {
     Surface(
-        color = Color.White.copy(alpha = 0.84f),
-        shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.5.dp, Color.White),
+        modifier = modifier,
+        color = Color(0xFFFFD54F).copy(alpha = 0.94f),
+        shape = RoundedCornerShape(12.dp),
     ) {
         Text(
-            text = name,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            text = text,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            fontWeight = FontWeight.Black,
+            fontSize = 15.sp,
+            color = Color(0xFF3E2723),
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.headlineMedium.copy(
-                brush = Brush.horizontalGradient(
-                    listOf(accent, Color(0xFFF72585), Color(0xFFFFD166), accent),
-                ),
-                fontWeight = FontWeight.Black,
-            ),
         )
     }
 }
 
 @Composable
 private fun DailyReportCard(
-    dateText: String,
     weather: WeatherTheme,
-    spots: List<DailyResourceSpot>,
+    spots: List<String>,
     communityName: String,
 ) {
     Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(weather.gradient))) {
@@ -383,128 +370,26 @@ private fun DailyReportCard(
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
             )
-            // Oscurece solo lo necesario para mantener legibles tarjetas y textos.
-            Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.22f)))
-        }
-        Column(
-            modifier = Modifier.fillMaxSize().padding(20.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-        Surface(
-            color = Color.White.copy(alpha = 0.88f),
-            shape = RoundedCornerShape(20.dp),
-            border = BorderStroke(1.5.dp, Color.White),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "REPORTE DIARIO • HEARTOPIA",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = weather.accent,
-                        letterSpacing = 1.sp,
-                    )
-                    Text(text = dateText, fontSize = 17.sp, fontWeight = FontWeight.Black, color = Color(0xFF1F2937))
-                }
-                Surface(color = weather.accent.copy(alpha = 0.14f), shape = RoundedCornerShape(14.dp)) {
-                    Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(weather.emoji, fontSize = 18.sp)
-                        Spacer(Modifier.width(4.dp))
-                        Text(text = weather.label, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = weather.accent)
-                    }
-                }
-            }
+            Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.12f)))
         }
 
-        CommunityNamePlate(name = communityName, accent = weather.accent)
+        CommunityNameText(name = communityName, accent = weather.accent)
 
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            spots.forEach { spot ->
-                Surface(
-                    color = Color.White.copy(alpha = 0.92f),
-                    shape = RoundedCornerShape(22.dp),
-                    border = BorderStroke(1.5.dp, Color.White),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                            Box(
-                                modifier = Modifier
-                                    .size(46.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(weather.accent.copy(alpha = 0.12f)),
-                                contentAlignment = Alignment.Center,
-                            ) { Text(spot.emoji, fontSize = 24.sp) }
-                            Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text(text = spot.name, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = Color(0xFF1F2937))
-                                Surface(color = Color(0xFFFFD54F), shape = RoundedCornerShape(8.dp)) {
-                                    Text(
-                                        text = spot.plotLabel,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                        fontWeight = FontWeight.Black,
-                                        fontSize = 12.sp,
-                                        color = Color(0xFF3E2723),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        }
-                        MiniPlotGrid(activePlot = spot.plotNumber, highlightColor = weather.accent)
-                    }
-                }
-            }
-        }
-
-        }
-    }
-}
-
-@Composable
-private fun MiniPlotGrid(activePlot: Int, highlightColor: Color) {
-    val selected = activePlot.coerceIn(1, 12)
-    Canvas(
-        modifier = Modifier
-            .size(width = 84.dp, height = 64.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFFE8F5E9))
-            .border(1.dp, highlightColor.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
-            .padding(6.dp),
-    ) {
-        val cols = 4
-        val rows = 3
-        val gap = 4.dp.toPx()
-        val cellW = (size.width - gap * (cols - 1)) / cols
-        val cellH = (size.height - gap * (rows - 1)) / rows
-
-        for (index in 1..12) {
-            val r = (index - 1) / cols
-            val c = (index - 1) % cols
-            val left = c * (cellW + gap)
-            val top = r * (cellH + gap)
-            val isSelected = index == selected
-
-            drawRoundRect(
-                color = if (isSelected) highlightColor else Color(0xFFA5D6A7),
-                topLeft = Offset(left, top),
-                size = Size(cellW, cellH),
-                cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+        spots.getOrNull(0)?.let { liuliu ->
+            SpotNumberBox(
+                text = liuliu,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 24.dp, top = 64.dp),
             )
-            if (isSelected) {
-                drawCircle(
-                    color = Color(0xFFFFD54F),
-                    radius = minOf(cellW, cellH) * 0.26f,
-                    center = Offset(left + cellW / 2f, top + cellH / 2f),
-                )
-            }
+        }
+        spots.getOrNull(1)?.let { fluorita ->
+            SpotNumberBox(
+                text = fluorita,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 48.dp, bottom = 210.dp),
+            )
         }
     }
 }
@@ -604,10 +489,11 @@ private fun MonthlyCalendarCard(
     }
 }
 
-private fun toPlotNumber(raw: String?): Int = raw?.toIntOrNull()?.coerceIn(1, 12) ?: 1
-
-private fun plotNumberLabel(plotNumber: Int): String =
-    plotNumber.coerceIn(1, 12).toString().padStart(2, '0')
+private fun resourceLabel(raw: String?): String = when {
+    raw == null -> ResourceCalendar.label(null)
+    raw.toIntOrNull() != null -> raw.toInt().coerceIn(1, 12).toString().padStart(2, '0')
+    else -> ResourceCalendar.label(raw)
+}
 
 private fun CommunityCalendarGridTitle(month: YearMonth): String {
     val formatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale("es", "ES"))
