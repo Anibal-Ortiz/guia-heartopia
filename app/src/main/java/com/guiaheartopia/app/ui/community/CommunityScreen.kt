@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -410,7 +412,7 @@ private fun DailyReportCard(
     spots: List<Pair<String, String>>,
     communityName: String,
 ) {
-    Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(weather.gradient))) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(weather.gradient))) {
         val backgroundRes = weather.backgroundRes
         if (backgroundRes != null) {
             Image(
@@ -422,41 +424,57 @@ private fun DailyReportCard(
             Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.10f)))
         }
 
+        // Posiciones calculadas como fracción de la tarjeta, copiadas de la referencia.
         OutlinedTitleText(
             text = "REPORTE DIARIO · HEARTOPIA",
             fill = Color(0xFFFFF3C4),
             outline = Color(0xFF5B3A29),
             fontSizeSp = 22,
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(top = 14.dp),
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .offset(y = maxHeight * 0.035f),
         )
         OutlinedTitleText(
             text = dateText,
             fill = Color(0xFFFFF3C4),
             outline = Color(0xFF5B3A29),
-            fontSizeSp = 32,
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(top = 54.dp),
+            fontSizeSp = 30,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .offset(y = maxHeight * 0.095f),
         )
         WeatherBadge(
             weather = weather,
-            modifier = Modifier.align(Alignment.TopEnd).padding(14.dp),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = -maxWidth * 0.015f, y = maxHeight * 0.015f),
         )
         CommunityNameText(
             name = communityName,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 116.dp),
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .offset(y = maxHeight * 0.205f),
         )
 
         spots.getOrNull(0)?.let { (name, place) ->
             ResourceCallout(
                 name = name,
                 place = place,
-                modifier = Modifier.align(Alignment.CenterStart).padding(start = 140.dp, top = 36.dp),
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .offset(x = maxWidth * 0.40f, y = maxHeight * 0.285f),
             )
         }
         spots.getOrNull(1)?.let { (name, place) ->
             ResourceCallout(
                 name = name,
                 place = place,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 72.dp, bottom = 150.dp),
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .offset(x = maxWidth * 0.52f, y = maxHeight * 0.59f),
             )
         }
     }
