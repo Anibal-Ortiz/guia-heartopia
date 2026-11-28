@@ -315,12 +315,11 @@ enum class WeatherTheme(
 
 @OptIn(ExperimentalTextApi::class)
 @Composable
-private fun CommunityNameText(name: String, accent: Color) {
+private fun CommunityNameText(name: String, accent: Color, modifier: Modifier = Modifier) {
     if (name.isBlank()) return
     Text(
         text = name,
-        modifier = Modifier
-            .align(Alignment.TopCenter)
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 44.dp),
         textAlign = TextAlign.Center,
@@ -373,7 +372,11 @@ private fun DailyReportCard(
             Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.12f)))
         }
 
-        CommunityNameText(name = communityName, accent = weather.accent)
+        CommunityNameText(
+            name = communityName,
+            accent = weather.accent,
+            modifier = Modifier.align(Alignment.TopCenter),
+        )
 
         spots.getOrNull(0)?.let { liuliu ->
             SpotNumberBox(
@@ -427,7 +430,11 @@ private fun MonthlyCalendarCard(
             }
         }
 
-        CommunityNamePlate(name = communityName, accent = accent)
+        CommunityNameText(
+            name = communityName,
+            accent = accent,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
 
         Surface(color = Color.White.copy(alpha = 0.92f), shape = RoundedCornerShape(18.dp)) {
             Column(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
