@@ -226,6 +226,8 @@ fun HomeScreen(
                     }
                 }
             },
+        )
+
         ViajeAmistadModule(
             onOpen = { onStartSystemOverlay() },
         )
