@@ -21,11 +21,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -35,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -43,8 +46,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeJoin
@@ -80,6 +85,7 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /** Sección Comunidad: genera infografía PNG propia para WhatsApp/redes, sin assets del juego. */
@@ -108,6 +114,19 @@ fun CommunityScreen(
     var communityName by rememberSaveable(savedCommunityName) {
         mutableStateOf((savedCommunityName ?: CommunityNameStore.load(context)).take(CommunityNameStore.MAX_NAME_LENGTH))
     }
+
+    var fontChoice by rememberSaveable { mutableStateOf(CommunityFontChoice.NUNTO.name) }
+    var sizeDelta by rememberSaveable { mutableIntStateOf(0) }
+    var outlineDp by rememberSaveable { mutableIntStateOf(10) }
+    var outlineChoice by rememberSaveable { mutableStateOf(CommunityOutlineChoice.CLOUD.name) }
+    var shadowChoice by rememberSaveable { mutableStateOf(CommunityShadowChoice.NONE.name) }
+    val textSettings = CommunityTextSettings(
+        font = CommunityFontChoice.valueOf(fontChoice),
+        sizeDelta = sizeDelta,
+        outlineDp = outlineDp,
+        outline = CommunityOutlineChoice.valueOf(outlineChoice),
+        shadow = CommunityShadowChoice.valueOf(shadowChoice),
+    )
 
     var selectedOffset by rememberSaveable { mutableStateOf(0) }
 
@@ -178,6 +197,52 @@ fun CommunityScreen(
                 shape = RoundedCornerShape(16.dp),
             )
 
+            Text("Personalizar texto", style = MaterialTheme.typography.titleSmall)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                CommunityFontChoice.entries.forEach { choice ->
+                    FilterChip(
+                        selected = fontChoice == choice.name,
+                        onClick = { fontChoice = choice.name },
+                        label = { Text(choice.label) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                CommunityOutlineChoice.entries.forEach { choice ->
+                    FilterChip(
+                        selected = outlineChoice == choice.name,
+                        onClick = { outlineChoice = choice.name },
+                        label = { Text(choice.label) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                CommunityShadowChoice.entries.forEach { choice ->
+                    FilterChip(
+                        selected = shadowChoice == choice.name,
+                        onClick = { shadowChoice = choice.name },
+                        label = { Text(choice.label) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            Text("Tamaño: $sizeDelta sp", style = MaterialTheme.typography.bodySmall)
+            Slider(
+                value = sizeDelta.toFloat(),
+                valueRange = -6f..6f,
+                steps = 12,
+                onValueChange = { sizeDelta = it.roundToInt() },
+            )
+            Text("Contorno: $outlineDp dp", style = MaterialTheme.typography.bodySmall)
+            Slider(
+                value = outlineDp.toFloat(),
+                valueRange = 0f..16f,
+                steps = 16,
+                onValueChange = { outlineDp = it.roundToInt() },
+            )
+
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { selectedOffset = 0 }, enabled = selectedOffset != 0) { Text("Hoy") }
                 TextButton(onClick = { selectedOffset = 1 }, enabled = selectedOffset != 1) { Text("Mañana") }
@@ -205,12 +270,14 @@ fun CommunityScreen(
                             "Cristal de fluorita" to resourceLabel(resource.flurita),
                         ),
                         communityName = communityName,
+                        textSettings = textSettings,
                     )
                     CommunityCardMode.MONTHLY -> MonthlyCalendarCard(
                         yearMonth = month,
                         specialDays = specialDays,
                         communityName = communityName,
                         today = today,
+                        textSettings = textSettings,
                     )
                 }
             }
@@ -376,8 +443,32 @@ private fun buildSpecialWeatherShareText(
     return "Horarios de climas especiales · $dateText\n" + lines.joinToString("\n")
 }
 
-private val CommunityFont = FontFamily(Font(R.font.nunito))
-private val CommunityFontBlack = FontFamily(Font(R.font.nunito, weight = FontWeight.Black))
+private enum class CommunityFontChoice(val label: String, val family: FontFamily) {
+    NUNTO("Nunito", FontFamily(Font(R.font.nunito, weight = FontWeight.Black))),
+    JAKARTA("Jakarta", FontFamily(Font(R.font.plus_jakarta_sans, weight = FontWeight.Black))),
+    CAVEAT("Caveat", FontFamily(Font(R.font.caveat, weight = FontWeight.Bold))),
+    PIXEL("Pixel", FontFamily(Font(R.font.pixelify_sans, weight = FontWeight.Bold))),
+}
+
+private enum class CommunityOutlineChoice(val label: String) {
+    NONE("Sin contorno"),
+    SIMPLE("Contorno simple"),
+    CLOUD("Contorno nube"),
+}
+
+private enum class CommunityShadowChoice(val label: String) {
+    NONE("Sin sombra"),
+    SOFT("Sombra suave"),
+    HARD("Sombra dura"),
+}
+
+private data class CommunityTextSettings(
+    val font: CommunityFontChoice,
+    val sizeDelta: Int,
+    val outlineDp: Int,
+    val outline: CommunityOutlineChoice,
+    val shadow: CommunityShadowChoice,
+)
 
 @OptIn(ExperimentalTextApi::class)
 @Composable
@@ -385,126 +476,55 @@ private fun OutlinedTitleText(
     text: String,
     fill: Color,
     outline: Color,
-    fontSizeSp: Int,
+    baseFontSizeSp: Int,
     modifier: Modifier = Modifier,
     maxLines: Int = 2,
+    settings: CommunityTextSettings,
 ) {
-    val outlinePx = LocalDensity.current.run { 10.dp.toPx() }
-    val style = TextStyle(
-        fontFamily = CommunityFontBlack,
-        fontWeight = FontWeight.Black,
-        fontSize = fontSizeSp.sp,
-        letterSpacing = 1.sp,
-        fontSynthesis = FontSynthesis.All,
-        textAlign = TextAlign.Center,
-    )
-    Box(modifier = modifier) {
-        Text(
-            text = text,
-            style = style.copy(color = outline, drawStyle = Stroke(width = outlinePx, join = StrokeJoin.Round)),
-            maxLines = maxLines,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = text,
-            style = style.copy(color = fill),
-            maxLines = maxLines,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@OptIn(ExperimentalTextApi::class)
-@Composable
-private fun CloudOutlinedText(text: String, modifier: Modifier = Modifier) {
-    val outerPx = LocalDensity.current.run { 10.dp.toPx() }
-    val whitePx = LocalDensity.current.run { 8.dp.toPx() }
+    val outlinePx = LocalDensity.current.run { settings.outlineDp.dp.toPx() }
+    val widePx = LocalDensity.current.run { (settings.outlineDp + 4).dp.toPx() }
     val thinPx = LocalDensity.current.run { 2.dp.toPx() }
+    val shadow = when (settings.shadow) {
+        CommunityShadowChoice.NONE -> null
+        CommunityShadowChoice.SOFT -> Shadow(Offset(2f, 2f), 8f, Color.Black.copy(alpha = 0.35f))
+        CommunityShadowChoice.HARD -> Shadow(Offset(3f, 3f), 0f, Color.Black.copy(alpha = 0.5f))
+    }
     val style = TextStyle(
-        fontFamily = CommunityFontBlack,
+        fontFamily = settings.font.family,
         fontWeight = FontWeight.Black,
-        fontSize = 22.sp,
+        fontSize = (baseFontSizeSp + settings.sizeDelta).coerceAtLeast(8).sp,
         letterSpacing = 1.sp,
         fontSynthesis = FontSynthesis.All,
         textAlign = TextAlign.Center,
+        shadow = shadow,
     )
     Box(modifier = modifier) {
-        Text(
-            text = text, style = style.copy(color = Color(0xFF333333), drawStyle = Stroke(width = outerPx, join = StrokeJoin.Round)),
-            maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = text, style = style.copy(color = Color.White, drawStyle = Stroke(width = whitePx, join = StrokeJoin.Round)),
-            maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = text, style = style.copy(color = Color(0xFF333333), drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)),
-            maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = text, style = style.copy(color = Color(0xFF8EC5FF)),
-            maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@OptIn(ExperimentalTextApi::class)
-@Composable
-private fun CommunityNameText(name: String, modifier: Modifier = Modifier) {
-    if (name.isBlank()) return
-    CloudOutlinedText(
-        text = name,
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
-    )
-}
-
-@Composable
-private fun ResourceCallout(name: String, place: String, modifier: Modifier) {
-    Surface(
-        modifier = modifier,
-        color = Color(0xFFFFF3C4),
-        shape = RoundedCornerShape(22.dp),
-        border = BorderStroke(2.dp, Color(0xFF8A5A2B)),
-        shadowElevation = 3.dp,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = name,
-                modifier = Modifier.weight(1f, fill = false),
-                style = TextStyle(
-                    fontFamily = CommunityFontBlack,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 13.sp,
-                    fontSynthesis = FontSynthesis.All,
-                ),
-                color = Color(0xFF5B3A29),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+        when (settings.outline) {
+            CommunityOutlineChoice.NONE -> Unit
+            CommunityOutlineChoice.SIMPLE -> Text(
+                text = text,
+                style = style.copy(color = outline, drawStyle = Stroke(width = outlinePx, join = StrokeJoin.Round)),
+                maxLines = maxLines, overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.width(4.dp))
-            Surface(
-                color = Color(0xFFF2B233),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFF8A5A2B)),
-            ) {
+            CommunityOutlineChoice.CLOUD -> {
                 Text(
-                    text = place,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                    style = TextStyle(
-                        fontFamily = CommunityFontBlack,
-                        fontWeight = FontWeight.Black,
-                        fontSize = 11.sp,
-                        fontSynthesis = FontSynthesis.All,
-                    ),
-                    color = Color(0xFF5B3A29),
-                    maxLines = 1,
-                    overflow = TextOverflow.Clip,
+                    text = text,
+                    style = style.copy(color = outline, drawStyle = Stroke(width = widePx, join = StrokeJoin.Round)),
+                    maxLines = maxLines, overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = text,
+                    style = style.copy(color = Color.White, drawStyle = Stroke(width = outlinePx.coerceAtLeast(4f), join = StrokeJoin.Round)),
+                    maxLines = maxLines, overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = text,
+                    style = style.copy(color = outline, drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)),
+                    maxLines = maxLines, overflow = TextOverflow.Ellipsis,
                 )
             }
         }
+        Text(text = text, style = style.copy(color = fill), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -520,7 +540,7 @@ private fun WeatherBadge(weather: WeatherTheme, modifier: Modifier) {
         Text(
             text = "${weather.label} ${weather.emoji}",
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            fontFamily = CommunityFontBlack,
+            fontFamily = CommunityFontChoice.NUNTO.family,
             fontWeight = FontWeight.ExtraBold,
             fontSize = 11.sp,
             color = Color(0xFF5B3A29),
@@ -534,6 +554,7 @@ private fun DailyReportCard(
     weather: WeatherTheme,
     spots: List<Pair<String, String>>,
     communityName: String,
+    textSettings: CommunityTextSettings,
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(weather.gradient))) {
         val backgroundRes = weather.backgroundRes
@@ -577,8 +598,9 @@ private fun DailyReportCard(
             text = "REPORTE DIARIO",
             fill = Color(0xFF9FD8E8),
             outline = Color(0xFF5B3A29),
-            fontSizeSp = 22,
+            baseFontSizeSp = 22,
             maxLines = 1,
+            settings = textSettings,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
@@ -589,8 +611,9 @@ private fun DailyReportCard(
             text = dateText,
             fill = Color(0xFFFFF3C4),
             outline = Color(0xFF5B3A29),
-            fontSizeSp = 20,
+            baseFontSizeSp = 20,
             maxLines = 1,
+            settings = textSettings,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
@@ -609,6 +632,7 @@ private fun DailyReportCard(
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .offset(y = maxHeight * 0.205f),
+            settings = textSettings,
         )
 
         spots.getOrNull(0)?.let { (name, place) ->
@@ -619,6 +643,7 @@ private fun DailyReportCard(
                     .align(Alignment.TopStart)
                     .width(maxWidth * 0.54f)
                     .offset(x = maxWidth * 0.36f, y = maxHeight * 0.285f),
+                settings = textSettings,
             )
         }
         spots.getOrNull(1)?.let { (name, place) ->
@@ -629,6 +654,7 @@ private fun DailyReportCard(
                     .align(Alignment.TopStart)
                     .width(maxWidth * 0.54f)
                     .offset(x = maxWidth * 0.46f, y = maxHeight * 0.575f),
+                settings = textSettings,
             )
         }
 
@@ -641,6 +667,7 @@ private fun MonthlyCalendarCard(
     specialDays: Map<Int, String>,
     communityName: String,
     today: LocalDate,
+    textSettings: CommunityTextSettings,
 ) {
     val monthTitle = remember(yearMonth) { CommunityCalendarGridTitle(yearMonth) }
     val daysInMonth = yearMonth.lengthOfMonth()
@@ -671,6 +698,7 @@ private fun MonthlyCalendarCard(
         CommunityNameText(
             name = communityName,
             modifier = Modifier.align(Alignment.CenterHorizontally),
+            settings = textSettings,
         )
 
         Surface(color = Color.White.copy(alpha = 0.92f), shape = RoundedCornerShape(18.dp)) {
