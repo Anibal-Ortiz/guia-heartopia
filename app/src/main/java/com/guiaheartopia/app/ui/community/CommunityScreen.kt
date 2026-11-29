@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -54,6 +55,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -375,28 +377,20 @@ private fun OutlinedTitleText(
     modifier: Modifier = Modifier,
     maxLines: Int = 2,
 ) {
+    val outlinePx = LocalDensity.current.run { 2.5.dp.toPx() }
     val style = TextStyle(
         fontFamily = CommunityFont,
         fontWeight = FontWeight.Black,
         fontSize = fontSizeSp.sp,
         textAlign = TextAlign.Center,
     )
-    val outlineOffsets = listOf(
-        -3.dp to 0.dp, 3.dp to 0.dp, 0.dp to -3.dp, 0.dp to 3.dp,
-        -3.dp to -3.dp, 3.dp to -3.dp, -3.dp to 3.dp, 3.dp to 3.dp,
-        -2.dp to -3.dp, 2.dp to -3.dp, -2.dp to 3.dp, 2.dp to 3.dp,
-        -3.dp to -2.dp, 3.dp to -2.dp, -3.dp to 2.dp, 3.dp to 2.dp,
-    )
     Box(modifier = modifier) {
-        outlineOffsets.forEach { (dx, dy) ->
-            Text(
-                text = text,
-                style = style.copy(color = outline),
-                modifier = Modifier.offset(x = dx, y = dy),
-                maxLines = maxLines,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        Text(
+            text = text,
+            style = style.copy(color = outline, drawStyle = Stroke(width = outlinePx, join = StrokeJoin.Round)),
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+        )
         Text(
             text = text,
             style = style.copy(color = fill),
@@ -414,7 +408,7 @@ private fun CommunityNameText(name: String, modifier: Modifier = Modifier) {
         text = name,
         fill = Color(0xFFFFF3C4),
         outline = Color(0xFF5B3A29),
-        fontSizeSp = 22,
+        fontSizeSp = 18,
         modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp),
     )
 }
@@ -436,7 +430,7 @@ private fun ResourceCallout(name: String, place: String, modifier: Modifier) {
                 text = name,
                 fontFamily = CommunityFont,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 13.sp,
+                fontSize = 11.sp,
                 color = Color(0xFF5B3A29),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -452,7 +446,7 @@ private fun ResourceCallout(name: String, place: String, modifier: Modifier) {
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                     fontFamily = CommunityFont,
                     fontWeight = FontWeight.Black,
-                    fontSize = 11.sp,
+                    fontSize = 10.sp,
                     color = Color(0xFF5B3A29),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -473,10 +467,10 @@ private fun WeatherBadge(weather: WeatherTheme, modifier: Modifier) {
     ) {
         Text(
             text = "${weather.label} ${weather.emoji}",
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             fontFamily = CommunityFont,
             fontWeight = FontWeight.ExtraBold,
-            fontSize = 12.sp,
+            fontSize = 11.sp,
             color = Color(0xFF5B3A29),
         )
     }
@@ -531,22 +525,24 @@ private fun DailyReportCard(
             text = "REPORTE DIARIO · HEARTOPIA",
             fill = Color(0xFFFFF3C4),
             outline = Color(0xFF5B3A29),
-            fontSizeSp = 18,
+            fontSizeSp = 14,
+            maxLines = 1,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .padding(horizontal = 56.dp)
+                .padding(horizontal = 64.dp)
                 .offset(y = maxHeight * 0.035f),
         )
         OutlinedTitleText(
             text = dateText,
             fill = Color(0xFFFFF3C4),
             outline = Color(0xFF5B3A29),
-            fontSizeSp = 23,
+            fontSizeSp = 18,
+            maxLines = 1,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .padding(horizontal = 48.dp)
+                .padding(horizontal = 32.dp)
                 .offset(y = maxHeight * 0.095f),
         )
         WeatherBadge(
