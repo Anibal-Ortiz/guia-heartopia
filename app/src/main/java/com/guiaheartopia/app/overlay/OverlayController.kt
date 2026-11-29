@@ -40,14 +40,27 @@ class OverlayController(
     private val density = appContext.resources.displayMetrics.density
 
     val widgets = mutableStateListOf<OverlayWidget>()
-    var expanded by mutableStateOf(false)
+
+    /** Panel principal abierto (menú con "Ayuda de tiempo"). */
+    var menuOpen by mutableStateOf(false)
         private set
-    var editingTimerId by mutableStateOf<String?>(null)
+    /** Pantalla "Ayuda de tiempo" abierta. */
+    var helpTimeOpen by mutableStateOf(false)
+        private set
+    /** Pantalla de agregar/editar widget abierta. */
+    var addEditOpen by mutableStateOf(false)
+        private set
+    /** Widget que se está editando (null si es agregar nuevo). */
+    var editingWidgetId by mutableStateOf<String?>(null)
+        private set
+    /** Toggle "Temporizador flotante". */
+    var timerFloatingEnabled by mutableStateOf(true)
         private set
 
     private var started = false
     private var handleView: ComposeView? = null
     private var menuView: ComposeView? = null
+    private var helpView: ComposeView? = null
     private var editorView: ComposeView? = null
     private val widgetViews = mutableMapOf<String, ComposeView>()
     private val lifecycleOwners = mutableMapOf<String, OverlayLifecycleOwner>()
@@ -56,8 +69,11 @@ class OverlayController(
         if (started) return
         if (!Settings.canDrawOverlays(appContext)) return
         started = true
-        expanded = false
-        editingTimerId = null
+        menuOpen = false
+        helpTimeOpen = false
+        addEditOpen = false
+        editingWidgetId = null
+        timerFloatingEnabled = true
         scope.launch {
             val saved = RightEdgeOverlayStore.load(appContext)
             widgets.clear()
@@ -69,60 +85,110 @@ class OverlayController(
 
     fun destroy() {
         started = false
+        menuOpen = false
+        helpTimeOpen = false
+        addEditOpen = false
+        editingWidgetId = null
         removeOverlay(handleView, HANDLE_KEY)
         handleView = null
         removeOverlay(menuView, MENU_KEY)
         menuView = null
+        removeOverlay(helpView, HELP_KEY)
+        helpView = null
         removeOverlay(editorView, EDITOR_KEY)
         editorView = null
         widgetViews.keys.toList().forEach { id -> removeWidgetView(id) }
         widgetViews.clear()
         lifecycleOwners.clear()
-        expanded = false
-        editingTimerId = null
         scope.cancel()
     }
 
-    fun toggleExpanded() {
-        expanded = !expanded
+    fun showHelpTime() {
+        menuOpen = true
+        helpTimeOpen = false
+        addEditOpen = false
+        editingWidgetId = null
         renderMenu()
+        renderHelpTime()
+        renderEditor()
     }
 
-    fun open() {
-        expanded = true
+    fun openHelpTime() {
+        menuOpen = false
+        helpTimeOpen = true
+        addEditOpen = false
+        editingWidgetId = null
         renderMenu()
+        renderHelpTime()
+        renderEditor()
     }
 
-    fun close() {
-        expanded = false
+    fun backToMenu() {
+        menuOpen = true
+        helpTimeOpen = false
+        addEditOpen = false
+        editingWidgetId = null
         renderMenu()
+        renderHelpTime()
+        renderEditor()
+    }
+
+    fun closeAll() {
+        menuOpen = false
+        helpTimeOpen = false
+        addEditOpen = false
+        editingWidgetId = null
+        renderMenu()
+        renderHelpTime()
+        renderEditor()
+    }
+
+    fun startAddWidget() {
+        editingWidgetId = null
+        addEditOpen = true
+        renderEditor()
+    }
+
+    fun finishAddWidget() {
+        addEditOpen = false
+        editingWidgetId = null
+        renderEditor()
+        renderHelpTime()
+    }
+
+    fun cancelAddWidget() {
+        addEditOpen = false
+        editingWidgetId = null
+        renderEditor()
+        renderHelpTime()
+    }
+
+    fun selectWidget(id: String) {
+        editingWidgetId = id
+        addEditOpen = true
+        renderEditor()
+    }
+
+    fun setTimerFloating(enabled: Boolean) {
+        timerFloatingEnabled = enabled
+        renderHelpTime()
+        renderWidgets()
+        persist()
     }
 
     fun widgetById(id: String): OverlayWidget? = widgets.firstOrNull { it.id == id }
 
-    fun addCounter() {
-        val widget = CounterWidget(
-            id = UUID.randomUUID().toString(),
-            x = dp(16),
-            y = dp(40 + widgets.size * 24),
-            initialCount = 0,
-            count = 0,
-        )
-        widgets.add(widget)
-        render()
-        persist()
-    }
-
-    fun addTimer() {
+    fun addTimer(durationMillis: Long, mode: TimerMode) {
         val widget = TimerWidget(
             id = UUID.randomUUID().toString(),
             x = dp(16),
-            y = dp(40 + widgets.size * 24),
-            mode = TimerMode.COUNT_DOWN,
-            durationMillis = 60_000L,
+            y = dp(40 + widgets.size * 28),
+            mode = mode,
+            durationMillis = durationMillis.coerceAtLeast(1_000L),
         )
         widgets.add(widget)
-        render()
+        renderHelpTime()
+        renderWidgets()
         persist()
     }
 
@@ -185,37 +251,18 @@ class OverlayController(
             startedAtMillis = null,
             running = false,
         )
-        editingTimerId = null
-        render()
-        renderEditor()
-        persist()
-    }
-
-    fun openTimerEditor(id: String) {
-        editingTimerId = id
-        renderEditor()
-    }
-
-    fun cancelTimerEditor() {
-        editingTimerId = null
-        renderEditor()
-    }
-
-    fun resetAllRuntime() {
-        for (index in widgets.indices) {
-            widgets[index] = resetOverlayRuntime(widgets[index])
-        }
-        persist()
+        finishAddWidget()
     }
 
     fun removeWidget(id: String) {
         val index = widgets.indexOfFirst { it.id == id }
         if (index >= 0) widgets.removeAt(index)
-        if (editingTimerId == id) {
-            editingTimerId = null
-            renderEditor()
+        if (editingWidgetId == id) {
+            editingWidgetId = null
+            addEditOpen = false
         }
         removeWidgetView(id)
+        renderHelpTime()
         renderWidgets()
         persist()
     }
@@ -243,16 +290,17 @@ class OverlayController(
 
     private fun render() {
         renderMenu()
+        renderHelpTime()
         renderWidgets()
         renderEditor()
     }
 
     private fun renderMenu() {
-        if (expanded) {
+        if (menuOpen && !helpTimeOpen && !addEditOpen) {
             if (menuView == null) {
                 val view = createComposeView(
                     key = MENU_KEY,
-                    width = dp(260),
+                    width = dp(280),
                     height = WindowManager.LayoutParams.WRAP_CONTENT,
                     gravity = Gravity.END or Gravity.TOP,
                     x = 0,
@@ -265,6 +313,27 @@ class OverlayController(
         } else {
             removeOverlay(menuView, MENU_KEY)
             menuView = null
+        }
+    }
+
+    private fun renderHelpTime() {
+        if (helpTimeOpen && !addEditOpen) {
+            if (helpView == null) {
+                val view = createComposeView(
+                    key = HELP_KEY,
+                    width = dp(320),
+                    height = WindowManager.LayoutParams.WRAP_CONTENT,
+                    gravity = Gravity.CENTER,
+                    x = 0,
+                    y = 0,
+                    flags = baseFlags(),
+                )
+                helpView = view
+                view.setContent { OverlayTheme { HelpTimeScreen(this) } }
+            }
+        } else {
+            removeOverlay(helpView, HELP_KEY)
+            helpView = null
         }
     }
 
@@ -295,8 +364,7 @@ class OverlayController(
     }
 
     private fun renderEditor() {
-        val id = editingTimerId
-        if (id == null || widgetById(id) !is TimerWidget) {
+        if (!addEditOpen) {
             removeOverlay(editorView, EDITOR_KEY)
             editorView = null
             return
@@ -304,7 +372,7 @@ class OverlayController(
         if (editorView == null) {
             val view = createComposeView(
                 key = EDITOR_KEY,
-                width = dp(280),
+                width = dp(300),
                 height = WindowManager.LayoutParams.WRAP_CONTENT,
                 gravity = Gravity.CENTER,
                 x = 0,
@@ -314,9 +382,9 @@ class OverlayController(
                     WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             )
             editorView = view
-            view.setContent { TimerEditor(this, id) }
+            view.setContent { AddEditWidgetScreen(this) }
         } else {
-            editorView?.setContent { TimerEditor(this, id) }
+            editorView?.setContent { AddEditWidgetScreen(this) }
         }
     }
 
@@ -324,9 +392,9 @@ class OverlayController(
         if (handleView != null) return
         val view = createComposeView(
             key = HANDLE_KEY,
-            width = dp(8),
-            height = dp(56),
-            gravity = Gravity.END or Gravity.CENTER_VERTICAL,
+            width = dp(10),
+            height = dp(96),
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL,
             x = 0,
             y = 0,
             flags = baseFlags(),
@@ -421,6 +489,7 @@ class OverlayController(
     private companion object {
         const val HANDLE_KEY = "handle"
         const val MENU_KEY = "menu"
-        const val EDITOR_KEY = "timer_editor"
+        const val HELP_KEY = "help_time"
+        const val EDITOR_KEY = "widget_editor"
     }
 }
