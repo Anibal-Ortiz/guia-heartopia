@@ -699,19 +699,6 @@ private fun AppScaffold(
                                 modifier = Modifier.size(32.dp),
                             )
                         }
-                        Box(
-                            modifier = Modifier
-                                .testTag("open_system_overlay")
-                                .size(38.dp)
-                                .clip(CircleShape)
-                                .background(PaperSubtle)
-                                .border(1.dp, Line, CircleShape)
-                                .clickable { onStartSystemOverlay() }
-                                .semantics { contentDescription = "Activar ventana superpuesta" },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text("⧉", fontSize = 18.sp, color = Ink)
-                        }
                         FeedbackMenu()
                         Box(
                             modifier = Modifier
@@ -795,6 +782,7 @@ private fun AppScaffold(
                 HomeScreen(
                     ui = ui,
                     onOpen = { dest -> nav.navigate(dest) },
+                    onStartSystemOverlay = startSystemOverlay,
                     onDismissReminderPrompt = vm::dismissReminderPrompt,
                     adFreeActive = adFreeActive || isPro,
                     onWatchAdFree = watchAdFree,
