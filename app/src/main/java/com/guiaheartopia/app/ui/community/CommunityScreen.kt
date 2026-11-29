@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -115,7 +116,7 @@ fun CommunityScreen(
     val month = YearMonth.from(selected)
     val dateText = remember(selected) {
         val formatter = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale("es", "ES"))
-        selected.format(formatter).replaceFirstChar { it.uppercase() }
+        selected.format(formatter).replaceFirstChar { it.uppercase() }.let(::capitalizeSpanishMonths)
     }
 
     val resource = remember(selected) { ResourceCalendar.on(selected) }
@@ -326,6 +327,16 @@ private val COUNTRY_CLOCKS = listOf(
     CountryClock("🇪🇸", "España", "Europe/Madrid"),
 )
 
+private fun capitalizeSpanishMonths(value: String): String {
+    val months = listOf(
+        "enero" to "Enero", "febrero" to "Febrero", "marzo" to "Marzo",
+        "abril" to "Abril", "mayo" to "Mayo", "junio" to "Junio",
+        "julio" to "Julio", "agosto" to "Agosto", "septiembre" to "Septiembre",
+        "octubre" to "Octubre", "noviembre" to "Noviembre", "diciembre" to "Diciembre",
+    )
+    return months.fold(value) { acc, (lower, upper) -> acc.replace(" $lower", " $upper") }
+}
+
 private fun buildSpecialWeatherShareText(
     sky: com.guiaheartopia.app.data.SkyTable,
     date: LocalDate,
@@ -430,12 +441,13 @@ private fun ResourceCallout(name: String, place: String, modifier: Modifier) {
                 text = name,
                 fontFamily = CommunityFont,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 11.sp,
+                modifier = Modifier.weight(1f, fill = false),
+                fontSize = 10.sp,
                 color = Color(0xFF5B3A29),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(4.dp))
             Surface(
                 color = Color(0xFFF2B233),
                 shape = RoundedCornerShape(12.dp),
@@ -446,10 +458,10 @@ private fun ResourceCallout(name: String, place: String, modifier: Modifier) {
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                     fontFamily = CommunityFont,
                     fontWeight = FontWeight.Black,
-                    fontSize = 10.sp,
+                    fontSize = 9.sp,
                     color = Color(0xFF5B3A29),
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Clip,
                 )
             }
         }
@@ -522,7 +534,7 @@ private fun DailyReportCard(
 
         // Posiciones calculadas como fracción de la tarjeta, copiadas de la referencia.
         OutlinedTitleText(
-            text = "REPORTE DIARIO · HEARTOPIA",
+            text = "REPORTE DIARIO • HEARTOPIA",
             fill = Color(0xFFFFF3C4),
             outline = Color(0xFF5B3A29),
             fontSizeSp = 14,
@@ -565,7 +577,7 @@ private fun DailyReportCard(
                 place = place,
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .width(maxWidth * 0.42f)
+                    .width(maxWidth * 0.48f)
                     .offset(x = maxWidth * 0.40f, y = maxHeight * 0.285f),
             )
         }
@@ -575,7 +587,7 @@ private fun DailyReportCard(
                 place = place,
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .width(maxWidth * 0.42f)
+                    .width(maxWidth * 0.48f)
                     .offset(x = maxWidth * 0.52f, y = maxHeight * 0.59f),
             )
         }
