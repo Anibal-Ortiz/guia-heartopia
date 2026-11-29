@@ -27,11 +27,12 @@ fun shareBitmapAsPng(
         imageFile,
     )
 
-    val shareText = if (communityName.isNotBlank()) {
+    val baseText = if (communityName.isNotBlank()) {
         "Reporte compartido por $communityName • Guía WikiFan para Heartopia"
     } else {
         "Guía diaria de Heartopia • WikiFan para Heartopia"
     }
+    val shareText = if (extraText.isBlank()) baseText else "$baseText\n\n$extraText"
 
     val sendIntent = Intent(Intent.ACTION_SEND).apply {
         type = "image/png"

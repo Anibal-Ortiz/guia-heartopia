@@ -73,7 +73,6 @@ import com.guiaheartopia.app.domain.SkyWeatherGameDay
 import com.guiaheartopia.app.domain.climateDisplay
 import com.guiaheartopia.app.ui.contentRevision
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -221,7 +220,12 @@ fun CommunityScreen(
                         scope.launch {
                             try {
                                 val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
-                                shareBitmapAsPng(context, bitmap, communityName)
+                                shareBitmapAsPng(
+                                    context = context,
+                                    bitmap = bitmap,
+                                    communityName = communityName,
+                                    extraText = buildRainShareText(sky, selected, dateText, zone),
+                                )
                             } finally {
                                 isExporting = false
                             }
@@ -296,8 +300,6 @@ enum class WeatherTheme(
 
 private data class CountryClock(val flag: String, val name: String, val zoneId: String)
 
-private data class CountryClockRow(val flag: String, val name: String, val time: String)
-
 private val COUNTRY_CLOCKS = listOf(
     CountryClock("🇲🇽", "México", "America/Mexico_City"),
     CountryClock("🇬🇹", "Guatemala", "America/Guatemala"),
@@ -322,53 +324,25 @@ private val COUNTRY_CLOCKS = listOf(
     CountryClock("🇪🇸", "España", "Europe/Madrid"),
 )
 
-@Composable
-private fun CountryTimeLegend(modifier: Modifier = Modifier) {
-    val clockFormat = remember { DateTimeFormatter.ofPattern("HH:mm") }
-    val rows = remember(clockFormat) {
-        COUNTRY_CLOCKS.map { entry ->
-            val zone = runCatching { ZoneId.of(entry.zoneId) }.getOrElse { DexSchedule.zoneOf(entry.zoneId) }
-            CountryClockRow(entry.flag, entry.name, LocalTime.now(zone).format(clockFormat))
+private fun buildRainShareText(
+    sky: com.guiaheartopia.app.data.SkyTable,
+    date: LocalDate,
+    dateText: String,
+    originZone: ZoneId,
+): String {
+    val clock = DateTimeFormatter.ofPattern("HH:mm")
+    val rainSpans = SkyWeatherGameDay.spansForGameDay(sky, date, originZone)
+        .filter { it.kind.climateDisplay() == SkyKind.LLUVIA }
+    val lines = COUNTRY_CLOCKS.map { entry ->
+        val zone = runCatching { ZoneId.of(entry.zoneId) }.getOrElse { DexSchedule.zoneOf(entry.zoneId) }
+        val ranges = rainSpans.map { span ->
+            val start = span.start.withZoneSameInstant(zone).toLocalTime().format(clock)
+            val end = span.end.withZoneSameInstant(zone).toLocalTime().format(clock)
+            "$start–$end"
         }
+        "${entry.flag} ${entry.name}: ${if (ranges.isEmpty()) "Sin lluvia" else ranges.joinToString(" · ")}"
     }
-    val columns = rows.chunked((rows.size + 2) / 3)
-    Surface(
-        modifier = modifier,
-        color = Color.Black.copy(alpha = 0.42f),
-        shape = RoundedCornerShape(12.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            columns.forEach { column ->
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(1.dp),
-                ) {
-                    column.forEach { row ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "${row.flag} ${row.name}",
-                                modifier = Modifier.weight(1f),
-                                fontFamily = CommunityFont,
-                                fontSize = 6.sp,
-                                color = Color(0xFFFFF3C4),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = row.time,
-                                fontSize = 6.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFFFFF3C4),
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
+    return "Horarios de lluvia · $dateText\n" + lines.joinToString("\n")
 }
 
 private val CommunityFont = FontFamily(Font(R.font.nunito))
@@ -592,12 +566,6 @@ private fun DailyReportCard(
             )
         }
 
-        CountryTimeLegend(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth()
-                .padding(start = 12.dp, end = 12.dp, bottom = 26.dp),
-        )
     }
 }
 
