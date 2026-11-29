@@ -486,8 +486,8 @@ private fun OutlinedTitleText(
     val thinPx = LocalDensity.current.run { 2.dp.toPx() }
     val shadow = when (settings.shadow) {
         CommunityShadowChoice.NONE -> null
-        CommunityShadowChoice.SOFT -> Shadow(Offset(2f, 2f), 8f, Color.Black.copy(alpha = 0.35f))
-        CommunityShadowChoice.HARD -> Shadow(Offset(3f, 3f), 0f, Color.Black.copy(alpha = 0.5f))
+        CommunityShadowChoice.SOFT -> Shadow(color = Color.Black.copy(alpha = 0.35f), offset = Offset(2f, 2f), blurRadius = 8f)
+        CommunityShadowChoice.HARD -> Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(3f, 3f), blurRadius = 0f)
     }
     val style = TextStyle(
         fontFamily = settings.font.family,
@@ -525,6 +525,89 @@ private fun OutlinedTitleText(
             }
         }
         Text(text = text, style = style.copy(color = fill), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@OptIn(ExperimentalTextApi::class)
+@Composable
+private fun CommunityNameText(
+    name: String,
+    modifier: Modifier = Modifier,
+    settings: CommunityTextSettings,
+) {
+    if (name.isBlank()) return
+    OutlinedTitleText(
+        text = name,
+        fill = Color(0xFF8EC5FF),
+        outline = Color(0xFF5B3A29),
+        baseFontSizeSp = 22,
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        settings = settings,
+    )
+}
+
+@OptIn(ExperimentalTextApi::class)
+@Composable
+private fun ResourceCallout(
+    name: String,
+    place: String,
+    modifier: Modifier,
+    settings: CommunityTextSettings,
+) {
+    val outlinePx = LocalDensity.current.run { (settings.outlineDp / 2f).dp.toPx() }
+    val shadow = when (settings.shadow) {
+        CommunityShadowChoice.NONE -> null
+        CommunityShadowChoice.SOFT -> Shadow(color = Color.Black.copy(alpha = 0.25f), offset = Offset(1f, 1f), blurRadius = 4f)
+        CommunityShadowChoice.HARD -> Shadow(color = Color.Black.copy(alpha = 0.35f), offset = Offset(2f, 2f), blurRadius = 0f)
+    }
+    Surface(
+        modifier = modifier,
+        color = Color(0xFFFFF3C4),
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(2.dp, Color(0xFF8A5A2B)),
+        shadowElevation = 3.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = name,
+                modifier = Modifier.weight(1f, fill = false),
+                style = TextStyle(
+                    fontFamily = settings.font.family,
+                    fontWeight = FontWeight.Black,
+                    fontSize = (13 + settings.sizeDelta).coerceAtLeast(8).sp,
+                    fontSynthesis = FontSynthesis.All,
+                    shadow = shadow,
+                    drawStyle = if (settings.outline == CommunityOutlineChoice.NONE) null else Stroke(width = outlinePx, join = StrokeJoin.Round),
+                ),
+                color = Color(0xFF5B3A29),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.width(4.dp))
+            Surface(
+                color = Color(0xFFF2B233),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, Color(0xFF8A5A2B)),
+            ) {
+                Text(
+                    text = place,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                    style = TextStyle(
+                        fontFamily = settings.font.family,
+                        fontWeight = FontWeight.Black,
+                        fontSize = (11 + settings.sizeDelta).coerceAtLeast(8).sp,
+                        fontSynthesis = FontSynthesis.All,
+                        shadow = shadow,
+                    ),
+                    color = Color(0xFF5B3A29),
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                )
+            }
+        }
     }
 }
 
