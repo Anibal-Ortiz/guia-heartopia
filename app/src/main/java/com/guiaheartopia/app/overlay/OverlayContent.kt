@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -46,6 +47,7 @@ import com.guiaheartopia.app.domain.CounterWidget
 import com.guiaheartopia.app.domain.OverlayWidget
 import com.guiaheartopia.app.domain.TimerMode
 import com.guiaheartopia.app.domain.TimerWidget
+import com.guiaheartopia.app.ui.theme.GuiaTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlin.math.roundToInt
@@ -135,10 +137,6 @@ fun OverlayMenu(controller: OverlayController) {
         Button(
             onClick = { controller.openHelpTime() },
             modifier = Modifier.fillMaxWidth(),
-            colors = Button.defaultButtonColors(
-                containerColor = OverlayColors.accentCyan,
-                contentColor = OverlayColors.surfaceDark,
-            ),
         ) {
             Text("Ayuda de tiempo")
         }
@@ -166,7 +164,6 @@ fun HelpTimeScreen(controller: OverlayController) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spaceBetween,
         ) {
             Text(
                 text = "Temporizador flotante",
@@ -176,12 +173,6 @@ fun HelpTimeScreen(controller: OverlayController) {
             Switch(
                 checked = controller.timerFloatingEnabled,
                 onCheckedChange = { controller.setTimerFloating(it) },
-                colors = Switch.defaultColors(
-                    checkedColor = OverlayColors.accentCyan,
-                    thumbColor = OverlayColors.textWhite,
-                    trackColor = OverlayColors.borderDark,
-                    checkedTrackColor = OverlayColors.accentCyan.copy(alpha = 0.3f),
-                ),
             )
         }
         Column(
@@ -211,10 +202,6 @@ fun HelpTimeScreen(controller: OverlayController) {
             Button(
                 onClick = { controller.startAddWidget() },
                 modifier = Modifier.fillMaxWidth(),
-                colors = Button.defaultButtonColors(
-                    containerColor = OverlayColors.accentCyan,
-                    contentColor = OverlayColors.surfaceDark,
-                ),
             ) {
                 Text("+")
             }
@@ -323,14 +310,6 @@ fun AddEditWidgetScreen(controller: OverlayController) {
                 label = { Text("Minutos", color = OverlayColors.textMuted) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                colors = OutlinedTextFieldDefaults.outlinedTextFieldColors(
-                    focusedBorderColor = OverlayColors.accentCyan,
-                    unfocusedBorderColor = OverlayColors.borderDark,
-                    focusedLabelColor = OverlayColors.accentCyan,
-                    unfocusedLabelColor = OverlayColors.textMuted,
-                    cursorColor = OverlayColors.accentCyan,
-                    textColor = OverlayColors.textWhite,
-                ),
             )
             OutlinedTextField(
                 value = secondsText,
@@ -339,14 +318,6 @@ fun AddEditWidgetScreen(controller: OverlayController) {
                 label = { Text("Segundos", color = OverlayColors.textMuted) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                colors = OutlinedTextFieldDefaults.outlinedTextFieldColors(
-                    focusedBorderColor = OverlayColors.accentCyan,
-                    unfocusedBorderColor = OverlayColors.borderDark,
-                    focusedLabelColor = OverlayColors.accentCyan,
-                    unfocusedLabelColor = OverlayColors.textMuted,
-                    cursorColor = OverlayColors.accentCyan,
-                    textColor = OverlayColors.textWhite,
-                ),
             )
         }
         Row(
@@ -366,10 +337,6 @@ fun AddEditWidgetScreen(controller: OverlayController) {
                     controller.finishAddWidget()
                 },
                 modifier = Modifier.weight(1f),
-                colors = Button.defaultButtonColors(
-                    containerColor = OverlayColors.accentCyan,
-                    contentColor = OverlayColors.surfaceDark,
-                ),
             ) {
                 Text("Aplicar")
             }
@@ -417,7 +384,7 @@ private fun SelectionChip(
     ) {
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .size(56.dp, 32.dp)
                 .background(if (selected) OverlayColors.accentCyan else OverlayColors.cardDark)
                 .border(
                     1.dp,
