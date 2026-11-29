@@ -224,7 +224,7 @@ fun CommunityScreen(
                                     context = context,
                                     bitmap = bitmap,
                                     communityName = communityName,
-                                    extraText = buildRainShareText(sky, selected, dateText, zone),
+                                    extraText = buildSpecialWeatherShareText(sky, selected, dateText, zone),
                                 )
                             } finally {
                                 isExporting = false
@@ -324,25 +324,43 @@ private val COUNTRY_CLOCKS = listOf(
     CountryClock("🇪🇸", "España", "Europe/Madrid"),
 )
 
-private fun buildRainShareText(
+private fun buildSpecialWeatherShareText(
     sky: com.guiaheartopia.app.data.SkyTable,
     date: LocalDate,
     dateText: String,
     originZone: ZoneId,
 ): String {
     val clock = DateTimeFormatter.ofPattern("HH:mm")
-    val rainSpans = SkyWeatherGameDay.spansForGameDay(sky, date, originZone)
-        .filter { it.kind.climateDisplay() == SkyKind.LLUVIA }
+    // Mismo origen que el módulo "Clima de hoy" de Inicio: compactLinesForGameDay
+    // omite despejado y une franjas consecutivas del mismo clima.
+    val frames = SkyWeatherGameDay.frameClimatesForGameDay(sky, date, originZone)
+        .mapNotNull { span ->
+            val kind = span.kind.climateDisplay()
+            if (kind == SkyKind.DESPEJADO || kind == SkyKind.SIN_DATOS) null else span.copy(kind = kind)
+        }
+    val special = ArrayList<SkyWeatherGameDay.GameClimateSpan>(frames)
+    var index = 0
+    while (index < special.size - 1) {
+        val current = special[index]
+        val next = special[index + 1]
+        if (current.kind == next.kind && current.end == next.start) {
+            special[index] = current.copy(end = next.end)
+            special.removeAt(index + 1)
+        } else {
+            index++
+        }
+    }
+
     val lines = COUNTRY_CLOCKS.map { entry ->
         val zone = runCatching { ZoneId.of(entry.zoneId) }.getOrElse { DexSchedule.zoneOf(entry.zoneId) }
-        val ranges = rainSpans.map { span ->
+        val ranges = special.map { span ->
             val start = span.start.withZoneSameInstant(zone).toLocalTime().format(clock)
             val end = span.end.withZoneSameInstant(zone).toLocalTime().format(clock)
-            "$start–$end"
+            "${span.kind.emoji} ${span.kind.label} $start–$end"
         }
-        "${entry.flag} ${entry.name}: ${if (ranges.isEmpty()) "Sin lluvia" else ranges.joinToString(" · ")}"
+        "${entry.flag} ${entry.name}: ${if (ranges.isEmpty()) "Sin climas especiales" else ranges.joinToString(" · ")}"
     }
-    return "Horarios de lluvia · $dateText\n" + lines.joinToString("\n")
+    return "Horarios de climas especiales · $dateText\n" + lines.joinToString("\n")
 }
 
 private val CommunityFont = FontFamily(Font(R.font.nunito))
