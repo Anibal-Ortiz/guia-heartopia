@@ -60,6 +60,7 @@ import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -388,11 +389,13 @@ private fun OutlinedTitleText(
     modifier: Modifier = Modifier,
     maxLines: Int = 2,
 ) {
-    val outlinePx = LocalDensity.current.run { 2.5.dp.toPx() }
+    val outlinePx = LocalDensity.current.run { 4.dp.toPx() }
     val style = TextStyle(
         fontFamily = CommunityFontBlack,
         fontWeight = FontWeight.Black,
         fontSize = fontSizeSp.sp,
+        letterSpacing = 1.sp,
+        fontSynthesis = FontSynthesis.All,
         textAlign = TextAlign.Center,
     )
     Box(modifier = modifier) {
@@ -537,12 +540,12 @@ private fun DailyReportCard(
             text = "REPORTE DIARIO • HEARTOPIA",
             fill = Color(0xFF9FD8E8),
             outline = Color(0xFF5B3A29),
-            fontSizeSp = 18,
+            fontSizeSp = 17,
             maxLines = 1,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .padding(horizontal = 48.dp)
+                .padding(start = 16.dp, end = 112.dp)
                 .offset(y = maxHeight * 0.035f),
         )
         OutlinedTitleText(
