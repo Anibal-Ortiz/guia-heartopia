@@ -82,6 +82,7 @@ fun EdgeHandle(controller: OverlayController) {
                 )
             },
         contentAlignment = Alignment.Center,
+        content = {},
     )
 }
 

@@ -13,9 +13,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
-import androidx.lifecycle.ViewTreeLifecycleOwner
-import androidx.lifecycle.ViewTreeViewModelStoreOwner
-import androidx.savedstate.ViewTreeSavedStateRegistryOwner
 import com.guiaheartopia.app.data.RightEdgeOverlayStore
 import com.guiaheartopia.app.domain.CounterWidget
 import com.guiaheartopia.app.domain.OverlayWidget
@@ -348,9 +345,9 @@ class OverlayController(
         view.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         val owner = OverlayLifecycleOwner()
         owner.onCreate()
-        ViewTreeLifecycleOwner.set(view, owner)
-        ViewTreeViewModelStoreOwner.set(view, owner)
-        ViewTreeSavedStateRegistryOwner.set(view, owner)
+        view.setViewTreeLifecycleOwner(owner)
+        view.setViewTreeViewModelStoreOwner(owner)
+        view.setViewTreeSavedStateRegistryOwner(owner)
         lifecycleOwners[key] = owner
 
         val params = WindowManager.LayoutParams(
