@@ -1,5 +1,8 @@
 package com.guiaheartopia.app.ui.community
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -78,6 +81,8 @@ import androidx.compose.ui.unit.sp
 import com.guiaheartopia.app.R
 import com.guiaheartopia.app.data.SkyCatalog
 import com.guiaheartopia.app.domain.DexSchedule
+import com.guiaheartopia.app.domain.RedeemCode
+import com.guiaheartopia.app.domain.RedeemCodes
 import com.guiaheartopia.app.domain.ResourceCalendar
 import com.guiaheartopia.app.domain.SkyKind
 import com.guiaheartopia.app.domain.SkyWeatherGameDay
@@ -188,6 +193,20 @@ fun CommunityScreen(
         com.guiaheartopia.app.domain.ReminderPlan.eventCalendarDays(eventsDoc, zone)
     }
 
+    // Mismos códigos vigentes que la pestaña Códigos, leídos del contenido publicado.
+    val codes = remember(revision) {
+        val raw = com.guiaheartopia.app.data.AndroidContentLibrary(context)
+            .effectiveBytes(RedeemCodes.PATH)
+            ?.decodeToString()
+        RedeemCodes.parse(raw)
+    }
+    val activeCodes = remember(codes, today) { RedeemCodes.active(codes, today) }
+    val newestThreeCodes = remember(activeCodes) {
+        activeCodes
+            .sortedByDescending { RedeemCodes.parseDate(it.fechaInicio) ?: LocalDate.MIN }
+            .take(3)
+    }
+
     Scaffold(
         topBar = {},
     ) { innerPadding ->
@@ -293,7 +312,7 @@ fun CommunityScreen(
                     TextButton(onClick = { selectedOffset = 0 }, enabled = selectedOffset != 0) { Text("Hoy") }
                     TextButton(onClick = { selectedOffset = 1 }, enabled = selectedOffset != 1) { Text("Mañana") }
                 }
-            } else {
+            } else if (selectedMode == CommunityCardMode.MONTHLY) {
                 // Mismo selector de mes que la pestaña Calendario.
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { monthOffset -= 1 }) { Text("Mes anterior") }
@@ -344,6 +363,11 @@ fun CommunityScreen(
                         eventDays = eventDays,
                         backgroundRes = monthlyBackgrounds[monthlyBackground],
                     )
+                    CommunityCardMode.CODES -> CodesCard(
+                        activeCodes = activeCodes,
+                        communityName = communityName,
+                        titleSettings = titleSettings,
+                    )
                 }
             }
 
@@ -365,12 +389,26 @@ fun CommunityScreen(
                                     context = context,
                                     bitmap = bitmap,
                                     communityName = communityName,
-                                    extraText = if (selectedMode == CommunityCardMode.MONTHLY) {
-                                        buildMonthlyShareText(month, communityName)
-                                    } else {
-                                        buildSpecialWeatherShareText(sky, selected, dateText, zone)
+                                    extraText = when (selectedMode) {
+                                        CommunityCardMode.DAILY -> buildSpecialWeatherShareText(sky, selected, dateText, zone)
+                                        CommunityCardMode.MONTHLY -> buildMonthlyShareText(month, communityName)
+                                        CommunityCardMode.CODES -> buildCodesShareText(communityName, activeCodes)
                                     },
                                 )
+                                if (selectedMode == CommunityCardMode.CODES && newestThreeCodes.isNotEmpty()) {
+                                    val clipboard = context.getSystemService(ClipboardManager::class.java)
+                                    clipboard.setPrimaryClip(
+                                        ClipData.newPlainText(
+                                            "Códigos Heartopia",
+                                            newestThreeCodes.joinToString("\n") { it.code },
+                                        ),
+                                    )
+                                    Toast.makeText(
+                                        context,
+                                        "Últimos ${newestThreeCodes.size} códigos copiados",
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
                             } finally {
                                 isExporting = false
                             }
@@ -397,6 +435,7 @@ fun CommunityScreen(
 enum class CommunityCardMode(val label: String) {
     DAILY("Reporte del Día"),
     MONTHLY("Calendario Mensual"),
+    CODES("Códigos"),
 }
 
 enum class WeatherTheme(
@@ -477,6 +516,138 @@ private fun capitalizeSpanishMonths(value: String): String {
         "octubre" to "Octubre", "noviembre" to "Noviembre", "diciembre" to "Diciembre",
     )
     return months.fold(value) { acc, (lower, upper) -> acc.replace(" $lower", " $upper") }
+}
+
+@Composable
+private fun CodesCard(
+    activeCodes: List<RedeemCode>,
+    communityName: String,
+    titleSettings: CommunityTextSettings,
+) {
+    val accent = Color(0xFF9A6E18)
+    val ink = Color(0xFF4A3311)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(Color(0xFFFFF7DC), Color(0xFFF4D27A))))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = "CÓDIGOS VIGENTES",
+            fontSize = 11.sp,
+            lineHeight = 12.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = ink,
+            letterSpacing = 1.sp,
+            textAlign = TextAlign.Center,
+        )
+        CommunityNameText(
+            name = communityName,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+            settings = titleSettings,
+            maxLines = 1,
+        )
+        Text(
+            text = "Canjea antes de la fecha de vencimiento",
+            fontSize = 8.sp,
+            lineHeight = 9.sp,
+            color = ink,
+        )
+        Surface(
+            color = Color(0xFFFFF9E8),
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.dp, accent),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                if (activeCodes.isEmpty()) {
+                    Text(
+                        text = "Sin códigos vigentes por ahora",
+                        fontSize = 11.sp,
+                        color = ink,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    activeCodes.take(6).forEach { item ->
+                        Surface(
+                            color = Color(0xFFF4D27A),
+                            shape = RoundedCornerShape(8.dp),
+                            border = BorderStroke(0.5.dp, accent),
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Text(
+                                        text = item.code,
+                                        modifier = Modifier.weight(1f, fill = false),
+                                        fontSize = 11.sp,
+                                        lineHeight = 12.sp,
+                                        fontWeight = FontWeight.Black,
+                                        color = ink,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    item.fechaVencimiento?.let { date ->
+                                        Text(
+                                            text = "Vence $date",
+                                            fontSize = 7.sp,
+                                            lineHeight = 8.sp,
+                                            color = ink,
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = item.recompensa,
+                                    fontSize = 7.5.sp,
+                                    lineHeight = 8.5.sp,
+                                    color = ink,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                    if (activeCodes.size > 6) {
+                        Text(
+                            text = "+${activeCodes.size - 6} más en la app",
+                            fontSize = 8.sp,
+                            color = ink,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
+        }
+        Text(
+            text = "Los 3 códigos más recientes se copian al compartir",
+            fontSize = 7.sp,
+            lineHeight = 8.sp,
+            color = ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+private fun buildCodesShareText(communityName: String, activeCodes: List<RedeemCode>): String {
+    val name = communityName.trim()
+    val header = buildString {
+        append("🎟️ Códigos vigentes para Heartopia")
+        if (name.isNotEmpty()) append(" · Comunidad: $name")
+    }
+    if (activeCodes.isEmpty()) return "$header\nSin códigos vigentes por ahora."
+    return (listOf(header) + activeCodes.map { it.code }).joinToString("\n")
 }
 
 /** Mensaje propio del calendario mensual: sin horarios de clima ni texto del reporte diario. */
