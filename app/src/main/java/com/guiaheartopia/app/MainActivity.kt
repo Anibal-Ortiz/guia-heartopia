@@ -1,13 +1,18 @@
 package com.guiaheartopia.app
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color as AndroidColor
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -102,6 +107,7 @@ import com.guiaheartopia.app.domain.ContentSyncMessages
 import com.guiaheartopia.app.domain.ContentSyncResult
 import com.guiaheartopia.app.domain.ContentUpdatePolicy
 import com.guiaheartopia.app.domain.checkOk
+import com.guiaheartopia.app.overlay.OverlayService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -342,6 +348,25 @@ class MainActivity : ComponentActivity() {
                 else -> null
             }
             GuiaTheme(darkTheme = darkTheme) {
+                val overlayPermissionLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.StartActivityForResult(),
+                ) {
+                    if (Settings.canDrawOverlays(this@MainActivity)) {
+                        OverlayService.start(this@MainActivity)
+                    }
+                }
+                val startSystemOverlay: () -> Unit = {
+                    if (Settings.canDrawOverlays(this@MainActivity)) {
+                        OverlayService.start(this@MainActivity)
+                    } else {
+                        overlayPermissionLauncher.launch(
+                            Intent(
+                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:${this@MainActivity.packageName}"),
+                            ),
+                        )
+                    }
+                }
                 val darkUi = darkTheme
                 // Misma textura de papel en ambos temas; la versión oscura conserva el
                 // grano original con el tono dark, en vez de un fondo plano de un color.
@@ -393,6 +418,7 @@ class MainActivity : ComponentActivity() {
                         onRetryUpdate = {
                             checkContentUpdates(force = true)
                         },
+                        onStartSystemOverlay = startSystemOverlay,
                     )
                 }
 
@@ -431,6 +457,7 @@ private fun AppScaffold(
     updateStatus: UpdateHeaderState?,
     updatePercent: Int?,
     onRetryUpdate: () -> Unit,
+    onStartSystemOverlay: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -671,6 +698,19 @@ private fun AppScaffold(
                                 contentDescription = null,
                                 modifier = Modifier.size(32.dp),
                             )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .testTag("open_system_overlay")
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(PaperSubtle)
+                                .border(1.dp, Line, CircleShape)
+                                .clickable { onStartSystemOverlay() }
+                                .semantics { contentDescription = "Activar ventana superpuesta" },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("⧉", fontSize = 18.sp, color = Ink)
                         }
                         FeedbackMenu()
                         Box(
