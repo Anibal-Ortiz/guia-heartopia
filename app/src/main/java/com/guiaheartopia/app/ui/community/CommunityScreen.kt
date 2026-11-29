@@ -115,18 +115,33 @@ fun CommunityScreen(
         mutableStateOf((savedCommunityName ?: CommunityNameStore.load(context)).take(CommunityNameStore.MAX_NAME_LENGTH))
     }
 
-    var fontChoice by rememberSaveable { mutableStateOf(CommunityFontChoice.NUNTO.name) }
-    var sizeDelta by rememberSaveable { mutableIntStateOf(0) }
-    var outlineDp by rememberSaveable { mutableIntStateOf(10) }
-    var outlineChoice by rememberSaveable { mutableStateOf(CommunityOutlineChoice.CLOUD.name) }
-    var shadowChoice by rememberSaveable { mutableStateOf(CommunityShadowChoice.NONE.name) }
-    val textSettings = CommunityTextSettings(
-        font = CommunityFontChoice.valueOf(fontChoice),
-        sizeDelta = sizeDelta,
-        outlineDp = outlineDp,
-        outline = CommunityOutlineChoice.valueOf(outlineChoice),
-        shadow = CommunityShadowChoice.valueOf(shadowChoice),
+    var titleFontChoice by rememberSaveable { mutableStateOf(CommunityFontChoice.NUNTO.name) }
+    var titleSizeDelta by rememberSaveable("community_title_size_v2") { mutableIntStateOf(3) }
+    var titleOutlineDp by rememberSaveable("community_title_outline_dp_v2") { mutableIntStateOf(4) }
+    var titleOutlineChoice by rememberSaveable("community_title_outline_v2") { mutableStateOf(CommunityOutlineChoice.SIMPLE.name) }
+    var titleShadowChoice by rememberSaveable { mutableStateOf(CommunityShadowChoice.NONE.name) }
+    val titleSettings = CommunityTextSettings(
+        font = CommunityFontChoice.valueOf(titleFontChoice),
+        sizeDelta = titleSizeDelta,
+        outlineDp = titleOutlineDp,
+        outline = CommunityOutlineChoice.valueOf(titleOutlineChoice),
+        shadow = CommunityShadowChoice.valueOf(titleShadowChoice),
     )
+
+    var spotFontChoice by rememberSaveable { mutableStateOf(CommunityFontChoice.NUNTO.name) }
+    var spotSizeDelta by rememberSaveable { mutableIntStateOf(0) }
+    var spotOutlineDp by rememberSaveable { mutableIntStateOf(2) }
+    var spotOutlineChoice by rememberSaveable { mutableStateOf(CommunityOutlineChoice.SIMPLE.name) }
+    var spotShadowChoice by rememberSaveable { mutableStateOf(CommunityShadowChoice.NONE.name) }
+    val spotSettings = CommunityTextSettings(
+        font = CommunityFontChoice.valueOf(spotFontChoice),
+        sizeDelta = spotSizeDelta,
+        outlineDp = spotOutlineDp,
+        outline = CommunityOutlineChoice.valueOf(spotOutlineChoice),
+        shadow = CommunityShadowChoice.valueOf(spotShadowChoice),
+    )
+
+    var customPanel by rememberSaveable { mutableStateOf("") }
 
     var selectedOffset by rememberSaveable { mutableStateOf(0) }
 
@@ -197,51 +212,71 @@ fun CommunityScreen(
                 shape = RoundedCornerShape(16.dp),
             )
 
-            Text("Personalizar texto", style = MaterialTheme.typography.titleSmall)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                CommunityFontChoice.entries.forEach { choice ->
+                if (selectedMode == CommunityCardMode.DAILY) {
                     FilterChip(
-                        selected = fontChoice == choice.name,
-                        onClick = { fontChoice = choice.name },
-                        label = { Text(choice.label) },
+                        selected = customPanel == "title",
+                        onClick = { customPanel = if (customPanel == "title") "" else "title" },
+                        label = { Text("Personalizar título") },
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    FilterChip(
+                        selected = customPanel == "community",
+                        onClick = { customPanel = if (customPanel == "community") "" else "community" },
+                        label = { Text("Personalizar comunidad") },
                         modifier = Modifier.weight(1f),
                     )
                 }
+                FilterChip(
+                    selected = customPanel == "spot",
+                    onClick = { customPanel = if (customPanel == "spot") "" else "spot" },
+                    label = { Text("Personalizar Liuliu/Fluorita") },
+                    modifier = Modifier.weight(1f),
+                )
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                CommunityOutlineChoice.entries.forEach { choice ->
-                    FilterChip(
-                        selected = outlineChoice == choice.name,
-                        onClick = { outlineChoice = choice.name },
-                        label = { Text(choice.label) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+            if (customPanel == "title") {
+                TextStyleControls(
+                    fontChoice = titleFontChoice,
+                    onFontChoice = { titleFontChoice = it },
+                    sizeDelta = titleSizeDelta,
+                    onSizeDelta = { titleSizeDelta = it },
+                    outlineDp = titleOutlineDp,
+                    onOutlineDp = { titleOutlineDp = it },
+                    outlineChoice = titleOutlineChoice,
+                    onOutlineChoice = { titleOutlineChoice = it },
+                    shadowChoice = titleShadowChoice,
+                    onShadowChoice = { titleShadowChoice = it },
+                )
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                CommunityShadowChoice.entries.forEach { choice ->
-                    FilterChip(
-                        selected = shadowChoice == choice.name,
-                        onClick = { shadowChoice = choice.name },
-                        label = { Text(choice.label) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+            if (customPanel == "community") {
+                TextStyleControls(
+                    fontChoice = titleFontChoice,
+                    onFontChoice = { titleFontChoice = it },
+                    sizeDelta = titleSizeDelta,
+                    onSizeDelta = { titleSizeDelta = it },
+                    outlineDp = titleOutlineDp,
+                    onOutlineDp = { titleOutlineDp = it },
+                    outlineChoice = titleOutlineChoice,
+                    onOutlineChoice = { titleOutlineChoice = it },
+                    shadowChoice = titleShadowChoice,
+                    onShadowChoice = { titleShadowChoice = it },
+                )
             }
-            Text("Tamaño: $sizeDelta sp", style = MaterialTheme.typography.bodySmall)
-            Slider(
-                value = sizeDelta.toFloat(),
-                valueRange = -6f..6f,
-                steps = 12,
-                onValueChange = { sizeDelta = it.roundToInt() },
-            )
-            Text("Contorno: $outlineDp dp", style = MaterialTheme.typography.bodySmall)
-            Slider(
-                value = outlineDp.toFloat(),
-                valueRange = 0f..16f,
-                steps = 16,
-                onValueChange = { outlineDp = it.roundToInt() },
-            )
+            if (customPanel == "spot") {
+                TextStyleControls(
+                    fontChoice = spotFontChoice,
+                    onFontChoice = { spotFontChoice = it },
+                    sizeDelta = spotSizeDelta,
+                    onSizeDelta = { spotSizeDelta = it },
+                    outlineDp = spotOutlineDp,
+                    onOutlineDp = { spotOutlineDp = it },
+                    outlineChoice = spotOutlineChoice,
+                    onOutlineChoice = { spotOutlineChoice = it },
+                    shadowChoice = spotShadowChoice,
+                    onShadowChoice = { spotShadowChoice = it },
+                )
+            }
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { selectedOffset = 0 }, enabled = selectedOffset != 0) { Text("Hoy") }
@@ -270,14 +305,15 @@ fun CommunityScreen(
                             "Cristal de fluorita" to resourceLabel(resource.flurita),
                         ),
                         communityName = communityName,
-                        textSettings = textSettings,
+                        titleSettings = titleSettings,
+                        spotSettings = spotSettings,
                     )
                     CommunityCardMode.MONTHLY -> MonthlyCalendarCard(
                         yearMonth = month,
                         specialDays = specialDays,
                         communityName = communityName,
                         today = today,
-                        textSettings = textSettings,
+                        titleSettings = titleSettings,
                     )
                 }
             }
@@ -470,6 +506,61 @@ private data class CommunityTextSettings(
     val shadow: CommunityShadowChoice,
 )
 
+@Composable
+private fun TextStyleControls(
+    fontChoice: String,
+    onFontChoice: (String) -> Unit,
+    sizeDelta: Int,
+    onSizeDelta: (Int) -> Unit,
+    outlineDp: Int,
+    onOutlineDp: (Int) -> Unit,
+    outlineChoice: String,
+    onOutlineChoice: (String) -> Unit,
+    shadowChoice: String,
+    onShadowChoice: (String) -> Unit,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        CommunityFontChoice.entries.forEach { choice ->
+            FilterChip(
+                selected = fontChoice == choice.name,
+                onClick = { onFontChoice(choice.name) },
+                label = { Text(choice.label) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        CommunityOutlineChoice.entries.forEach { choice ->
+            FilterChip(
+                selected = outlineChoice == choice.name,
+                onClick = { onOutlineChoice(choice.name) },
+                label = { Text(choice.label) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        CommunityShadowChoice.entries.forEach { choice ->
+            FilterChip(
+                selected = shadowChoice == choice.name,
+                onClick = { onShadowChoice(choice.name) },
+                label = { Text(choice.label) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+    Text("Tamaño: $sizeDelta sp", style = MaterialTheme.typography.bodySmall)
+    Slider(
+        value = sizeDelta.toFloat(), valueRange = -6f..6f, steps = 12,
+        onValueChange = { onSizeDelta(it.roundToInt()) },
+    )
+    Text("Contorno: $outlineDp dp", style = MaterialTheme.typography.bodySmall)
+    Slider(
+        value = outlineDp.toFloat(), valueRange = 0f..16f, steps = 16,
+        onValueChange = { onOutlineDp(it.roundToInt()) },
+    )
+}
+
 @OptIn(ExperimentalTextApi::class)
 @Composable
 private fun OutlinedTitleText(
@@ -637,7 +728,8 @@ private fun DailyReportCard(
     weather: WeatherTheme,
     spots: List<Pair<String, String>>,
     communityName: String,
-    textSettings: CommunityTextSettings,
+    titleSettings: CommunityTextSettings,
+    spotSettings: CommunityTextSettings,
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(weather.gradient))) {
         val backgroundRes = weather.backgroundRes
@@ -683,7 +775,7 @@ private fun DailyReportCard(
             outline = Color(0xFF5B3A29),
             baseFontSizeSp = 22,
             maxLines = 1,
-            settings = textSettings,
+            settings = titleSettings,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
@@ -696,7 +788,7 @@ private fun DailyReportCard(
             outline = Color(0xFF5B3A29),
             baseFontSizeSp = 20,
             maxLines = 1,
-            settings = textSettings,
+            settings = titleSettings,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
@@ -715,7 +807,7 @@ private fun DailyReportCard(
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .offset(y = maxHeight * 0.205f),
-            settings = textSettings,
+            settings = titleSettings,
         )
 
         spots.getOrNull(0)?.let { (name, place) ->
@@ -726,7 +818,7 @@ private fun DailyReportCard(
                     .align(Alignment.TopStart)
                     .width(maxWidth * 0.54f)
                     .offset(x = maxWidth * 0.36f, y = maxHeight * 0.285f),
-                settings = textSettings,
+                settings = spotSettings,
             )
         }
         spots.getOrNull(1)?.let { (name, place) ->
@@ -737,7 +829,7 @@ private fun DailyReportCard(
                     .align(Alignment.TopStart)
                     .width(maxWidth * 0.54f)
                     .offset(x = maxWidth * 0.46f, y = maxHeight * 0.575f),
-                settings = textSettings,
+                settings = spotSettings,
             )
         }
 
@@ -750,7 +842,7 @@ private fun MonthlyCalendarCard(
     specialDays: Map<Int, String>,
     communityName: String,
     today: LocalDate,
-    textSettings: CommunityTextSettings,
+    titleSettings: CommunityTextSettings,
 ) {
     val monthTitle = remember(yearMonth) { CommunityCalendarGridTitle(yearMonth) }
     val daysInMonth = yearMonth.lengthOfMonth()
@@ -781,7 +873,7 @@ private fun MonthlyCalendarCard(
         CommunityNameText(
             name = communityName,
             modifier = Modifier.align(Alignment.CenterHorizontally),
-            settings = textSettings,
+            settings = titleSettings,
         )
 
         Surface(color = Color.White.copy(alpha = 0.92f), shape = RoundedCornerShape(18.dp)) {
@@ -850,19 +942,27 @@ private fun resourceLabel(raw: String?): String = when {
     else -> "(${ResourceCalendar.label(raw)})"
 }
 
+private fun shortCalendarPlot(raw: String?): String = when (raw) {
+    null -> "·"
+    "Bosque" -> "B"
+    "Ruinas" -> "R"
+    else -> raw.toIntOrNull()?.toString()?.padStart(2, '0') ?: raw
+}
+
 private fun CommunityCalendarGridTitle(month: YearMonth): String {
     val formatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale("es", "ES"))
     return month.atDay(1).format(formatter).replaceFirstChar { it.uppercase() }
 }
 
 private fun weatherThemeFromSky(sky: com.guiaheartopia.app.data.SkyTable, date: LocalDate, zone: ZoneId): WeatherTheme {
-    val kind = SkyWeatherGameDay.frameClimatesForGameDay(sky, date, zone)
-        .firstOrNull()?.kind?.climateDisplay() ?: SkyKind.DESPEJADO
-    return when (kind) {
-        SkyKind.LLUVIA -> WeatherTheme.RAINY
-        SkyKind.ARCOIRIS -> WeatherTheme.RAINBOW
-        SkyKind.NIEVE -> WeatherTheme.SNOW
-        SkyKind.METEORO -> WeatherTheme.METEOR
+    val kinds = SkyWeatherGameDay.frameClimatesForGameDay(sky, date, zone)
+        .map { it.kind.climateDisplay() }
+        .toSet()
+    return when {
+        SkyKind.ARCOIRIS in kinds -> WeatherTheme.RAINBOW
+        SkyKind.METEORO in kinds -> WeatherTheme.METEOR
+        SkyKind.NIEVE in kinds -> WeatherTheme.SNOW
+        SkyKind.LLUVIA in kinds -> WeatherTheme.RAINY
         else -> WeatherTheme.SUNNY
     }
 }
@@ -875,15 +975,15 @@ private fun buildMonthlySpecialDays(
     for (day in 1..month.lengthOfMonth()) {
         val date = month.atDay(day)
         val resource = ResourceCalendar.on(date)
-        val icons = mutableListOf<String>()
-        if (resource.liuliu != null) icons += "🌳"
-        if (resource.flurita != null) icons += "💎"
+        val parts = mutableListOf<String>()
+        if (resource.liuliu != null) parts += "🌳${shortCalendarPlot(resource.liuliu)}"
+        if (resource.flurita != null) parts += "💎${shortCalendarPlot(resource.flurita)}"
         SkyWeatherGameDay.frameClimatesForGameDay(sky, date, zone)
             .map { it.kind.climateDisplay() }
             .filter { it != SkyKind.SIN_DATOS && it != SkyKind.DESPEJADO }
             .map { it.emoji }
             .distinct()
-            .forEach { icons += it }
-        if (icons.isNotEmpty()) put(day, icons.distinct().joinToString(""))
+            .forEach { parts += it }
+        if (parts.isNotEmpty()) put(day, parts.joinToString(" "))
     }
 }
