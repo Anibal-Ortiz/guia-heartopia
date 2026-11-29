@@ -416,14 +416,45 @@ private fun OutlinedTitleText(
 
 @OptIn(ExperimentalTextApi::class)
 @Composable
+private fun CloudOutlinedText(text: String, modifier: Modifier = Modifier) {
+    val outerPx = LocalDensity.current.run { 10.dp.toPx() }
+    val whitePx = LocalDensity.current.run { 8.dp.toPx() }
+    val thinPx = LocalDensity.current.run { 2.dp.toPx() }
+    val style = TextStyle(
+        fontFamily = CommunityFontBlack,
+        fontWeight = FontWeight.Black,
+        fontSize = 22.sp,
+        letterSpacing = 1.sp,
+        fontSynthesis = FontSynthesis.All,
+        textAlign = TextAlign.Center,
+    )
+    Box(modifier = modifier) {
+        Text(
+            text = text, style = style.copy(color = Color(0xFF333333), drawStyle = Stroke(width = outerPx, join = StrokeJoin.Round)),
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = text, style = style.copy(color = Color.White, drawStyle = Stroke(width = whitePx, join = StrokeJoin.Round)),
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = text, style = style.copy(color = Color(0xFF333333), drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)),
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = text, style = style.copy(color = Color(0xFF8EC5FF)),
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@OptIn(ExperimentalTextApi::class)
+@Composable
 private fun CommunityNameText(name: String, modifier: Modifier = Modifier) {
     if (name.isBlank()) return
-    OutlinedTitleText(
+    CloudOutlinedText(
         text = name,
-        fill = Color(0xFFFFF3C4),
-        outline = Color(0xFF5B3A29),
-        fontSizeSp = 18,
-        modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
     )
 }
 
