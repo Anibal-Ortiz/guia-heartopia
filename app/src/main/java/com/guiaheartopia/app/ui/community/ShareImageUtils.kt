@@ -13,6 +13,7 @@ fun shareBitmapAsPng(
     context: Context,
     bitmap: Bitmap,
     communityName: String,
+    extraText: String = "",
 ) {
     val cacheFolder = File(context.cacheDir, "shared_cards").apply { mkdirs() }
     val imageFile = File(cacheFolder, "wikifan_heartopia_comunidad.png")
