@@ -377,6 +377,7 @@ private fun buildSpecialWeatherShareText(
 }
 
 private val CommunityFont = FontFamily(Font(R.font.nunito))
+private val CommunityFontBlack = FontFamily(Font(R.font.nunito, weight = FontWeight.Black))
 
 @OptIn(ExperimentalTextApi::class)
 @Composable
@@ -390,7 +391,7 @@ private fun OutlinedTitleText(
 ) {
     val outlinePx = LocalDensity.current.run { 2.5.dp.toPx() }
     val style = TextStyle(
-        fontFamily = CommunityFont,
+        fontFamily = CommunityFontBlack,
         fontWeight = FontWeight.Black,
         fontSize = fontSizeSp.sp,
         textAlign = TextAlign.Center,
@@ -456,7 +457,7 @@ private fun ResourceCallout(name: String, place: String, modifier: Modifier) {
                 Text(
                     text = place,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                    fontFamily = CommunityFont,
+                    fontFamily = CommunityFontBlack,
                     fontWeight = FontWeight.Black,
                     fontSize = 9.sp,
                     color = Color(0xFF5B3A29),
@@ -480,7 +481,7 @@ private fun WeatherBadge(weather: WeatherTheme, modifier: Modifier) {
         Text(
             text = "${weather.label} ${weather.emoji}",
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            fontFamily = CommunityFont,
+            fontFamily = CommunityFontBlack,
             fontWeight = FontWeight.ExtraBold,
             fontSize = 11.sp,
             color = Color(0xFF5B3A29),
@@ -535,21 +536,21 @@ private fun DailyReportCard(
         // Posiciones calculadas como fracción de la tarjeta, copiadas de la referencia.
         OutlinedTitleText(
             text = "REPORTE DIARIO • HEARTOPIA",
-            fill = Color(0xFFFFF3C4),
+            fill = Color(0xFF9FD8E8),
             outline = Color(0xFF5B3A29),
-            fontSizeSp = 14,
+            fontSizeSp = 18,
             maxLines = 1,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .padding(horizontal = 64.dp)
+                .padding(horizontal = 48.dp)
                 .offset(y = maxHeight * 0.035f),
         )
         OutlinedTitleText(
             text = dateText,
             fill = Color(0xFFFFF3C4),
             outline = Color(0xFF5B3A29),
-            fontSizeSp = 18,
+            fontSizeSp = 24,
             maxLines = 1,
             modifier = Modifier
                 .align(Alignment.TopCenter)
