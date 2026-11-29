@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
@@ -161,10 +163,17 @@ fun CommunityScreen(
 
     var customPanel by rememberSaveable { mutableStateOf("") }
 
-    val monthlyBackgrounds = remember {
-        listOf(R.drawable.calendario_prado, R.drawable.calendario_ventana, R.drawable.calendario_noche)
+    val communityBackgrounds = remember {
+        listOf(
+            R.drawable.calendario_prado,
+            R.drawable.calendario_ventana,
+            R.drawable.calendario_noche,
+            R.drawable.fondo_arcoiris,
+            R.drawable.fondo_lectura,
+            R.drawable.fondo_balcon,
+        )
     }
-    var monthlyBackground by rememberSaveable { mutableIntStateOf(Random.nextInt(monthlyBackgrounds.size)) }
+    var communityBackground by rememberSaveable { mutableIntStateOf(Random.nextInt(communityBackgrounds.size)) }
 
     var selectedOffset by rememberSaveable { mutableStateOf(0) }
     var monthOffset by rememberSaveable { mutableIntStateOf(0) }
@@ -240,6 +249,14 @@ fun CommunityScreen(
                         selected = selectedMode == mode,
                         onClick = { selectedModeName = mode.name },
                         shape = SegmentedButtonDefaults.itemShape(index = index, count = CommunityCardMode.entries.size),
+                        colors = SegmentedButtonDefaults.colors(
+                            activeContainerColor = Color(0xFFF4D27A),
+                            activeContentColor = Color(0xFF4A3311),
+                            inactiveContainerColor = Color(0xFFFFF7DC),
+                            inactiveContentColor = Color(0xFF4A3311),
+                            activeBorderColor = Color(0xFF9A6E18),
+                            inactiveBorderColor = Color(0xFFD9CBB0),
+                        ),
                     ) {
                         Text(mode.label)
                     }
@@ -361,12 +378,13 @@ fun CommunityScreen(
                         sky = sky,
                         zone = zone,
                         eventDays = eventDays,
-                        backgroundRes = monthlyBackgrounds[monthlyBackground],
+                        backgroundRes = communityBackgrounds[communityBackground],
                     )
                     CommunityCardMode.CODES -> CodesCard(
                         activeCodes = activeCodes,
                         communityName = communityName,
                         titleSettings = titleSettings,
+                        backgroundRes = communityBackgrounds[communityBackground],
                     )
                 }
             }
@@ -378,9 +396,9 @@ fun CommunityScreen(
                         isExporting = true
                         scope.launch {
                             try {
-                                if (selectedMode == CommunityCardMode.MONTHLY) {
+                                if (selectedMode == CommunityCardMode.MONTHLY || selectedMode == CommunityCardMode.CODES) {
                                     // Cada envío usa un fondo distinto elegido al azar.
-                                    monthlyBackground = (monthlyBackground + 1 + Random.nextInt(monthlyBackgrounds.lastIndex)) % monthlyBackgrounds.size
+                                    communityBackground = (communityBackground + 1 + Random.nextInt(communityBackgrounds.lastIndex)) % communityBackgrounds.size
                                     withFrameNanos { }
                                     withFrameNanos { }
                                 }
@@ -433,8 +451,8 @@ fun CommunityScreen(
 }
 
 enum class CommunityCardMode(val label: String) {
-    DAILY("Reporte del Día"),
-    MONTHLY("Calendario Mensual"),
+    DAILY("Diario"),
+    MONTHLY("Calendario"),
     CODES("Códigos"),
 }
 
@@ -518,18 +536,55 @@ private fun capitalizeSpanishMonths(value: String): String {
     return months.fold(value) { acc, (lower, upper) -> acc.replace(" $lower", " $upper") }
 }
 
+private val CouponCream = Color(0xFFFFF7DC)
+private val CouponGold = Color(0xFFF4D27A)
+private val CouponGoldDeep = Color(0xFFD9A73F)
+private val CouponInk = Color(0xFF4A3311)
+
+private fun couponBrush() = Brush.linearGradient(
+    listOf(CouponCream, CouponGold, CouponGoldDeep, CouponGold),
+)
+
+/** Billete dorado con dientes de sierra, igual que en la pestaña Códigos. */
+private val TicketShape = GenericShape { size, _ ->
+    val w = size.width
+    val h = size.height
+    val teeth = 8
+    val step = h / teeth
+    val depth = w * 0.012f
+    moveTo(0f, 0f)
+    lineTo(w, 0f)
+    for (i in 0 until teeth) {
+        val y = step * i
+        lineTo(w - depth, y + step / 2)
+        lineTo(w, y + step)
+    }
+    lineTo(0f, h)
+    for (i in teeth - 1 downTo 0) {
+        val y = step * i
+        lineTo(depth, y + step / 2)
+        lineTo(0f, y)
+    }
+    close()
+}
+
 @Composable
 private fun CodesCard(
     activeCodes: List<RedeemCode>,
     communityName: String,
     titleSettings: CommunityTextSettings,
+    backgroundRes: Int,
 ) {
+    val context = LocalContext.current
     val accent = Color(0xFF9A6E18)
-    val ink = Color(0xFF4A3311)
+    val ink = CouponInk
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFFFFF7DC), Color(0xFFF4D27A))))
+            .paint(painterResource(backgroundRes), contentScale = ContentScale.Crop)
+            // El pie de la imagen ya lleva la marca: no lo tapamos.
+            .padding(bottom = 24.dp)
+            .background(Color.White.copy(alpha = 0.42f))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -574,43 +629,55 @@ private fun CodesCard(
                     )
                 } else {
                     activeCodes.take(6).forEach { item ->
-                        Surface(
-                            color = Color(0xFFF4D27A),
-                            shape = RoundedCornerShape(8.dp),
-                            border = BorderStroke(0.5.dp, accent),
+                        // Mismo billete dorado que en Códigos; tocarlo copia ese código.
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(TicketShape)
+                                .background(couponBrush())
+                                .border(1.dp, accent, TicketShape)
+                                .clickable {
+                                    val clipboard = context.getSystemService(ClipboardManager::class.java)
+                                    clipboard.setPrimaryClip(ClipData.newPlainText("código", item.code))
+                                    Toast.makeText(context, "Código copiado", Toast.LENGTH_SHORT).show()
+                                },
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
                                     Text(
                                         text = item.code,
-                                        modifier = Modifier.weight(1f, fill = false),
+                                        modifier = Modifier.weight(1f),
+                                        fontFamily = FontFamily.Serif,
                                         fontSize = 11.sp,
                                         lineHeight = 12.sp,
-                                        fontWeight = FontWeight.Black,
+                                        fontWeight = FontWeight.ExtraBold,
                                         color = ink,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
-                                    item.fechaVencimiento?.let { date ->
-                                        Text(
-                                            text = "Vence $date",
-                                            fontSize = 7.sp,
-                                            lineHeight = 8.sp,
-                                            color = ink,
-                                        )
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .background(ink)
+                                            .padding(horizontal = 5.dp, vertical = 1.dp),
+                                    ) {
+                                        Text(text = "VIGENTE", fontSize = 6.5.sp, color = CouponCream)
                                     }
                                 }
                                 Text(
-                                    text = item.recompensa,
+                                    text = listOfNotNull(
+                                        item.recompensa.takeIf { it.isNotBlank() },
+                                        item.fechaVencimiento?.let { "Vence $it" },
+                                    ).joinToString(" · "),
                                     fontSize = 7.5.sp,
                                     lineHeight = 8.5.sp,
-                                    color = ink,
+                                    color = ink.copy(alpha = 0.85f),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -630,7 +697,7 @@ private fun CodesCard(
             }
         }
         Text(
-            text = "Los 3 códigos más recientes se copian al compartir",
+            text = "Toca un boleto para copiarlo · al compartir se copian los 3 más recientes",
             fontSize = 7.sp,
             lineHeight = 8.sp,
             color = ink,
