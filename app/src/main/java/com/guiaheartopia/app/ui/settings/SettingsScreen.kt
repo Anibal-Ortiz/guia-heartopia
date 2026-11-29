@@ -203,7 +203,7 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                "Liuliu y la fluorita de noviembre de 2026 siguen el ciclo diario publicado por Tidebell. Diciembre no está día a día en la fuente: se muestra Sin datos.",
+                "Liuliu y la fluorita siguen el ciclo diario de 50 días publicado por Tidebell para 2026. El ciclo se repite, así que aparecen en diciembre y en los meses siguientes.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(

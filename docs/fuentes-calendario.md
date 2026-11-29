@@ -31,7 +31,7 @@ Octubre de 2026, que no se muestra en el calendario de esta versión, coincide e
 
 Tidebell describe un ciclo de 50 días para el roble y la fluorita. No apareció un ciclo por día de la semana: el que se sostiene es el de 50 días.
 
-Diciembre de 2026 no está día a día en la fuente consultada. La app lo muestra como **Sin datos** y no rellena las parcelas con estimaciones.
+La fuente publica el año 2026 completo y el ciclo de 50 días se repite, así que la app muestra Liuliu y fluorita también en diciembre de 2026 y en los meses siguientes. El 1 de enero de 2026 es el índice 0 del ciclo; noviembre y diciembre coincide con la tabla publicada.
 
 ## Clima de noviembre y diciembre de 2026
 

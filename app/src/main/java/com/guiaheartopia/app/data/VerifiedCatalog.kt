@@ -11,10 +11,10 @@ import java.time.LocalDate
  * El nombre en español de cada comida es una glosa, no un texto oficial del cliente.
  * Los comederos no coinciden entre Polygon, Dexerto, heartopiawiki.com y heartopiawiki.org.
  *
- * fluorita / Liuliu en noviembre 2026: Tidebell publica el ciclo diario de 50 días.
- * Tidebell llama al recurso «Roaming Oak» y «Fluorite Mine». No hay ficha oficial en
- * español que unifique «Liuliu» con el roble, así que el lugar se muestra y el nombre
- * se deja como en la petición.
+ * fluorita / Liuliu: Tidebell publica el ciclo diario de 50 días para todo 2026 y
+ * se repite en adelante. Tidebell llama al recurso «Roaming Oak» y «Fluorite Mine».
+ * No hay ficha oficial en español que unifique «Liuliu» con el roble, así que el
+ * lugar se muestra y el nombre se deja como en la petición.
  */
 object VerifiedCatalog {
     const val EXTRACTED = "2026-11-06"
@@ -24,8 +24,9 @@ object VerifiedCatalog {
             "y heartopia.noobgo.com/animals. Consultados en noviembre 2026."
 
     const val SPOT_SOURCES =
-        "Liuliu y fluorita de noviembre de 2026: Tidebell (tidebell.com/oak-and-fluorite), " +
-            "ciclo de 50 días consultado en noviembre de 2026. Diciembre se marca como estimado."
+        "Liuliu y fluorita: Tidebell (tidebell.com/oak-and-fluorite), " +
+            "ciclo diario de 50 días publicado para 2026 y repetido en adelante. " +
+            "Consultado el 29 de noviembre de 2026."
 
     val events: List<GameEvent> = emptyList()
 

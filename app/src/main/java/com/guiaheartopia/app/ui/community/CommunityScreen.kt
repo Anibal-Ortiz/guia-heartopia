@@ -307,12 +307,6 @@ fun CommunityScreen(
                     )
                     TextButton(onClick = { monthOffset += 1 }) { Text("Mes siguiente") }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (monthOffset != 0) {
-                        TextButton(onClick = { monthOffset = 0 }) { Text("Volver a este mes") }
-                    }
-                    TextButton(onClick = { monthOffset = 0 }) { Text("Volver a hoy") }
-                }
             }
 
             // Lienzo capturable en alta nitidez (proporción 4:5 ideal para WhatsApp)

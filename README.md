@@ -18,7 +18,7 @@ Versión **1.1.3** (`versionCode` 46, `versionName` 1.1.3).
 ### Histórico resumido
 
 - 0.5.1: clima de noviembre y diciembre de 2026 en cuatro tramos, cruzado entre fuentes de la comunidad; conversión con `java.time` y horario de verano.
-- 0.5.0: calendario de noviembre y diciembre estimado con ciclo de 50 días; iconos dibujados por la app.
+- 0.5.0: calendario de noviembre y diciembre con el ciclo de 50 días publicado; iconos dibujados por la app.
 - 0.4.1: nombres, lugares, climas y horarios del catálogo recopilados para esta guía; el nombre en inglés solo sirve para buscar.
 - 0.4.0: tramos del juego en UTC fijo, mostrados en la zona elegida.
 - 0.3.0: catálogo inicial de criaturas (extracción 2026-11-06), sin scraping de fichas individuales.

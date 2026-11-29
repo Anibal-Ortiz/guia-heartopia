@@ -43,10 +43,10 @@ class CommunityCalendarGridTest {
     }
 
     @Test
-    fun outsideNovemberHasNoDataButKeepsCells() {
+    fun decemberKeepsCellsAndHasData() {
         val month = YearMonth.of(2026, 12)
         val cells = CommunityCalendarGrid.cells(month, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 1))
-        assertTrue(cells.filter { it.date != null }.all { !it.hasData })
+        assertTrue(cells.filter { it.date != null }.all { it.hasData })
         assertTrue(cells.any { it.date != null && it.dayNumber == 1 })
     }
 }

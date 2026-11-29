@@ -6,7 +6,6 @@ import com.guiaheartopia.app.domain.Habitat
 import com.guiaheartopia.app.domain.ResourceCalendar
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ResourceCalendarTest {
@@ -20,14 +19,17 @@ class ResourceCalendarTest {
     }
 
     @Test
-    fun decemberHasNoDailyData() {
-        val day = ResourceCalendar.on(LocalDate.of(2026, 12, 1))
-        assertEquals(DayCertainty.SIN_DATOS, day.certainty)
-        assertNull(day.liuliu)
-        assertNull(day.flurita)
-        val outside = ResourceCalendar.on(LocalDate.of(2026, 1, 15))
-        assertEquals(DayCertainty.SIN_DATOS, outside.certainty)
-        assertNull(outside.liuliu)
+    fun decemberAndLaterFollowTheFiftyDayLoop() {
+        val december = ResourceCalendar.on(LocalDate.of(2026, 12, 1))
+        assertEquals("7", december.liuliu)
+        assertEquals("6", december.flurita)
+        assertEquals(DayCertainty.PUBLICADO, december.certainty)
+
+        val january = LocalDate.of(2026, 1, 15)
+        val first = ResourceCalendar.on(january)
+        assertEquals("8", first.liuliu)
+        assertEquals("5", first.flurita)
+        assertEquals(first.liuliu, ResourceCalendar.on(january.plusDays(50)).liuliu)
     }
 
     @Test
