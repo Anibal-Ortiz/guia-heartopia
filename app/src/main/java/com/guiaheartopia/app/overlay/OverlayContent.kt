@@ -377,7 +377,6 @@ private fun SelectionChip(
 ) {
     Box(
         modifier = Modifier
-            .weight(1f)
             .size(56.dp, 32.dp)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
