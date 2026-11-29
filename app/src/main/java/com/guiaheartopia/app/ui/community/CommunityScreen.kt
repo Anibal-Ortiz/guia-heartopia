@@ -42,11 +42,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.paint
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
@@ -96,6 +98,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlin.random.Random
 import kotlinx.coroutines.launch
 
 /** Sección Comunidad: genera infografía PNG propia para WhatsApp/redes, sin assets del juego. */
@@ -151,6 +154,11 @@ fun CommunityScreen(
     )
 
     var customPanel by rememberSaveable { mutableStateOf("") }
+
+    val monthlyBackgrounds = remember {
+        listOf(R.drawable.calendario_prado, R.drawable.calendario_ventana, R.drawable.calendario_noche)
+    }
+    var monthlyBackground by rememberSaveable { mutableIntStateOf(Random.nextInt(monthlyBackgrounds.size)) }
 
     var selectedOffset by rememberSaveable { mutableStateOf(0) }
 
@@ -310,6 +318,7 @@ fun CommunityScreen(
                         sky = sky,
                         zone = zone,
                         eventDays = eventDays,
+                        backgroundRes = monthlyBackgrounds[monthlyBackground],
                     )
                 }
             }
@@ -321,12 +330,22 @@ fun CommunityScreen(
                         isExporting = true
                         scope.launch {
                             try {
+                                if (selectedMode == CommunityCardMode.MONTHLY) {
+                                    // Cada envío usa un fondo distinto elegido al azar.
+                                    monthlyBackground = (monthlyBackground + 1 + Random.nextInt(monthlyBackgrounds.lastIndex)) % monthlyBackgrounds.size
+                                    withFrameNanos { }
+                                    withFrameNanos { }
+                                }
                                 val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
                                 shareBitmapAsPng(
                                     context = context,
                                     bitmap = bitmap,
                                     communityName = communityName,
-                                    extraText = buildSpecialWeatherShareText(sky, selected, dateText, zone),
+                                    extraText = if (selectedMode == CommunityCardMode.MONTHLY) {
+                                        buildMonthlyShareText(month, communityName)
+                                    } else {
+                                        buildSpecialWeatherShareText(sky, selected, dateText, zone)
+                                    },
                                 )
                             } finally {
                                 isExporting = false
@@ -434,6 +453,17 @@ private fun capitalizeSpanishMonths(value: String): String {
         "octubre" to "Octubre", "noviembre" to "Noviembre", "diciembre" to "Diciembre",
     )
     return months.fold(value) { acc, (lower, upper) -> acc.replace(" $lower", " $upper") }
+}
+
+/** Mensaje propio del calendario mensual: sin horarios de clima ni texto del reporte diario. */
+private fun buildMonthlyShareText(month: YearMonth, communityName: String): String {
+    val title = CommunityCalendarGridTitle(month)
+    val name = communityName.trim()
+    return buildList {
+        add("📅 Calendario de clima y eventos · $title")
+        if (name.isNotEmpty()) add("Comunidad: $name")
+        add("Clima por franjas, días de Liuliu 🌳 y Fluorita 💎, y eventos del mes.")
+    }.joinToString("\n")
 }
 
 private fun buildSpecialWeatherShareText(
@@ -839,6 +869,7 @@ private fun MonthlyCalendarCard(
     sky: com.guiaheartopia.app.data.SkyTable,
     zone: ZoneId,
     eventDays: Set<LocalDate>,
+    backgroundRes: Int,
 ) {
     val monthTitle = remember(yearMonth) { CommunityCalendarGridTitle(yearMonth) }
     val dayInfo = remember(yearMonth) { buildMonthlySpecialDays(yearMonth) }
@@ -849,7 +880,10 @@ private fun MonthlyCalendarCard(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Paper)
+            .paint(painterResource(backgroundRes), contentScale = ContentScale.Crop)
+            // La franja inferior de la imagen ya lleva el pie de WikiFan: no la tapamos.
+            .padding(bottom = 24.dp)
+            .background(Color.White.copy(alpha = 0.55f))
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
