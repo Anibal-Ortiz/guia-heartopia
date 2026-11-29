@@ -310,10 +310,11 @@ fun CommunityScreen(
                     )
                     CommunityCardMode.MONTHLY -> MonthlyCalendarCard(
                         yearMonth = month,
-                        specialDays = specialDays,
                         communityName = communityName,
                         today = today,
                         titleSettings = titleSettings,
+                        sky = sky,
+                        zone = zone,
                     )
                 }
             }
@@ -651,6 +652,15 @@ private fun ResourceCallout(
         CommunityShadowChoice.SOFT -> Shadow(color = Color.Black.copy(alpha = 0.25f), offset = Offset(1f, 1f), blurRadius = 4f)
         CommunityShadowChoice.HARD -> Shadow(color = Color.Black.copy(alpha = 0.35f), offset = Offset(2f, 2f), blurRadius = 0f)
     }
+    // Misma tipografía para todo el callout: nombre + cápsula de parcela.
+    val labelStyle = TextStyle(
+        fontFamily = settings.font.family,
+        fontWeight = FontWeight.Black,
+        fontSize = (13 + settings.sizeDelta).coerceAtLeast(8).sp,
+        fontSynthesis = FontSynthesis.All,
+        shadow = shadow,
+        drawStyle = if (settings.outline == CommunityOutlineChoice.NONE) null else Stroke(width = outlinePx, join = StrokeJoin.Round),
+    )
     Surface(
         modifier = modifier,
         color = Color(0xFFFFF3C4),
@@ -665,14 +675,7 @@ private fun ResourceCallout(
             Text(
                 text = name,
                 modifier = Modifier.weight(1f, fill = false),
-                style = TextStyle(
-                    fontFamily = settings.font.family,
-                    fontWeight = FontWeight.Black,
-                    fontSize = (13 + settings.sizeDelta).coerceAtLeast(8).sp,
-                    fontSynthesis = FontSynthesis.All,
-                    shadow = shadow,
-                    drawStyle = if (settings.outline == CommunityOutlineChoice.NONE) null else Stroke(width = outlinePx, join = StrokeJoin.Round),
-                ),
+                style = labelStyle,
                 color = Color(0xFF5B3A29),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -686,13 +689,7 @@ private fun ResourceCallout(
                 Text(
                     text = place,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                    style = TextStyle(
-                        fontFamily = settings.font.family,
-                        fontWeight = FontWeight.Black,
-                        fontSize = (11 + settings.sizeDelta).coerceAtLeast(8).sp,
-                        fontSynthesis = FontSynthesis.All,
-                        shadow = shadow,
-                    ),
+                    style = labelStyle,
                     color = Color(0xFF5B3A29),
                     maxLines = 1,
                     overflow = TextOverflow.Clip,
@@ -839,12 +836,14 @@ private fun DailyReportCard(
 @Composable
 private fun MonthlyCalendarCard(
     yearMonth: YearMonth,
-    specialDays: Map<Int, String>,
     communityName: String,
     today: LocalDate,
     titleSettings: CommunityTextSettings,
+    sky: com.guiaheartopia.app.data.SkyTable,
+    zone: ZoneId,
 ) {
     val monthTitle = remember(yearMonth) { CommunityCalendarGridTitle(yearMonth) }
+    val dayInfo = remember(yearMonth, sky, zone) { buildMonthlySpecialDays(yearMonth, zone, sky) }
     val daysInMonth = yearMonth.lengthOfMonth()
     val firstDayOffset = yearMonth.atDay(1).dayOfWeek.value - 1
     val totalCells = ((firstDayOffset + daysInMonth + 6) / 7) * 7
@@ -876,6 +875,14 @@ private fun MonthlyCalendarCard(
             settings = titleSettings,
         )
 
+
+        Text(
+            text = "🌳 Liuliu · 💎 Fluorita · clima especial del día",
+            fontSize = 8.sp,
+            color = accent,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
         Surface(color = Color.White.copy(alpha = 0.92f), shape = RoundedCornerShape(18.dp)) {
             Column(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(modifier = Modifier.fillMaxWidth()) {
@@ -916,10 +923,12 @@ private fun MonthlyCalendarCard(
                                             fontWeight = if (isToday) FontWeight.Black else FontWeight.Medium,
                                             color = Color(0xFF1F2937),
                                         )
-                                        specialDays[dayNumber]?.let { icons ->
+                                        dayInfo[dayNumber]?.let { icons ->
                                             Text(
                                                 text = icons,
                                                 fontSize = 8.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color(0xFF5B3A29),
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Clip,
                                             )
