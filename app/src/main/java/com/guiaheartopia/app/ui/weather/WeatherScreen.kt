@@ -368,12 +368,32 @@ private fun MonthGrid(
                                     style = MaterialTheme.typography.labelSmall,
                                 )
                             }
-                            Column(Modifier.align(Alignment.BottomCenter)) {
+                            Row(
+                                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
                                 cell.liuliu?.let {
-                                    Text(it, color = Green, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                                    Text(
+                                        "🌳$it",
+                                        color = Green,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 8.sp,
+                                        lineHeight = 9.sp,
+                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                        maxLines = 1,
+                                    )
                                 }
                                 cell.flurita?.let {
-                                    Text(it, color = Orange, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                                    Text(
+                                        "💎$it",
+                                        color = Orange,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 8.sp,
+                                        lineHeight = 9.sp,
+                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                        maxLines = 1,
+                                    )
                                 }
                             }
                         }
@@ -491,8 +511,8 @@ private fun skyColor(kind: SkyKind): Color = when (kind.climateDisplay()) {
 @Composable
 private fun Legend() {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Número verde: Liuliu", color = Green, style = MaterialTheme.typography.bodySmall)
-        Text("Número naranja: Fluorita", color = Orange, style = MaterialTheme.typography.bodySmall)
+        Text("🌳 verde: Liuliu", color = Green, style = MaterialTheme.typography.bodySmall)
+        Text("💎 naranja: Fluorita", color = Orange, style = MaterialTheme.typography.bodySmall)
         Text("B bosque · R ruinas", style = MaterialTheme.typography.bodySmall)
         Text("Barra: despejado ☀️, lluvia 🌧️, arcoíris 🌈, nieve ❄️ o meteoritos ☄️", style = MaterialTheme.typography.bodySmall)
         Text("Fondo verde: día elegido", style = MaterialTheme.typography.bodySmall)

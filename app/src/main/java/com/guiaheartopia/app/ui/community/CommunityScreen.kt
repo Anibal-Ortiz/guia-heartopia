@@ -968,26 +968,27 @@ private fun MonthlyCalendarCard(
                                     zone = zone,
                                     modifier = Modifier.fillMaxWidth().height(11.dp),
                                 )
-                                Column(
+                                Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
+                                    verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     info?.liuliu?.let { plot ->
                                         Text(
-                                            text = plot,
+                                            text = "🌳$plot",
                                             color = Green,
                                             fontSize = 8.sp,
-                                            lineHeight = 8.5.sp,
+                                            lineHeight = 9.sp,
                                             fontWeight = FontWeight.Bold,
                                             maxLines = 1,
                                         )
                                     }
                                     info?.flurita?.let { plot ->
                                         Text(
-                                            text = plot,
+                                            text = "💎$plot",
                                             color = Orange,
                                             fontSize = 8.sp,
-                                            lineHeight = 8.5.sp,
+                                            lineHeight = 9.sp,
                                             fontWeight = FontWeight.Bold,
                                             maxLines = 1,
                                         )
@@ -1004,7 +1005,7 @@ private fun MonthlyCalendarCard(
             text = if (dayInfo.isEmpty()) {
                 "Sin datos de Liuliu/Fluorita para este mes"
             } else {
-                "Verde: Liuliu · Naranja: Fluorita · B bosque · R ruinas"
+                "🌳 Liuliu · 💎 Fluorita · B bosque · R ruinas"
             },
             fontSize = 7.sp,
             lineHeight = 8.sp,
