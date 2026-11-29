@@ -389,7 +389,7 @@ private fun OutlinedTitleText(
     modifier: Modifier = Modifier,
     maxLines: Int = 2,
 ) {
-    val outlinePx = LocalDensity.current.run { 7.dp.toPx() }
+    val outlinePx = LocalDensity.current.run { 10.dp.toPx() }
     val style = TextStyle(
         fontFamily = CommunityFontBlack,
         fontWeight = FontWeight.Black,
@@ -473,10 +473,13 @@ private fun ResourceCallout(name: String, place: String, modifier: Modifier) {
         ) {
             Text(
                 text = name,
-                fontFamily = CommunityFont,
-                fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.weight(1f, fill = false),
-                fontSize = 10.sp,
+                style = TextStyle(
+                    fontFamily = CommunityFontBlack,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 13.sp,
+                    fontSynthesis = FontSynthesis.All,
+                ),
                 color = Color(0xFF5B3A29),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -490,9 +493,12 @@ private fun ResourceCallout(name: String, place: String, modifier: Modifier) {
                 Text(
                     text = place,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                    fontFamily = CommunityFontBlack,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 9.sp,
+                    style = TextStyle(
+                        fontFamily = CommunityFontBlack,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 11.sp,
+                        fontSynthesis = FontSynthesis.All,
+                    ),
                     color = Color(0xFF5B3A29),
                     maxLines = 1,
                     overflow = TextOverflow.Clip,
@@ -571,7 +577,7 @@ private fun DailyReportCard(
             text = "REPORTE DIARIO",
             fill = Color(0xFF9FD8E8),
             outline = Color(0xFF5B3A29),
-            fontSizeSp = 20,
+            fontSizeSp = 22,
             maxLines = 1,
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -611,8 +617,8 @@ private fun DailyReportCard(
                 place = place,
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .width(maxWidth * 0.48f)
-                    .offset(x = maxWidth * 0.40f, y = maxHeight * 0.285f),
+                    .width(maxWidth * 0.54f)
+                    .offset(x = maxWidth * 0.36f, y = maxHeight * 0.285f),
             )
         }
         spots.getOrNull(1)?.let { (name, place) ->
@@ -621,8 +627,8 @@ private fun DailyReportCard(
                 place = place,
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .width(maxWidth * 0.48f)
-                    .offset(x = maxWidth * 0.52f, y = maxHeight * 0.575f),
+                    .width(maxWidth * 0.54f)
+                    .offset(x = maxWidth * 0.46f, y = maxHeight * 0.575f),
             )
         }
 
