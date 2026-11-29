@@ -389,7 +389,7 @@ private fun OutlinedTitleText(
     modifier: Modifier = Modifier,
     maxLines: Int = 2,
 ) {
-    val outlinePx = LocalDensity.current.run { 4.dp.toPx() }
+    val outlinePx = LocalDensity.current.run { 7.dp.toPx() }
     val style = TextStyle(
         fontFamily = CommunityFontBlack,
         fontWeight = FontWeight.Black,
@@ -568,27 +568,27 @@ private fun DailyReportCard(
 
         // Posiciones calculadas como fracción de la tarjeta, copiadas de la referencia.
         OutlinedTitleText(
-            text = "REPORTE DIARIO • HEARTOPIA",
+            text = "REPORTE DIARIO",
             fill = Color(0xFF9FD8E8),
             outline = Color(0xFF5B3A29),
-            fontSizeSp = 17,
+            fontSizeSp = 20,
             maxLines = 1,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 112.dp)
+                .padding(horizontal = 16.dp)
                 .offset(y = maxHeight * 0.035f),
         )
         OutlinedTitleText(
             text = dateText,
             fill = Color(0xFFFFF3C4),
             outline = Color(0xFF5B3A29),
-            fontSizeSp = 24,
+            fontSizeSp = 20,
             maxLines = 1,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .padding(horizontal = 32.dp)
+                .padding(horizontal = 16.dp)
                 .offset(y = maxHeight * 0.095f),
         )
         WeatherBadge(
@@ -622,7 +622,7 @@ private fun DailyReportCard(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .width(maxWidth * 0.48f)
-                    .offset(x = maxWidth * 0.52f, y = maxHeight * 0.59f),
+                    .offset(x = maxWidth * 0.52f, y = maxHeight * 0.575f),
             )
         }
 
