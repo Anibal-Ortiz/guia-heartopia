@@ -134,7 +134,6 @@ private data class DexColumnData(
 fun HomeScreen(
     ui: GuideUi,
     onOpen: (String) -> Unit,
-    onStartSystemOverlay: () -> Unit = {},
     onDismissReminderPrompt: () -> Unit = {},
     adFreeActive: Boolean = false,
     onWatchAdFree: () -> Unit = {},
@@ -226,10 +225,6 @@ fun HomeScreen(
                     }
                 }
             },
-        )
-
-        ViajeAmistadModule(
-            onOpen = { onStartSystemOverlay() },
         )
 
         if (avatarMenu) {
@@ -822,48 +817,6 @@ private fun androidx.compose.foundation.layout.RowScope.CollectionColumn(
                     certified.toString(),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                     color = GreenDark,
-                )
-            }
-        }
-    }
-}
-
-/** Módulo "Viaje de la amistad" como primera sección de la pantalla principal.
- *  Abre la ventana superpuesta (overlay) al tocarse.
- */
-@Composable
-private fun ViajeAmistadModule(
-    onOpen: () -> Unit,
-) {
-    PixelCard(
-        container = Cream,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 8.dp)
-            .clickable(onClick = onOpen)
-            .semantics { contentDescription = "Viaje de la amistad" },
-    ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = "🎉",
-                fontSize = 28.sp,
-            )
-            Column(
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = "Viaje de la amistad",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = Ink,
-                )
-                Text(
-                    text = "Quedan 28 días y 13 h",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Muted,
                 )
             }
         }
