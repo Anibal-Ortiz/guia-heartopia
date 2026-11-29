@@ -206,6 +206,7 @@ fun headerForTheme(light: Int): Int {
         R.drawable.header_ajustes -> R.drawable.header_ajustes_dark
         R.drawable.header_cocina -> R.drawable.header_cocina_dark
         R.drawable.header_codigos -> R.drawable.header_codigos_dark
+        R.drawable.header_comunidad -> R.drawable.header_comunidad_dark
         R.drawable.header_huerto -> R.drawable.header_huerto_dark
         R.drawable.header_niveles -> R.drawable.header_niveles_dark
         else -> light

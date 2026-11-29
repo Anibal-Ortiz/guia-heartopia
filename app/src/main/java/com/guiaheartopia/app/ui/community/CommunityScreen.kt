@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Button
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -59,6 +58,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -82,6 +82,7 @@ import com.guiaheartopia.app.domain.ResourceCalendar
 import com.guiaheartopia.app.domain.SkyKind
 import com.guiaheartopia.app.domain.SkyWeatherGameDay
 import com.guiaheartopia.app.domain.climateDisplay
+import com.guiaheartopia.app.ui.components.SectionBanner
 import com.guiaheartopia.app.ui.contentRevision
 import com.guiaheartopia.app.ui.theme.Green
 import com.guiaheartopia.app.ui.theme.Honey
@@ -161,10 +162,11 @@ fun CommunityScreen(
     var monthlyBackground by rememberSaveable { mutableIntStateOf(Random.nextInt(monthlyBackgrounds.size)) }
 
     var selectedOffset by rememberSaveable { mutableStateOf(0) }
+    var monthOffset by rememberSaveable { mutableIntStateOf(0) }
 
     val today = LocalDate.now(zone)
     val selected = if (selectedOffset == 1) today.plusDays(1) else today
-    val month = YearMonth.from(selected)
+    val month = YearMonth.from(today).plusMonths(monthOffset.toLong())
     val dateText = remember(selected) {
         val formatter = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale("es", "ES"))
         selected.format(formatter).replaceFirstChar { it.uppercase() }.let(::capitalizeSpanishMonths)
@@ -187,11 +189,7 @@ fun CommunityScreen(
     }
 
     Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Comunidad", fontWeight = FontWeight.Bold) },
-            )
-        },
+        topBar = {},
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -201,6 +199,16 @@ fun CommunityScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            Box(modifier = Modifier.graphicsLayer { clip = false }) {
+                SectionBanner(
+                    image = R.drawable.header_comunidad,
+                    title = "Comunidad",
+                    subtitle = "Crea y comparte imágenes para tu comunidad",
+                    imageOffsetY = 96.dp,
+                    imageScale = 2.2f,
+                )
+            }
+
             Text(
                 text = "Genera una imagen PNG propia para tu comunidad. No usa logotipos oficiales ni assets del juego.",
                 style = MaterialTheme.typography.bodySmall,
@@ -280,9 +288,31 @@ fun CommunityScreen(
                 )
             }
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { selectedOffset = 0 }, enabled = selectedOffset != 0) { Text("Hoy") }
-                TextButton(onClick = { selectedOffset = 1 }, enabled = selectedOffset != 1) { Text("Mañana") }
+            if (selectedMode == CommunityCardMode.DAILY) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { selectedOffset = 0 }, enabled = selectedOffset != 0) { Text("Hoy") }
+                    TextButton(onClick = { selectedOffset = 1 }, enabled = selectedOffset != 1) { Text("Mañana") }
+                }
+            } else {
+                // Mismo selector de mes que la pestaña Calendario.
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { monthOffset -= 1 }) { Text("Mes anterior") }
+                    Text(
+                        text = month
+                            .format(DateTimeFormatter.ofPattern("LLLL yyyy", Locale("es", "ES")))
+                            .replaceFirstChar { it.uppercase() },
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    TextButton(onClick = { monthOffset += 1 }) { Text("Mes siguiente") }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (monthOffset != 0) {
+                        TextButton(onClick = { monthOffset = 0 }) { Text("Volver a este mes") }
+                    }
+                    TextButton(onClick = { monthOffset = 0 }) { Text("Volver a hoy") }
+                }
             }
 
             // Lienzo capturable en alta nitidez (proporción 4:5 ideal para WhatsApp)

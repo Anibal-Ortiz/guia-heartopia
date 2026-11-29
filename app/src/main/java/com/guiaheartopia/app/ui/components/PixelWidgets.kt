@@ -377,8 +377,7 @@ fun LineNavIcon(icon: NavIcon, tint: Color, filled: Boolean = false) {
         NavIcon.CALENDAR -> com.guiaheartopia.app.R.drawable.ic_nav_calendar
         NavIcon.HOBBIES -> com.guiaheartopia.app.R.drawable.ic_nav_hobbies
         NavIcon.CODES -> com.guiaheartopia.app.R.drawable.ic_nav_codes
-        // No hay PNG propio de comunidad; reutilizamos el icono de calendario.
-        NavIcon.COMMUNITY -> com.guiaheartopia.app.R.drawable.ic_nav_calendar
+        NavIcon.COMMUNITY -> com.guiaheartopia.app.R.drawable.ic_nav_community
     }
     androidx.compose.foundation.Image(
         painter = androidx.compose.ui.res.painterResource(res),
