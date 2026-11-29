@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -96,7 +97,6 @@ fun CommunityScreen(
     onBack: () -> Unit = {},
     savedCommunityName: String? = null,
     onSaveCommunityName: (String) -> Unit = {},
-    monthlySpecialDays: Map<Int, String>? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -129,7 +129,7 @@ fun CommunityScreen(
     )
 
     var spotFontChoice by rememberSaveable { mutableStateOf(CommunityFontChoice.NUNTO.name) }
-    var spotSizeDelta by rememberSaveable { mutableIntStateOf(0) }
+    var spotSizeDelta by rememberSaveable("community_spot_size_v2") { mutableIntStateOf(-1) }
     var spotOutlineDp by rememberSaveable { mutableIntStateOf(2) }
     var spotOutlineChoice by rememberSaveable { mutableStateOf(CommunityOutlineChoice.SIMPLE.name) }
     var spotShadowChoice by rememberSaveable { mutableStateOf(CommunityShadowChoice.NONE.name) }
@@ -157,11 +157,6 @@ fun CommunityScreen(
     val selectedWeather = remember(selected, safeZone, sky, zone) {
         weatherThemeFromSky(sky, selected, zone)
     }
-
-    val generatedMonthlySpecialDays = remember(month, safeZone, sky, today) {
-        buildMonthlySpecialDays(month, zone, sky)
-    }
-    val specialDays = monthlySpecialDays ?: generatedMonthlySpecialDays
 
     Scaffold(
         topBar = {
@@ -213,27 +208,20 @@ fun CommunityScreen(
             )
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(
+                    selected = customPanel == "title",
+                    onClick = { customPanel = if (customPanel == "title") "" else "title" },
+                    label = { Text("Personalizar título") },
+                    modifier = Modifier.weight(1f),
+                )
                 if (selectedMode == CommunityCardMode.DAILY) {
                     FilterChip(
-                        selected = customPanel == "title",
-                        onClick = { customPanel = if (customPanel == "title") "" else "title" },
-                        label = { Text("Personalizar título") },
-                        modifier = Modifier.weight(1f),
-                    )
-                } else {
-                    FilterChip(
-                        selected = customPanel == "community",
-                        onClick = { customPanel = if (customPanel == "community") "" else "community" },
-                        label = { Text("Personalizar comunidad") },
+                        selected = customPanel == "spot",
+                        onClick = { customPanel = if (customPanel == "spot") "" else "spot" },
+                        label = { Text("Personalizar Liuliu/Fluorita") },
                         modifier = Modifier.weight(1f),
                     )
                 }
-                FilterChip(
-                    selected = customPanel == "spot",
-                    onClick = { customPanel = if (customPanel == "spot") "" else "spot" },
-                    label = { Text("Personalizar Liuliu/Fluorita") },
-                    modifier = Modifier.weight(1f),
-                )
             }
             if (customPanel == "title") {
                 TextStyleControls(
@@ -249,21 +237,7 @@ fun CommunityScreen(
                     onShadowChoice = { titleShadowChoice = it },
                 )
             }
-            if (customPanel == "community") {
-                TextStyleControls(
-                    fontChoice = titleFontChoice,
-                    onFontChoice = { titleFontChoice = it },
-                    sizeDelta = titleSizeDelta,
-                    onSizeDelta = { titleSizeDelta = it },
-                    outlineDp = titleOutlineDp,
-                    onOutlineDp = { titleOutlineDp = it },
-                    outlineChoice = titleOutlineChoice,
-                    onOutlineChoice = { titleOutlineChoice = it },
-                    shadowChoice = titleShadowChoice,
-                    onShadowChoice = { titleShadowChoice = it },
-                )
-            }
-            if (customPanel == "spot") {
+            if (customPanel == "spot" && selectedMode == CommunityCardMode.DAILY) {
                 TextStyleControls(
                     fontChoice = spotFontChoice,
                     onFontChoice = { spotFontChoice = it },
@@ -853,21 +827,27 @@ private fun MonthlyCalendarCard(
         modifier = Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(Color(0xFFE0C3FC), Color(0xFF8EC5FC), Color(0xFFE0F7FA))))
-            .padding(20.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
+            .padding(horizontal = 18.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Surface(color = Color.White.copy(alpha = 0.9f), shape = RoundedCornerShape(20.dp)) {
-            Column(modifier = Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = "CALENDARIO DE CLIMA Y EVENTOS",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = accent,
-                    letterSpacing = 1.sp,
-                )
-                Text(text = monthTitle, fontSize = 20.sp, fontWeight = FontWeight.Black, color = Color(0xFF1F2937))
-            }
-        }
+        Text(
+            text = "CALENDARIO DE CLIMA Y EVENTOS",
+            fontSize = 9.sp,
+            lineHeight = 10.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = accent,
+            letterSpacing = 1.sp,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = monthTitle,
+            fontSize = 19.sp,
+            lineHeight = 21.sp,
+            fontWeight = FontWeight.Black,
+            color = Color(0xFF1F2937),
+            textAlign = TextAlign.Center,
+        )
 
         CommunityNameText(
             name = communityName,
@@ -875,64 +855,97 @@ private fun MonthlyCalendarCard(
             settings = titleSettings,
         )
 
-
-        Text(
-            text = "🌳 Liuliu · 💎 Fluorita · clima especial del día",
-            fontSize = 8.sp,
-            color = accent,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Surface(color = Color.White.copy(alpha = 0.92f), shape = RoundedCornerShape(18.dp)) {
-            Column(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(modifier = Modifier.fillMaxWidth()) {
+        // La rejilla ocupa el alto restante: nunca se recorta por desbordamiento.
+        Surface(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            color = Color.White.copy(alpha = 0.92f),
+            shape = RoundedCornerShape(18.dp),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     listOf("L", "M", "X", "J", "V", "S", "D").forEach { label ->
                         Text(
                             text = label,
                             modifier = Modifier.weight(1f),
                             textAlign = TextAlign.Center,
-                            fontSize = 10.sp,
+                            fontSize = 8.sp,
+                            lineHeight = 9.sp,
                             fontWeight = FontWeight.Black,
                             color = accent,
                         )
                     }
                 }
                 for (row in 0 until totalCells / 7) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
                         for (col in 0 until 7) {
                             val index = row * 7 + col
                             val dayNumber = index - firstDayOffset + 1
                             val inMonth = dayNumber in 1..daysInMonth
-                            val date = if (inMonth) yearMonth.atDay(dayNumber) else null
-                            val isToday = date == today
-                            Surface(
-                                modifier = Modifier.weight(1f).aspectRatio(1f),
-                                color = when {
-                                    !inMonth -> Color.Transparent
-                                    isToday -> accent.copy(alpha = 0.18f)
-                                    else -> Color.White
-                                },
-                                shape = RoundedCornerShape(8.dp),
-                                border = if (inMonth) BorderStroke(if (isToday) 1.2.dp else 0.5.dp, accent.copy(alpha = if (isToday) 0.8f else 0.18f)) else null,
+                            if (!inMonth) {
+                                Spacer(modifier = Modifier.weight(1f).fillMaxHeight())
+                                continue
+                            }
+                            val isToday = yearMonth.atDay(dayNumber) == today
+                            val info = dayInfo[dayNumber]
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(7.dp))
+                                    .background(if (isToday) accent.copy(alpha = 0.18f) else Color.White)
+                                    .border(
+                                        BorderStroke(
+                                            if (isToday) 1.2.dp else 0.5.dp,
+                                            accent.copy(alpha = if (isToday) 0.8f else 0.22f),
+                                        ),
+                                        RoundedCornerShape(7.dp),
+                                    )
+                                    .padding(horizontal = 2.dp, vertical = 1.dp),
                             ) {
-                                if (inMonth) {
-                                    Column(modifier = Modifier.padding(3.dp)) {
+                                Text(
+                                    text = dayNumber.toString(),
+                                    fontSize = 9.sp,
+                                    lineHeight = 10.sp,
+                                    fontWeight = if (isToday) FontWeight.Black else FontWeight.Medium,
+                                    color = Color(0xFF1F2937),
+                                    maxLines = 1,
+                                )
+                                val weather = info?.weather.orEmpty()
+                                if (weather.isNotEmpty()) {
+                                    Text(
+                                        text = weather,
+                                        modifier = Modifier.align(Alignment.TopEnd),
+                                        fontSize = 8.sp,
+                                        lineHeight = 9.sp,
+                                        maxLines = 1,
+                                    )
+                                }
+                                Column(modifier = Modifier.align(Alignment.BottomStart)) {
+                                    info?.liuliu?.let { plot ->
                                         Text(
-                                            text = dayNumber.toString(),
-                                            fontSize = 9.sp,
-                                            fontWeight = if (isToday) FontWeight.Black else FontWeight.Medium,
-                                            color = Color(0xFF1F2937),
+                                            text = "🌳$plot",
+                                            fontSize = 8.5.sp,
+                                            lineHeight = 9.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFF2E7D32),
+                                            maxLines = 1,
                                         )
-                                        dayInfo[dayNumber]?.let { icons ->
-                                            Text(
-                                                text = icons,
-                                                fontSize = 8.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF5B3A29),
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Clip,
-                                            )
-                                        }
+                                    }
+                                    info?.flurita?.let { plot ->
+                                        Text(
+                                            text = "💎$plot",
+                                            fontSize = 8.5.sp,
+                                            lineHeight = 9.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFF1565C0),
+                                            maxLines = 1,
+                                        )
                                     }
                                 }
                             }
@@ -942,8 +955,26 @@ private fun MonthlyCalendarCard(
             }
         }
 
+        Text(
+            text = if (dayInfo.isEmpty()) {
+                "Sin datos de Liuliu/Fluorita para este mes"
+            } else {
+                "🌳 Liuliu · 💎 Fluorita · clima especial"
+            },
+            fontSize = 7.sp,
+            lineHeight = 8.sp,
+            color = accent,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
+
+private data class MonthlyDayInfo(
+    val liuliu: String?,
+    val flurita: String?,
+    val weather: String,
+)
 
 private fun resourceLabel(raw: String?): String = when {
     raw == null -> ResourceCalendar.label(null)
@@ -980,19 +1011,20 @@ private fun buildMonthlySpecialDays(
     month: YearMonth,
     zone: ZoneId,
     sky: com.guiaheartopia.app.data.SkyTable,
-): Map<Int, String> = buildMap {
+): Map<Int, MonthlyDayInfo> = buildMap {
     for (day in 1..month.lengthOfMonth()) {
         val date = month.atDay(day)
         val resource = ResourceCalendar.on(date)
-        val parts = mutableListOf<String>()
-        if (resource.liuliu != null) parts += "🌳${shortCalendarPlot(resource.liuliu)}"
-        if (resource.flurita != null) parts += "💎${shortCalendarPlot(resource.flurita)}"
-        SkyWeatherGameDay.frameClimatesForGameDay(sky, date, zone)
+        val weather = SkyWeatherGameDay.frameClimatesForGameDay(sky, date, zone)
             .map { it.kind.climateDisplay() }
             .filter { it != SkyKind.SIN_DATOS && it != SkyKind.DESPEJADO }
             .map { it.emoji }
             .distinct()
-            .forEach { parts += it }
-        if (parts.isNotEmpty()) put(day, parts.joinToString(" "))
+            .joinToString("")
+        val liuliu = resource.liuliu?.let(::shortCalendarPlot)
+        val flurita = resource.flurita?.let(::shortCalendarPlot)
+        if (liuliu != null || flurita != null || weather.isNotEmpty()) {
+            put(day, MonthlyDayInfo(liuliu = liuliu, flurita = flurita, weather = weather))
+        }
     }
 }
