@@ -782,7 +782,7 @@ private fun AppScaffold(
                 HomeScreen(
                     ui = ui,
                     onOpen = { dest -> nav.navigate(dest) },
-                    onStartSystemOverlay = startSystemOverlay,
+                    onStartSystemOverlay = onStartSystemOverlay,
                     onDismissReminderPrompt = vm::dismissReminderPrompt,
                     adFreeActive = adFreeActive || isPro,
                     onWatchAdFree = watchAdFree,
