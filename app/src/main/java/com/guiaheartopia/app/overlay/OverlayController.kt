@@ -300,7 +300,7 @@ class OverlayController(
             if (menuView == null) {
                 val view = createComposeView(
                     key = MENU_KEY,
-                    width = dp(280),
+                    width = dp(360),
                     height = WindowManager.LayoutParams.WRAP_CONTENT,
                     gravity = Gravity.END or Gravity.TOP,
                     x = 0,
@@ -321,7 +321,7 @@ class OverlayController(
             if (helpView == null) {
                 val view = createComposeView(
                     key = HELP_KEY,
-                    width = dp(320),
+                    width = dp(360),
                     height = WindowManager.LayoutParams.WRAP_CONTENT,
                     gravity = Gravity.CENTER,
                     x = 0,
@@ -372,7 +372,7 @@ class OverlayController(
         if (editorView == null) {
             val view = createComposeView(
                 key = EDITOR_KEY,
-                width = dp(300),
+                width = dp(420),
                 height = WindowManager.LayoutParams.WRAP_CONTENT,
                 gravity = Gravity.CENTER,
                 x = 0,

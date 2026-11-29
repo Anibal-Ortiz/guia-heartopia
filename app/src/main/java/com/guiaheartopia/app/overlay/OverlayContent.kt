@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -20,10 +19,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,10 +39,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.guiaheartopia.app.R
 import com.guiaheartopia.app.domain.CounterWidget
 import com.guiaheartopia.app.domain.OverlayWidget
 import com.guiaheartopia.app.domain.TimerMode
@@ -51,23 +56,78 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlin.math.roundToInt
 
+/** Fuente manuscrita de la app, igual a la de las capturas. */
+private fun overlayCaveat(weight: Int) = Font(
+    R.font.caveat,
+    weight = FontWeight(weight),
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
+)
+
+private val OverlayHand = FontFamily(
+    overlayCaveat(500),
+    overlayCaveat(700),
+)
+private val OverlayJakarta = FontFamily(
+    Font(
+        R.font.plus_jakarta_sans,
+        weight = FontWeight.W500,
+        variationSettings = FontVariation.Settings(FontVariation.weight(500)),
+    ),
+)
+
+/** Colores tomados de las capturas. */
+private object OverlayColors {
+    val navy = Color(0xFF1E1E2F)
+    val navyElevated = Color(0xFF22223A)
+    val teal = Color(0xFF6B9E9C)
+    val tealBright = Color(0xFF7FB3B0)
+    val purple = Color(0xFF7B5FBF)
+    val cyan = Color(0xFF5AC8FA)
+    val white = Color(0xFFFFFFFF)
+    val gray = Color(0xFF9A9AA8)
+    val darkText = Color(0xFF161622)
+    val handle = Color(0xFF6B9E9C)
+}
+
 @Composable
 fun OverlayTheme(content: @Composable () -> Unit) {
     GuiaTheme(darkTheme = true, content = content)
 }
 
-/** Colores oscuros de la configuración del overlay, inspirados en las capturas. */
-object OverlayColors {
-    val surfaceDark = Color(0xFF0E0E1A)
-    val cardDark = Color(0xFF1A1A2E)
-    val cardElevated = Color(0xFF24243A)
-    val borderDark = Color(0xFF2A2A40)
-    val accentCyan = Color(0xFF00D4FF)
-    val accentCyanDim = Color(0xFF00D4FF).copy(alpha = 0.15f)
-    val textWhite = Color(0xFFFFFFFF)
-    val textMuted = Color(0xFFA0A0B0)
-    val iconGray = Color(0xFF6E6E80)
-    val handleVisible = Color(0xFF00D4FF).copy(alpha = 0.35f)
+/** Estilo de título manuscrito. */
+@Composable
+private fun HandTitle(text: String, fontSize: androidx.compose.ui.unit.TextUnit = 38.sp) {
+    Text(
+        text = text,
+        fontFamily = OverlayHand,
+        fontWeight = FontWeight.Bold,
+        fontSize = fontSize,
+        color = OverlayColors.white,
+    )
+}
+
+/** Botón grande tipo pastilla, como el de las capturas. */
+@Composable
+private fun PillButton(
+    text: String,
+    onClick: () -> Unit,
+    containerColor: Color = OverlayColors.teal,
+    contentColor: Color = OverlayColors.darkText,
+    modifier: Modifier = Modifier,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(64.dp),
+        shape = RoundedCornerShape(999.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = containerColor,
+            contentColor = contentColor,
+        ),
+    ) {
+        Text(text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+    }
 }
 
 @Composable
@@ -78,9 +138,8 @@ fun EdgeHandle(controller: OverlayController) {
             .width(10.dp)
             .height(96.dp)
             .clip(RoundedCornerShape(6.dp))
-            .background(OverlayColors.cardDark.copy(alpha = 0.85f))
-            .border(1.dp, OverlayColors.borderDark.copy(alpha = 0.45f), RoundedCornerShape(6.dp))
-            .alpha(0.90f)
+            .background(OverlayColors.navy.copy(alpha = 0.9f))
+            .border(1.dp, OverlayColors.teal.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
             .clickable { controller.showHelpTime() }
             .pointerInput(Unit) {
                 detectHorizontalDragGestures(
@@ -100,15 +159,12 @@ fun EdgeHandle(controller: OverlayController) {
             },
         contentAlignment = Alignment.Center,
     ) {
-        Column(
-            modifier = Modifier.size(12.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             repeat(3) {
                 Box(
                     modifier = Modifier
                         .size(12.dp, 2.dp)
-                        .background(OverlayColors.accentCyan.copy(alpha = 0.5f))
+                        .background(OverlayColors.teal)
                         .clip(RoundedCornerShape(1.dp)),
                 )
             }
@@ -116,145 +172,124 @@ fun EdgeHandle(controller: OverlayController) {
     }
 }
 
-/** Panel de opciones: solo muestra "Ayuda de tiempo". */
+/** Panel principal: solo "Ayuda de tiempo". */
 @Composable
 fun OverlayMenu(controller: OverlayController) {
     Column(
         modifier = Modifier
-            .width(280.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(OverlayColors.cardElevated)
-            .border(1.dp, OverlayColors.borderDark, RoundedCornerShape(16.dp))
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .width(360.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(OverlayColors.navy)
+            .border(1.dp, OverlayColors.navyElevated, RoundedCornerShape(28.dp))
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
-        Text(
+        HandTitle("Ayuda de tiempo")
+        PillButton(
             text = "Ayuda de tiempo",
-            style = MaterialTheme.typography.titleMedium,
-            color = OverlayColors.textWhite,
-        )
-        Button(
             onClick = { controller.openHelpTime() },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text("Ayuda de tiempo")
-        }
+        )
         TextButton(
             onClick = { controller.closeAll() },
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Cerrar", color = OverlayColors.textMuted)
+            Text("Cerrar", fontSize = 22.sp, color = OverlayColors.gray)
         }
     }
 }
 
-/** Pantalla "Ayuda de tiempo": toggle, lista de widgets y botón +. */
+/** Pantalla "Temporizador flotante": toggle, lista y botón +. */
 @Composable
 fun HelpTimeScreen(controller: OverlayController) {
     Column(
         modifier = Modifier
-            .width(320.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(OverlayColors.cardElevated)
-            .border(1.dp, OverlayColors.borderDark, RoundedCornerShape(20.dp))
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .width(360.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(OverlayColors.navy)
+            .border(1.dp, OverlayColors.navyElevated, RoundedCornerShape(28.dp))
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = "Temporizador flotante",
-                style = MaterialTheme.typography.titleMedium,
-                color = OverlayColors.textWhite,
-            )
+            Box(modifier = Modifier.weight(1f)) {
+                HandTitle("Temporizador flotante", fontSize = 34.sp)
+            }
             Switch(
                 checked = controller.timerFloatingEnabled,
                 onCheckedChange = { controller.setTimerFloating(it) },
+                colors = SwitchDefaults.colors(
+                    checkedTrackColor = OverlayColors.teal,
+                    uncheckedTrackColor = OverlayColors.navyElevated,
+                    checkedThumbColor = OverlayColors.darkText,
+                    uncheckedThumbColor = OverlayColors.gray,
+                ),
             )
-        }
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            val widgetList = controller.widgets.filterIsInstance<CounterWidget>()
-            if (widgetList.isEmpty()) {
-                Text(
-                    text = "No hay temporizadores",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = OverlayColors.textMuted,
-                )
-            } else {
-                widgetList.forEach { widget ->
-                    WidgetListRow(
-                        controller = controller,
-                        widget = widget,
-                    )
-                }
-            }
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Button(
-                onClick = { controller.startAddWidget() },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("+")
+            val widgetList = controller.widgets.toList()
+            if (widgetList.isEmpty()) {
+                Text(
+                    text = "No hay temporizadores",
+                    fontSize = 22.sp,
+                    color = OverlayColors.gray,
+                    fontFamily = OverlayJakarta,
+                )
+            } else {
+                widgetList.forEach { widget ->
+                    WidgetListRow(controller = controller, widget = widget)
+                }
             }
         }
+        PillButton(
+            text = "+",
+            onClick = { controller.startAddWidget() },
+            modifier = Modifier.fillMaxWidth(),
+        )
         TextButton(
             onClick = { controller.backToMenu() },
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Atrás", color = OverlayColors.textMuted)
+            Text("Atrás", fontSize = 22.sp, color = OverlayColors.gray)
         }
     }
 }
 
 @Composable
-private fun WidgetListRow(controller: OverlayController, widget: CounterWidget) {
+private fun WidgetListRow(controller: OverlayController, widget: OverlayWidget) {
+    val label = when (widget) {
+        is CounterWidget -> "Cuenta"
+        is TimerWidget -> "Temporizador"
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { controller.selectWidget(widget.id) },
+            .clip(RoundedCornerShape(16.dp))
+            .background(OverlayColors.navyElevated)
+            .clickable { controller.selectWidget(widget.id) }
+            .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(OverlayColors.cardDark)
-                .border(1.dp, OverlayColors.borderDark, RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("⏱", fontSize = 24.sp, color = OverlayColors.accentCyan)
-        }
-        Column(
-            modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
-        ) {
-            Text(
-                text = "Cuenta",
-                style = MaterialTheme.typography.bodyMedium,
-                color = OverlayColors.textWhite,
-            )
-            Text(
-                text = "${widget.count}",
-                style = MaterialTheme.typography.labelMedium,
-                color = OverlayColors.textMuted,
-            )
-        }
+        Text("⏱", fontSize = 24.sp, color = OverlayColors.cyan)
         Text(
-            text = "\u2192",
-            style = MaterialTheme.typography.bodyMedium,
-            color = OverlayColors.iconGray,
+            text = label,
+            fontSize = 18.sp,
+            color = OverlayColors.white,
+            fontFamily = OverlayJakarta,
+            modifier = Modifier.weight(1f),
         )
+        Text("→", fontSize = 20.sp, color = OverlayColors.gray)
     }
 }
 
-/** Menú de agregar/editar: Cuenta regresiva, Cuenta progresiva, minutos/segundos. */
+/** Pantalla agregar/editar: regresiva/progresiva, minutos/segundos, Aplicar/Cancelar. */
 @Composable
 fun AddEditWidgetScreen(controller: OverlayController) {
     val editingId = controller.editingWidgetId
@@ -263,65 +298,65 @@ fun AddEditWidgetScreen(controller: OverlayController) {
 
     var mode by remember(editingId) { mutableStateOf(existing?.mode ?: TimerMode.COUNT_DOWN) }
     var minutesText by remember(editingId, existing?.durationMillis) {
-        mutableStateOf((existing?.durationMillis ?: 60_000L / 60_000L).toString())
+        mutableStateOf(((existing?.durationMillis ?: 60_000L) / 60_000L).toString())
     }
     var secondsText by remember(editingId, existing?.durationMillis) {
-        mutableStateOf(((existing?.durationMillis ?: 0L) % 60_000L / 1_000L).toString())
+        mutableStateOf(((existing?.durationMillis ?: 60_000L) % 60_000L / 1_000L).toString())
     }
 
     Column(
         modifier = Modifier
-            .width(300.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(OverlayColors.cardElevated)
-            .border(1.dp, OverlayColors.borderDark, RoundedCornerShape(20.dp))
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .width(420.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(OverlayColors.navy)
+            .border(1.dp, OverlayColors.navyElevated, RoundedCornerShape(28.dp))
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Text(
             text = if (isEditing) "Editar temporizador" else "Agregar temporizador",
-            style = MaterialTheme.typography.titleMedium,
-            color = OverlayColors.textWhite,
+            fontSize = 26.sp,
+            color = OverlayColors.white,
+            fontFamily = OverlayJakarta,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SelectionChip(
+            ModeChip(
                 selected = mode == TimerMode.COUNT_DOWN,
                 label = "Cuenta regresiva",
                 onClick = { mode = TimerMode.COUNT_DOWN },
+                modifier = Modifier.weight(1f),
             )
-            SelectionChip(
+            ModeChip(
                 selected = mode == TimerMode.COUNT_UP,
                 label = "Cuenta progresiva",
                 onClick = { mode = TimerMode.COUNT_UP },
+                modifier = Modifier.weight(1f),
             )
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            OutlinedTextField(
+            NumberField(
+                label = "Minutos",
                 value = minutesText,
                 onValueChange = { minutesText = it.filter(Char::isDigit).take(4) },
                 modifier = Modifier.weight(1f),
-                label = { Text("Minutos", color = OverlayColors.textMuted) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
-            OutlinedTextField(
+            NumberField(
+                label = "Segundos",
                 value = secondsText,
                 onValueChange = { secondsText = it.filter(Char::isDigit).take(2) },
                 modifier = Modifier.weight(1f),
-                label = { Text("Segundos", color = OverlayColors.textMuted) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Button(
                 onClick = {
@@ -335,27 +370,34 @@ fun AddEditWidgetScreen(controller: OverlayController) {
                     }
                     controller.finishAddWidget()
                 },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(56.dp),
+                shape = RoundedCornerShape(999.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = OverlayColors.purple,
+                    contentColor = OverlayColors.white,
+                ),
             ) {
-                Text("Aplicar")
+                Text("Aplicar", fontSize = 20.sp)
             }
             TextButton(
                 onClick = { controller.cancelAddWidget() },
                 modifier = Modifier.weight(1f),
             ) {
-                Text("Cancelar", color = OverlayColors.textMuted)
+                Text("Cancelar", fontSize = 20.sp, color = OverlayColors.gray)
             }
         }
         if (isEditing) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 TextButton(
                     onClick = { controller.resetTimer(editingId!!); controller.finishAddWidget() },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Reiniciar", color = OverlayColors.textMuted)
+                    Text("Reiniciar", color = OverlayColors.gray)
                 }
                 TextButton(
                     onClick = { controller.removeWidget(editingId!!); controller.finishAddWidget() },
@@ -369,36 +411,57 @@ fun AddEditWidgetScreen(controller: OverlayController) {
 }
 
 @Composable
-private fun SelectionChip(
+private fun NumberField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.height(84.dp),
+        label = { Text(label, color = OverlayColors.gray, fontFamily = OverlayJakarta) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        shape = RoundedCornerShape(12.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = OverlayColors.gray,
+            unfocusedBorderColor = OverlayColors.gray,
+            focusedTextColor = OverlayColors.white,
+            unfocusedTextColor = OverlayColors.white,
+            cursorColor = OverlayColors.white,
+            focusedLabelColor = OverlayColors.gray,
+            unfocusedLabelColor = OverlayColors.gray,
+        ),
+    )
+}
+
+@Composable
+private fun ModeChip(
     selected: Boolean,
     label: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = Modifier
-            .size(56.dp, 32.dp)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (selected) OverlayColors.cyan else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(12.dp),
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp, 32.dp)
-                .background(if (selected) OverlayColors.accentCyan else OverlayColors.cardDark)
-                .border(
-                    1.dp,
-                    if (selected) OverlayColors.accentCyan else OverlayColors.borderDark,
-                    RoundedCornerShape(16.dp),
-                ),
-        )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (selected) OverlayColors.surfaceDark else OverlayColors.textMuted,
+            fontSize = 20.sp,
+            color = if (selected) OverlayColors.darkText else OverlayColors.gray,
+            fontFamily = OverlayJakarta,
         )
     }
 }
 
-/** Widget flotante: cuadrado oscuro, más visible, con ícono y texto "Cuenta". */
+/** Widget flotante: cuadrado oscuro con ícono de reloj y tiempo grande. */
 @Composable
 fun WidgetContent(controller: OverlayController, id: String) {
     val widget = controller.widgetById(id) ?: return
@@ -415,7 +478,6 @@ private fun FloatingCounter(controller: OverlayController, widget: CounterWidget
     FloatingBox(
         id = widget.id,
         controller = controller,
-        label = "Cuenta",
         value = widget.count.toString(),
         onClick = { controller.incrementCounter(widget.id) },
         onLongClick = { controller.removeWidget(widget.id) },
@@ -450,7 +512,6 @@ private fun FloatingTimer(controller: OverlayController, widget: TimerWidget) {
     FloatingBox(
         id = widget.id,
         controller = controller,
-        label = "Cuenta",
         value = formatMillis(displayMillis),
         onClick = { controller.toggleTimer(widget.id) },
         onLongClick = { controller.selectWidget(widget.id) },
@@ -462,17 +523,16 @@ private fun FloatingTimer(controller: OverlayController, widget: TimerWidget) {
 private fun FloatingBox(
     id: String,
     controller: OverlayController,
-    label: String,
     value: String,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
     Box(
         modifier = Modifier
-            .size(92.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(OverlayColors.cardDark)
-            .border(2.dp, OverlayColors.borderDark, RoundedCornerShape(20.dp))
+            .size(110.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(OverlayColors.navy)
+            .border(2.dp, OverlayColors.navyElevated, RoundedCornerShape(24.dp))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .pointerInput(id) {
                 detectDragGestures(
@@ -485,29 +545,15 @@ private fun FloatingBox(
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            modifier = Modifier.size(72.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(
-                modifier = Modifier.size(36.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("⏱", fontSize = 20.sp, color = OverlayColors.accentCyan)
-            }
+            Text("⏱", fontSize = 30.sp, color = OverlayColors.cyan)
             Text(
                 text = value,
-                fontSize = 14.sp,
-                color = OverlayColors.textWhite,
-                maxLines = 1,
-                overflow = TextOverflow.Clip,
-            )
-            Text(
-                text = label,
-                fontSize = 10.sp,
-                color = OverlayColors.textMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Clip,
+                fontSize = 26.sp,
+                color = OverlayColors.white,
+                fontFamily = OverlayJakarta,
             )
         }
     }
