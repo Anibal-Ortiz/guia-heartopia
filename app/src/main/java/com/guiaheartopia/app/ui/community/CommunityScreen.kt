@@ -81,6 +81,15 @@ import com.guiaheartopia.app.domain.SkyKind
 import com.guiaheartopia.app.domain.SkyWeatherGameDay
 import com.guiaheartopia.app.domain.climateDisplay
 import com.guiaheartopia.app.ui.contentRevision
+import com.guiaheartopia.app.ui.theme.Green
+import com.guiaheartopia.app.ui.theme.Honey
+import com.guiaheartopia.app.ui.theme.HoneySoft
+import com.guiaheartopia.app.ui.theme.Ink
+import com.guiaheartopia.app.ui.theme.Line
+import com.guiaheartopia.app.ui.theme.Orange
+import com.guiaheartopia.app.ui.theme.Paper
+import com.guiaheartopia.app.ui.theme.PaperSubtle
+import com.guiaheartopia.app.ui.weather.ClimateSkyBar
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -156,6 +165,17 @@ fun CommunityScreen(
     val resource = remember(selected) { ResourceCalendar.on(selected) }
     val selectedWeather = remember(selected, safeZone, sky, zone) {
         weatherThemeFromSky(sky, selected, zone)
+    }
+
+    // Mismos días de evento que el Calendario (punto naranja en la celda).
+    val eventsDoc = remember(revision) {
+        val raw = com.guiaheartopia.app.data.AndroidContentLibrary(context)
+            .effectiveBytes("calendar/eventos.json")
+            ?.decodeToString()
+        com.guiaheartopia.app.domain.ReminderPlan.parseEvents(raw)
+    }
+    val eventDays = remember(eventsDoc, zone) {
+        com.guiaheartopia.app.domain.ReminderPlan.eventCalendarDays(eventsDoc, zone)
     }
 
     Scaffold(
@@ -289,6 +309,7 @@ fun CommunityScreen(
                         titleSettings = titleSettings,
                         sky = sky,
                         zone = zone,
+                        eventDays = eventDays,
                     )
                 }
             }
@@ -600,6 +621,7 @@ private fun CommunityNameText(
     name: String,
     modifier: Modifier = Modifier,
     settings: CommunityTextSettings,
+    maxLines: Int = 2,
 ) {
     if (name.isBlank()) return
     OutlinedTitleText(
@@ -608,6 +630,7 @@ private fun CommunityNameText(
         outline = Color(0xFF5B3A29),
         baseFontSizeSp = 22,
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        maxLines = maxLines,
         settings = settings,
     )
 }
@@ -815,28 +838,28 @@ private fun MonthlyCalendarCard(
     titleSettings: CommunityTextSettings,
     sky: com.guiaheartopia.app.data.SkyTable,
     zone: ZoneId,
+    eventDays: Set<LocalDate>,
 ) {
     val monthTitle = remember(yearMonth) { CommunityCalendarGridTitle(yearMonth) }
-    val dayInfo = remember(yearMonth, sky, zone) { buildMonthlySpecialDays(yearMonth, zone, sky) }
+    val dayInfo = remember(yearMonth) { buildMonthlySpecialDays(yearMonth) }
     val daysInMonth = yearMonth.lengthOfMonth()
     val firstDayOffset = yearMonth.atDay(1).dayOfWeek.value - 1
     val totalCells = ((firstDayOffset + daysInMonth + 6) / 7) * 7
-    val accent = Color(0xFF5E35B1)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFFE0C3FC), Color(0xFF8EC5FC), Color(0xFFE0F7FA))))
-            .padding(horizontal = 18.dp, vertical = 16.dp),
+            .background(Paper)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             text = "CALENDARIO DE CLIMA Y EVENTOS",
-            fontSize = 9.sp,
-            lineHeight = 10.sp,
+            fontSize = 8.sp,
+            lineHeight = 9.sp,
             fontWeight = FontWeight.ExtraBold,
-            color = accent,
+            color = Ink,
             letterSpacing = 1.sp,
             textAlign = TextAlign.Center,
         )
@@ -845,7 +868,7 @@ private fun MonthlyCalendarCard(
             fontSize = 19.sp,
             lineHeight = 21.sp,
             fontWeight = FontWeight.Black,
-            color = Color(0xFF1F2937),
+            color = Ink,
             textAlign = TextAlign.Center,
         )
 
@@ -853,97 +876,119 @@ private fun MonthlyCalendarCard(
             name = communityName,
             modifier = Modifier.align(Alignment.CenterHorizontally),
             settings = titleSettings,
+            maxLines = 1,
         )
 
-        // La rejilla ocupa el alto restante: nunca se recorta por desbordamiento.
-        Surface(
-            modifier = Modifier.fillMaxWidth().weight(1f),
-            color = Color.White.copy(alpha = 0.92f),
-            shape = RoundedCornerShape(18.dp),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(PaperSubtle)
+                .padding(vertical = 3.dp),
         ) {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(8.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    listOf("L", "M", "X", "J", "V", "S", "D").forEach { label ->
-                        Text(
-                            text = label,
-                            modifier = Modifier.weight(1f),
-                            textAlign = TextAlign.Center,
-                            fontSize = 8.sp,
-                            lineHeight = 9.sp,
-                            fontWeight = FontWeight.Black,
-                            color = accent,
-                        )
-                    }
-                }
-                for (row in 0 until totalCells / 7) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        for (col in 0 until 7) {
-                            val index = row * 7 + col
-                            val dayNumber = index - firstDayOffset + 1
-                            val inMonth = dayNumber in 1..daysInMonth
-                            if (!inMonth) {
-                                Spacer(modifier = Modifier.weight(1f).fillMaxHeight())
-                                continue
-                            }
-                            val isToday = yearMonth.atDay(dayNumber) == today
-                            val info = dayInfo[dayNumber]
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight()
-                                    .clip(RoundedCornerShape(7.dp))
-                                    .background(if (isToday) accent.copy(alpha = 0.18f) else Color.White)
-                                    .border(
-                                        BorderStroke(
-                                            if (isToday) 1.2.dp else 0.5.dp,
-                                            accent.copy(alpha = if (isToday) 0.8f else 0.22f),
-                                        ),
-                                        RoundedCornerShape(7.dp),
-                                    )
-                                    .padding(horizontal = 2.dp, vertical = 1.dp),
-                            ) {
-                                Text(
-                                    text = dayNumber.toString(),
-                                    fontSize = 9.sp,
-                                    lineHeight = 10.sp,
-                                    fontWeight = if (isToday) FontWeight.Black else FontWeight.Medium,
-                                    color = Color(0xFF1F2937),
-                                    maxLines = 1,
+            listOf("L", "M", "X", "J", "V", "S", "D").forEach { label ->
+                Text(
+                    text = label,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                    fontSize = 9.sp,
+                    lineHeight = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Ink,
+                )
+            }
+        }
+
+        // Misma rejilla que el Calendario: número, barra de clima, Liuliu y Fluorita.
+        Column(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            for (row in 0 until totalCells / 7) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    for (col in 0 until 7) {
+                        val dayNumber = row * 7 + col - firstDayOffset + 1
+                        if (dayNumber !in 1..daysInMonth) {
+                            Spacer(Modifier.weight(1f).fillMaxHeight())
+                            continue
+                        }
+                        val date = yearMonth.atDay(dayNumber)
+                        val isToday = date == today
+                        val hasEvent = date in eventDays
+                        val info = dayInfo[dayNumber]
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(8.dp))
+                                .border(
+                                    BorderStroke(
+                                        if (isToday) 2.dp else 1.dp,
+                                        when {
+                                            isToday -> Honey
+                                            hasEvent -> Orange
+                                            else -> Line
+                                        },
+                                    ),
+                                    RoundedCornerShape(8.dp),
                                 )
-                                val weather = info?.weather.orEmpty()
-                                if (weather.isNotEmpty()) {
+                                .background(if (isToday) HoneySoft else Paper)
+                                .padding(horizontal = 1.dp, vertical = 1.dp),
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                                verticalArrangement = Arrangement.SpaceBetween,
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Box(modifier = Modifier.fillMaxWidth()) {
                                     Text(
-                                        text = weather,
-                                        modifier = Modifier.align(Alignment.TopEnd),
-                                        fontSize = 8.sp,
-                                        lineHeight = 9.sp,
+                                        text = dayNumber.toString(),
+                                        fontSize = 9.sp,
+                                        lineHeight = 10.sp,
+                                        fontWeight = if (isToday) FontWeight.Black else FontWeight.Medium,
+                                        color = Ink,
                                         maxLines = 1,
                                     )
+                                    if (hasEvent) {
+                                        Text(
+                                            text = "●",
+                                            modifier = Modifier.align(Alignment.TopEnd),
+                                            fontSize = 6.sp,
+                                            lineHeight = 7.sp,
+                                            color = Orange,
+                                        )
+                                    }
                                 }
-                                Column(modifier = Modifier.align(Alignment.BottomStart)) {
+                                ClimateSkyBar(
+                                    sky = sky,
+                                    localDate = date,
+                                    zone = zone,
+                                    modifier = Modifier.fillMaxWidth().height(11.dp),
+                                )
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
                                     info?.liuliu?.let { plot ->
                                         Text(
-                                            text = "🌳$plot",
-                                            fontSize = 8.5.sp,
-                                            lineHeight = 9.5.sp,
+                                            text = plot,
+                                            color = Green,
+                                            fontSize = 8.sp,
+                                            lineHeight = 8.5.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF2E7D32),
                                             maxLines = 1,
                                         )
                                     }
                                     info?.flurita?.let { plot ->
                                         Text(
-                                            text = "💎$plot",
-                                            fontSize = 8.5.sp,
-                                            lineHeight = 9.5.sp,
+                                            text = plot,
+                                            color = Orange,
+                                            fontSize = 8.sp,
+                                            lineHeight = 8.5.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF1565C0),
                                             maxLines = 1,
                                         )
                                     }
@@ -959,11 +1004,19 @@ private fun MonthlyCalendarCard(
             text = if (dayInfo.isEmpty()) {
                 "Sin datos de Liuliu/Fluorita para este mes"
             } else {
-                "🌳 Liuliu · 💎 Fluorita · clima especial"
+                "Verde: Liuliu · Naranja: Fluorita · B bosque · R ruinas"
             },
             fontSize = 7.sp,
             lineHeight = 8.sp,
-            color = accent,
+            color = Ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = "Barra: ☀️ despejado · 🌧️ lluvia · 🌈 arcoíris · ❄️ nieve · ☄️ meteoritos",
+            fontSize = 6.5.sp,
+            lineHeight = 7.5.sp,
+            color = Ink,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -973,7 +1026,6 @@ private fun MonthlyCalendarCard(
 private data class MonthlyDayInfo(
     val liuliu: String?,
     val flurita: String?,
-    val weather: String,
 )
 
 private fun resourceLabel(raw: String?): String = when {
@@ -986,7 +1038,7 @@ private fun shortCalendarPlot(raw: String?): String = when (raw) {
     null -> "·"
     "Bosque" -> "B"
     "Ruinas" -> "R"
-    else -> raw.toIntOrNull()?.toString()?.padStart(2, '0') ?: raw
+    else -> raw
 }
 
 private fun CommunityCalendarGridTitle(month: YearMonth): String {
@@ -1009,22 +1061,13 @@ private fun weatherThemeFromSky(sky: com.guiaheartopia.app.data.SkyTable, date: 
 
 private fun buildMonthlySpecialDays(
     month: YearMonth,
-    zone: ZoneId,
-    sky: com.guiaheartopia.app.data.SkyTable,
 ): Map<Int, MonthlyDayInfo> = buildMap {
     for (day in 1..month.lengthOfMonth()) {
-        val date = month.atDay(day)
-        val resource = ResourceCalendar.on(date)
-        val weather = SkyWeatherGameDay.frameClimatesForGameDay(sky, date, zone)
-            .map { it.kind.climateDisplay() }
-            .filter { it != SkyKind.SIN_DATOS && it != SkyKind.DESPEJADO }
-            .map { it.emoji }
-            .distinct()
-            .joinToString("")
+        val resource = ResourceCalendar.on(month.atDay(day))
         val liuliu = resource.liuliu?.let(::shortCalendarPlot)
         val flurita = resource.flurita?.let(::shortCalendarPlot)
-        if (liuliu != null || flurita != null || weather.isNotEmpty()) {
-            put(day, MonthlyDayInfo(liuliu = liuliu, flurita = flurita, weather = weather))
+        if (liuliu != null || flurita != null) {
+            put(day, MonthlyDayInfo(liuliu = liuliu, flurita = flurita))
         }
     }
 }
