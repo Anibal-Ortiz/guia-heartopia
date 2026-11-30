@@ -467,7 +467,7 @@ private fun AppScaffold(
     var premiumFlash by remember { mutableStateOf(false) }
     LaunchedEffect(premiumFlash) {
         if (premiumFlash) {
-            delay(2_600L)
+            delay(1_800L)
             premiumFlash = false
         }
     }

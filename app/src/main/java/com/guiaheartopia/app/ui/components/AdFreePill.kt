@@ -1,10 +1,7 @@
 package com.guiaheartopia.app.ui.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -172,43 +169,31 @@ fun PremiumStatusChip(
     val canAddMore = AdRewardStore.canAddCropAlarmMore(remaining)
     val shape = RoundedCornerShape(999.dp)
 
-    val flash = rememberInfiniteTransition(label = "premiumFlash")
-    val phase = flash.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Reverse),
-        label = "premiumPhase",
+    // Fundido suave: dorado → rojo → dorado, ida y vuelta en ~1,6 s.
+    val flashProgress = remember { Animatable(0f) }
+    LaunchedEffect(highlight) {
+        if (highlight) {
+            flashProgress.animateTo(1f, animationSpec = tween(800, easing = FastOutSlowInEasing))
+            flashProgress.animateTo(0f, animationSpec = tween(800, easing = FastOutSlowInEasing))
+        }
+    }
+    val p = flashProgress.value
+    val goldLight = if (active) Color(0xFFFFF1C7) else Color(0xFFFFFBEF)
+    val goldDeep = if (active) Color(0xFFFBE3A2) else Color(0xFFFFF6DF)
+    val redLight = Color(0xFFFF7043)
+    val redDeep = Color(0xFF8B0000)
+    val border = lerp(if (active) Color(0xFFC99316) else Color(0xFFE3C77A), Color(0xFF8B0000), p)
+    val textColor = lerp(if (active) Color(0xFF6B4700) else Color(0xFF8A6200), Color.White, p)
+    // Siempre en degradé, incluso en reposo (dorado claro → dorado).
+    val backgroundBrush = Brush.linearGradient(
+        colors = listOf(lerp(goldLight, redLight, p), lerp(goldDeep, redDeep, p)),
     )
-    val gold = if (active) Color(0xFFFBE3A2) else Color(0xFFFFF6DF)
-    val border = if (active) Color(0xFFC99316) else Color(0xFFE3C77A)
-    val textColor = if (highlight) {
-        Color.White
-    } else if (active) {
-        Color(0xFF6B4700)
-    } else {
-        Color(0xFF8A6200)
-    }
-    // Degradé naranja → rojo → rojo sangre → naranja, siempre en degradé y en bucle.
-    val backgroundBrush: Brush = if (highlight) {
-        val orange = Color(0xFFFFA726)
-        val red = Color(0xFFE53935)
-        val blood = Color(0xFF8B0000)
-        Brush.linearGradient(
-            colors = listOf(
-                lerp(orange, red, phase.value),
-                lerp(red, blood, phase.value),
-                lerp(blood, orange, phase.value),
-            ),
-        )
-    } else {
-        Brush.linearGradient(listOf(gold, gold))
-    }
 
     Row(
         modifier = modifier
             .clip(shape)
             .background(backgroundBrush)
-            .border(1.dp, if (highlight) Color(0xFFB71C1C) else border, shape)
+            .border(1.dp, border, shape)
             .then(
                 if (active && !canAddMore) {
                     Modifier.semantics { contentDescription = "Máximo 12h alcanzado en alarmas" }
@@ -244,7 +229,7 @@ fun PremiumStatusChip(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
-                        .background(if (highlight) Color(0xFF8B0000) else Color(0xFFC99316))
+                        .background(lerp(Color(0xFFC99316), Color(0xFF8B0000), p))
                         .clickable(onClick = onWatchAlarmAd)
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                         .semantics { contentDescription = "Ver otro video y sumar 3 horas de alarmas" },
