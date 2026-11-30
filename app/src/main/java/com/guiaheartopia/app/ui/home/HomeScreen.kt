@@ -178,12 +178,8 @@ fun HomeScreen(
     val activeSeason = remember(eventsDoc, zone, nowInstant) {
         ReminderPlan.activeSeasons(eventsDoc, zone, nowInstant.atZone(zone)).firstOrNull()
     }
-    val upcomingSeason = remember(eventsDoc, zone, nowInstant, activeSeason) {
-        if (activeSeason == null) {
-            ReminderPlan.upcomingSeasons(eventsDoc, zone, nowInstant.atZone(zone)).firstOrNull()
-        } else {
-            null
-        }
+    val upcomingSeason = remember(eventsDoc, zone, nowInstant) {
+        ReminderPlan.upcomingSeasons(eventsDoc, zone, nowInstant.atZone(zone)).firstOrNull()
     }
     // restore() escribe en disco: va en un efecto, nunca en la fase de composición.
     var avatarJpeg by remember { mutableStateOf<String?>(null) }
