@@ -153,6 +153,32 @@ fun AdFreeStatusChip(
     }
 }
 
+data class PremiumFlash(val brush: Brush, val progress: Float)
+
+/**
+ * Fundido compartido: color normal → rojo → color normal, siempre en degradé.
+ * Ida y vuelta en 1,3 s. Si [highlight] se apaga a mitad, fuerza el retorno a 0.
+ */
+@Composable
+fun rememberPremiumFlash(highlight: Boolean, light: Color, deep: Color): PremiumFlash {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(highlight) {
+        if (highlight) {
+            progress.animateTo(1f, animationSpec = tween(650, easing = FastOutSlowInEasing))
+            progress.animateTo(0f, animationSpec = tween(650, easing = FastOutSlowInEasing))
+        } else {
+            progress.animateTo(0f, animationSpec = tween(120))
+        }
+    }
+    val p = progress.value
+    val redLight = Color(0xFFFF7043)
+    val redDeep = Color(0xFF8B0000)
+    return PremiumFlash(
+        brush = Brush.linearGradient(listOf(lerp(light, redLight, p), lerp(deep, redDeep, p))),
+        progress = p,
+    )
+}
+
 /**
  * Cápsula dorada «Premium» de la barra superior: conserva el vídeo de recompensa
  * de las alarmas de siembra (3 h por vídeo, hasta 12 h) pero ya no vive en Huerto.
@@ -169,25 +195,13 @@ fun PremiumStatusChip(
     val canAddMore = AdRewardStore.canAddCropAlarmMore(remaining)
     val shape = RoundedCornerShape(999.dp)
 
-    // Fundido suave: dorado → rojo → dorado, ida y vuelta en ~1,6 s.
-    val flashProgress = remember { Animatable(0f) }
-    LaunchedEffect(highlight) {
-        if (highlight) {
-            flashProgress.animateTo(1f, animationSpec = tween(800, easing = FastOutSlowInEasing))
-            flashProgress.animateTo(0f, animationSpec = tween(800, easing = FastOutSlowInEasing))
-        }
-    }
-    val p = flashProgress.value
     val goldLight = if (active) Color(0xFFFFF1C7) else Color(0xFFFFFBEF)
     val goldDeep = if (active) Color(0xFFFBE3A2) else Color(0xFFFFF6DF)
-    val redLight = Color(0xFFFF7043)
-    val redDeep = Color(0xFF8B0000)
+    val flash = rememberPremiumFlash(highlight, goldLight, goldDeep)
+    val p = flash.progress
     val border = lerp(if (active) Color(0xFFC99316) else Color(0xFFE3C77A), Color(0xFF8B0000), p)
     val textColor = lerp(if (active) Color(0xFF6B4700) else Color(0xFF8A6200), Color.White, p)
-    // Siempre en degradé, incluso en reposo (dorado claro → dorado).
-    val backgroundBrush = Brush.linearGradient(
-        colors = listOf(lerp(goldLight, redLight, p), lerp(goldDeep, redDeep, p)),
-    )
+    val backgroundBrush = flash.brush
 
     Row(
         modifier = modifier

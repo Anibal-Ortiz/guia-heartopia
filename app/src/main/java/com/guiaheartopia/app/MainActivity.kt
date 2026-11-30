@@ -467,7 +467,7 @@ private fun AppScaffold(
     var premiumFlash by remember { mutableStateOf(false) }
     LaunchedEffect(premiumFlash) {
         if (premiumFlash) {
-            delay(1_800L)
+            delay(1_500L)
             premiumFlash = false
         }
     }
@@ -935,6 +935,7 @@ private fun AppScaffold(
                     zoneId = ui.profile.zoneId,
                     onBack = { nav.popBackStack() },
                     shareUnlocked = adRewards.cropAlarmUnlocked || isPro,
+                    shareHighlight = premiumFlash,
                     onPremiumHint = { premiumFlash = true },
                 )
             }

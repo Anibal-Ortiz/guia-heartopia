@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -94,6 +95,7 @@ import com.guiaheartopia.app.domain.SkyKind
 import com.guiaheartopia.app.domain.SkyWeatherGameDay
 import com.guiaheartopia.app.domain.climateDisplay
 import com.guiaheartopia.app.ui.components.SectionBanner
+import com.guiaheartopia.app.ui.components.rememberPremiumFlash
 import com.guiaheartopia.app.ui.contentRevision
 import com.guiaheartopia.app.ui.theme.Green
 import com.guiaheartopia.app.ui.theme.Honey
@@ -121,6 +123,7 @@ fun CommunityScreen(
     savedCommunityName: String? = null,
     onSaveCommunityName: (String) -> Unit = {},
     shareUnlocked: Boolean = false,
+    shareHighlight: Boolean = false,
     onPremiumHint: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -395,6 +398,8 @@ fun CommunityScreen(
             }
 
             var isExporting by remember { mutableStateOf(false) }
+            val shareBase = MaterialTheme.colorScheme.primary
+            val shareFlash = rememberPremiumFlash(shareHighlight, shareBase, shareBase)
             Button(
                 onClick = {
                     if (!shareUnlocked) {
@@ -446,8 +451,12 @@ fun CommunityScreen(
                     }
                 },
                 enabled = !isExporting,
-                modifier = Modifier.fillMaxWidth().height(54.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp)
+                    .background(shareFlash.brush, RoundedCornerShape(16.dp)),
                 shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
             ) {
                 Text(
                     text = if (isExporting) "Generando imagen..." else "Compartir imagen en comunidad",
