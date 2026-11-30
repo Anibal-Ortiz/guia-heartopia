@@ -56,6 +56,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.guiaheartopia.app.data.AficionesCatalog
 import com.guiaheartopia.app.data.AvatarStore
+import com.guiaheartopia.app.data.SeasonCapsuleStore
 import com.guiaheartopia.app.domain.ActiveCrop
 import com.guiaheartopia.app.domain.AficionesContent
 import com.guiaheartopia.app.domain.CatalogLabels
@@ -175,11 +176,15 @@ fun HomeScreen(
             .effectiveBytes("calendar/eventos.json")
             ?.decodeToString(),
     ) }
-    val activeSeason = remember(eventsDoc, zone, nowInstant) {
-        ReminderPlan.activeSeasons(eventsDoc, zone, nowInstant.atZone(zone)).firstOrNull()
+    var dismissedCapsules by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(Unit) { dismissedCapsules = SeasonCapsuleStore.all(context) }
+    val activeSeason = remember(eventsDoc, zone, nowInstant, dismissedCapsules) {
+        ReminderPlan.activeSeasons(eventsDoc, zone, nowInstant.atZone(zone))
+            .firstOrNull { it.id !in dismissedCapsules }
     }
-    val upcomingSeason = remember(eventsDoc, zone, nowInstant) {
-        ReminderPlan.upcomingSeasons(eventsDoc, zone, nowInstant.atZone(zone)).firstOrNull()
+    val upcomingSeason = remember(eventsDoc, zone, nowInstant, dismissedCapsules) {
+        ReminderPlan.upcomingSeasons(eventsDoc, zone, nowInstant.atZone(zone))
+            .firstOrNull { it.id !in dismissedCapsules }
     }
     // restore() escribe en disco: va en un efecto, nunca en la fase de composición.
     var avatarJpeg by remember { mutableStateOf<String?>(null) }
@@ -266,7 +271,7 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text("🎉", fontSize = 14.sp)
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text(
                         season.name,
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
@@ -276,6 +281,19 @@ fun HomeScreen(
                         Text(it, style = MaterialTheme.typography.bodySmall, color = Muted)
                     }
                 }
+                Text(
+                    "×",
+                    modifier = Modifier
+                        .align(Alignment.Top)
+                        .clickable {
+                            SeasonCapsuleStore.dismiss(context, season.id)
+                            dismissedCapsules = dismissedCapsules + season.id
+                        }
+                        .padding(start = 4.dp)
+                        .semantics { contentDescription = "Ocultar cápsula de temporada" },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Muted,
+                )
             }
         }
 
@@ -291,7 +309,7 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text("⏳", fontSize = 14.sp)
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text(
                         "Próximamente: ${season.name}",
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
@@ -299,6 +317,19 @@ fun HomeScreen(
                     )
                     Text("Empieza el ${season.startText}", style = MaterialTheme.typography.bodySmall, color = Muted)
                 }
+                Text(
+                    "×",
+                    modifier = Modifier
+                        .align(Alignment.Top)
+                        .clickable {
+                            SeasonCapsuleStore.dismiss(context, season.id)
+                            dismissedCapsules = dismissedCapsules + season.id
+                        }
+                        .padding(start = 4.dp)
+                        .semantics { contentDescription = "Ocultar cápsula de temporada" },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Muted,
+                )
             }
         }
 
