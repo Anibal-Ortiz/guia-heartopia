@@ -27,6 +27,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -531,9 +532,10 @@ private fun ReminderBlock(profile: PlayerProfile, onChange: (ReminderPrefs) -> U
     val exactOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
         ReminderAlarms.canScheduleExactAlarms(context)
     var nextAlarm by remember { mutableStateOf(ReminderScheduler.nextAlarmMillis(context)) }
+    val locale = LocalLocale.current.platformLocale
     val nextAlarmLabel = if (nextAlarm > 0L) {
         ZonedDateTime.ofInstant(Instant.ofEpochMilli(nextAlarm), ZoneId.systemDefault())
-            .format(DateTimeFormatter.ofPattern("d MMM HH:mm", Locale.getDefault()))
+            .format(DateTimeFormatter.ofPattern("d MMM HH:mm", locale))
     } else {
         "ninguna programada"
     }
