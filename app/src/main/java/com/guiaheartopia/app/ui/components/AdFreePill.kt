@@ -192,7 +192,11 @@ fun PremiumStatusChip(
     ) {
         AdFreePlayIcon(tint = textColor, iconSize = 15.dp)
         Text(
-            text = "Premium",
+            text = if (active) {
+                "Premium · ${AdRewardStore.formatRemaining(remaining)}"
+            } else {
+                "Premium · 3h"
+            },
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
             color = textColor,
             maxLines = 1,

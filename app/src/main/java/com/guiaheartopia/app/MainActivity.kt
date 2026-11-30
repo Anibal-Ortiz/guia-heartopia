@@ -701,7 +701,7 @@ private fun AppScaffold(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                        horizontalArrangement = Arrangement.End,
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         AdFreeStatusChip(
@@ -711,7 +711,6 @@ private fun AppScaffold(
                         PremiumStatusChip(
                             untilMillis = adRewards.cropAlarmUntilMillis,
                             onWatchAlarmAd = watchAlarmAd,
-                            modifier = Modifier.padding(start = 8.dp),
                         )
                     }
                 }
