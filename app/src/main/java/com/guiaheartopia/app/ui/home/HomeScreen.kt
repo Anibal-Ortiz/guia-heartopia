@@ -178,13 +178,13 @@ fun HomeScreen(
     ) }
     var dismissedCapsules by remember { mutableStateOf(emptySet<String>()) }
     LaunchedEffect(Unit) { dismissedCapsules = SeasonCapsuleStore.all(context) }
-    val activeSeason = remember(eventsDoc, zone, nowInstant, dismissedCapsules) {
+    val activeSeasons = remember(eventsDoc, zone, nowInstant, dismissedCapsules) {
         ReminderPlan.activeSeasons(eventsDoc, zone, nowInstant.atZone(zone))
-            .firstOrNull { it.id !in dismissedCapsules }
+            .filter { it.id !in dismissedCapsules }
     }
-    val upcomingSeason = remember(eventsDoc, zone, nowInstant, dismissedCapsules) {
+    val upcomingSeasons = remember(eventsDoc, zone, nowInstant, dismissedCapsules) {
         ReminderPlan.upcomingSeasons(eventsDoc, zone, nowInstant.atZone(zone))
-            .firstOrNull { it.id !in dismissedCapsules }
+            .filter { it.id !in dismissedCapsules }
     }
     // restore() escribe en disco: va en un efecto, nunca en la fase de composición.
     var avatarJpeg by remember { mutableStateOf<String?>(null) }
@@ -259,77 +259,83 @@ fun HomeScreen(
                 },
             )
         }
-        activeSeason?.let { season ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(HoneySoft)
-                    .border(1.dp, HoneyTint, RoundedCornerShape(999.dp))
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+        if (activeSeasons.isNotEmpty() || upcomingSeasons.isNotEmpty()) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text("🎉", fontSize = 14.sp)
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        season.name,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Ink,
-                    )
-                    season.remaining?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = Muted)
+                activeSeasons.forEach { season ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(HoneySoft)
+                            .border(1.dp, HoneyTint, RoundedCornerShape(999.dp))
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text("🎉", fontSize = 14.sp)
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                season.name,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                color = Ink,
+                            )
+                            season.remaining?.let {
+                                Text(it, style = MaterialTheme.typography.bodySmall, color = Muted)
+                            }
+                        }
+                        Text(
+                            "×",
+                            modifier = Modifier
+                                .align(Alignment.Top)
+                                .clickable {
+                                    SeasonCapsuleStore.dismiss(context, season.id)
+                                    dismissedCapsules = dismissedCapsules + season.id
+                                }
+                                .padding(start = 4.dp)
+                                .semantics { contentDescription = "Ocultar cápsula de temporada" },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Muted,
+                        )
                     }
                 }
-                Text(
-                    "×",
-                    modifier = Modifier
-                        .align(Alignment.Top)
-                        .clickable {
-                            SeasonCapsuleStore.dismiss(context, season.id)
-                            dismissedCapsules = dismissedCapsules + season.id
+                upcomingSeasons.forEach { season ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(HoneySoft)
+                            .border(1.dp, HoneyTint, RoundedCornerShape(999.dp))
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text("⏳", fontSize = 14.sp)
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "Próximamente: ${season.name}",
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                color = Ink,
+                            )
+                            Text("Empieza el ${season.startText}", style = MaterialTheme.typography.bodySmall, color = Muted)
                         }
-                        .padding(start = 4.dp)
-                        .semantics { contentDescription = "Ocultar cápsula de temporada" },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Muted,
-                )
-            }
-        }
-
-        upcomingSeason?.let { season ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(HoneySoft)
-                    .border(1.dp, HoneyTint, RoundedCornerShape(999.dp))
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text("⏳", fontSize = 14.sp)
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        "Próximamente: ${season.name}",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Ink,
-                    )
-                    Text("Empieza el ${season.startText}", style = MaterialTheme.typography.bodySmall, color = Muted)
+                        Text(
+                            "×",
+                            modifier = Modifier
+                                .align(Alignment.Top)
+                                .clickable {
+                                    SeasonCapsuleStore.dismiss(context, season.id)
+                                    dismissedCapsules = dismissedCapsules + season.id
+                                }
+                                .padding(start = 4.dp)
+                                .semantics { contentDescription = "Ocultar cápsula de temporada" },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Muted,
+                        )
+                    }
                 }
-                Text(
-                    "×",
-                    modifier = Modifier
-                        .align(Alignment.Top)
-                        .clickable {
-                            SeasonCapsuleStore.dismiss(context, season.id)
-                            dismissedCapsules = dismissedCapsules + season.id
-                        }
-                        .padding(start = 4.dp)
-                        .semantics { contentDescription = "Ocultar cápsula de temporada" },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Muted,
-                )
             }
         }
 
