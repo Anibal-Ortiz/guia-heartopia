@@ -72,7 +72,6 @@ import com.guiaheartopia.app.domain.TextMatch
 import com.guiaheartopia.app.ui.GuideUi
 import com.guiaheartopia.app.domain.ImageZoom
 import com.guiaheartopia.app.ui.components.AficionesImage
-import com.guiaheartopia.app.ui.components.AlarmAdStatusChip
 import com.guiaheartopia.app.ui.components.ComingSoonCard
 import com.guiaheartopia.app.ui.components.CreatureZoomDialog
 import com.guiaheartopia.app.ui.components.EmptyStateCard
@@ -207,12 +206,6 @@ fun HuertoScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (!proActive) {
-                    AlarmAdStatusChip(
-                        untilMillis = cropAlarmUntilMillis,
-                        onWatchAlarmAd = onWatchAlarmAd,
-                    )
-                }
                 if (ui.activeCrops.isNotEmpty()) {
                     ActiveCropsPanel(
                         crops = ui.activeCrops,

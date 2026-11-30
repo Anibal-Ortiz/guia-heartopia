@@ -149,11 +149,11 @@ fun AdFreeStatusChip(
 }
 
 /**
- * Cápsula de las alarmas de siembra: copia de [AdFreeStatusChip] con sus propios
- * textos y su propio beneficio (3 h por video, acumulable hasta 12 h).
+ * Cápsula dorada «Premium» de la barra superior: conserva el vídeo de recompensa
+ * de las alarmas de siembra (3 h por vídeo, hasta 12 h) pero ya no vive en Huerto.
  */
 @Composable
-fun AlarmAdStatusChip(
+fun PremiumStatusChip(
     untilMillis: Long,
     onWatchAlarmAd: () -> Unit,
     modifier: Modifier = Modifier,
@@ -163,16 +163,24 @@ fun AlarmAdStatusChip(
     val canAddMore = AdRewardStore.canAddCropAlarmMore(remaining)
     val shape = RoundedCornerShape(999.dp)
 
-    val background = if (active) GreenSoft else PaperSubtle
-    val border = if (active) GreenTint else Line
-    val textColor = if (active) GreenDark else Ink
+    val background = if (active) Color(0xFFFBE3A2) else Color(0xFFFFF6DF)
+    val border = if (active) Color(0xFFC99316) else Color(0xFFE3C77A)
+    val textColor = if (active) Color(0xFF6B4700) else Color(0xFF8A6200)
 
     Row(
         modifier = modifier
             .clip(shape)
             .background(background)
             .border(1.dp, border, shape)
-            .then(if (active) Modifier else Modifier.clickable(onClick = onWatchAlarmAd))
+            .then(
+                if (active && !canAddMore) {
+                    Modifier.semantics { contentDescription = "Máximo 12h alcanzado en alarmas" }
+                } else {
+                    Modifier
+                        .clickable(onClick = onWatchAlarmAd)
+                        .semantics { contentDescription = "Ver un video y sumar 3 horas de alarmas" }
+                },
+            )
             .padding(
                 start = 9.dp,
                 end = if (active && canAddMore) 4.dp else 9.dp,
@@ -184,11 +192,7 @@ fun AlarmAdStatusChip(
     ) {
         AdFreePlayIcon(tint = textColor, iconSize = 15.dp)
         Text(
-            text = if (active) {
-                "Alarmas · ${AdRewardStore.formatRemaining(remaining)}"
-            } else {
-                "Alarmas · 3h"
-            },
+            text = "Premium",
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
             color = textColor,
             maxLines = 1,
@@ -199,7 +203,7 @@ fun AlarmAdStatusChip(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
-                        .background(Green)
+                        .background(Color(0xFFC99316))
                         .clickable(onClick = onWatchAlarmAd)
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                         .semantics { contentDescription = "Ver otro video y sumar 3 horas de alarmas" },
@@ -215,9 +219,8 @@ fun AlarmAdStatusChip(
                 Text(
                     "Máx. 12h",
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = Muted,
+                    color = textColor.copy(alpha = 0.75f),
                     maxLines = 1,
-                    modifier = Modifier.semantics { contentDescription = "Máximo 12h alcanzado en alarmas" },
                 )
             }
         }

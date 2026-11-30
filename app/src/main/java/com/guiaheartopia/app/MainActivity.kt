@@ -109,6 +109,7 @@ import com.guiaheartopia.app.reminders.ReminderScheduler
 import com.guiaheartopia.app.ui.GuideUi
 import com.guiaheartopia.app.ui.GuideViewModel
 import com.guiaheartopia.app.ui.components.AdFreeStatusChip
+import com.guiaheartopia.app.ui.components.PremiumStatusChip
 import com.guiaheartopia.app.ui.components.AndroidRobotIcon
 import com.guiaheartopia.app.ui.components.CozyMoonIcon
 import com.guiaheartopia.app.ui.components.CozySettingsIcon
@@ -700,10 +701,17 @@ private fun AppScaffold(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         AdFreeStatusChip(
                             untilMillis = adRewards.adFreeUntilMillis,
                             onWatchAdFree = watchAdFree,
+                        )
+                        PremiumStatusChip(
+                            untilMillis = adRewards.cropAlarmUntilMillis,
+                            onWatchAlarmAd = watchAlarmAd,
+                            modifier = Modifier.padding(start = 8.dp),
                         )
                     }
                 }
