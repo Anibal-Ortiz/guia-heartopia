@@ -27,6 +27,13 @@ data class ActiveSeason(
     val remaining: String?,
 )
 
+/** Temporada que aún no empieza: se muestra como «Próximamente», sin programar avisos. */
+data class UpcomingSeason(
+    val id: String,
+    val name: String,
+    val startText: String,
+)
+
 data class CalendarEventRow(
     val id: String,
     val title: String,
@@ -190,6 +197,27 @@ object ReminderPlan {
                 id = event.id.ifBlank { event.nombre },
                 name = event.nombre,
                 remaining = end?.let { remaining(now, it) },
+            )
+        }
+    }
+
+    /**
+     * Temporadas con fecha de inicio futura. No generan notificaciones: sirven para
+     * que la guía y las aficiones muestren sus fichas antes de que empiece el evento.
+     */
+    fun upcomingSeasons(document: EventosDocument?, user: ZoneId, now: ZonedDateTime): List<UpcomingSeason> {
+        val source = sourceZone(document) ?: return emptyList()
+        val formatter = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("es"))
+        return document?.eventos.orEmpty().mapNotNull { event ->
+            if (event.tipo != "temporada" || event.nombre.isBlank()) return@mapNotNull null
+            val start = parseStamp(event.inicio, source)?.atZone(source)?.withZoneSameInstant(user)
+                ?: return@mapNotNull null
+            if (!now.toInstant().isBefore(start.toInstant())) return@mapNotNull null
+            if (isExpired(event, source, user, now)) return@mapNotNull null
+            UpcomingSeason(
+                id = event.id.ifBlank { event.nombre },
+                name = event.nombre,
+                startText = formatter.format(start),
             )
         }
     }

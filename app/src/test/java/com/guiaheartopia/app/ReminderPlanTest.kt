@@ -2,6 +2,7 @@ package com.guiaheartopia.app
 
 import com.guiaheartopia.app.domain.ReminderPlan
 import com.guiaheartopia.app.domain.ReminderPrefs
+import com.guiaheartopia.app.domain.SeasonTags
 import com.guiaheartopia.app.domain.SkyDay
 import com.guiaheartopia.app.domain.SkyKind
 import com.guiaheartopia.app.domain.SkySlot
@@ -12,6 +13,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -123,6 +125,26 @@ class ReminderPlanTest {
         val active = ReminderPlan.activeSeasons(doc, santiago, now)
         assertEquals("Noche grimkin", active.single().name)
         assertEquals("Quedan 1 día y 6 h", active.single().remaining)
+    }
+
+    @Test
+    fun upcomingSeasonIsVisibleBeforeItStartsWithoutBeingActive() {
+        val raw = """
+            {"zonaFuente":"Etc/GMT+5","eventos":[
+              {"id":"gestion-fantastica","tipo":"temporada","categoria":"temporada",
+               "nombre":"Temporada de Gestión Fantástica",
+               "inicio":"2026-12-12T06:00","fin":"2027-01-30T05:59"}
+            ]}
+        """.trimIndent()
+        val doc = ReminderPlan.parseEvents(raw)
+        val now = ZonedDateTime.of(2026, 11, 30, 12, 0, 0, 0, santiago)
+        assertTrue(ReminderPlan.activeSeasons(doc, santiago, now).isEmpty())
+        val upcoming = ReminderPlan.upcomingSeasons(doc, santiago, now).single()
+        assertEquals("gestion-fantastica", upcoming.id)
+        assertEquals("Temporada de Gestión Fantástica", upcoming.name)
+        assertEquals("12 dic", upcoming.startText)
+        val keys = SeasonTags.activeKeys(doc, santiago, now)
+        assertFalse(SeasonTags.isPast("Temporada de Gestión Fantástica", keys))
     }
 
     @Test

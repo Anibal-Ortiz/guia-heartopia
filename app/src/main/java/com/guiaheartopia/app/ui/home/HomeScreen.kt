@@ -178,6 +178,13 @@ fun HomeScreen(
     val activeSeason = remember(eventsDoc, zone, nowInstant) {
         ReminderPlan.activeSeasons(eventsDoc, zone, nowInstant.atZone(zone)).firstOrNull()
     }
+    val upcomingSeason = remember(eventsDoc, zone, nowInstant, activeSeason) {
+        if (activeSeason == null) {
+            ReminderPlan.upcomingSeasons(eventsDoc, zone, nowInstant.atZone(zone)).firstOrNull()
+        } else {
+            null
+        }
+    }
     // restore() escribe en disco: va en un efecto, nunca en la fase de composición.
     var avatarJpeg by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(ui.profile.avatarJpegBase64) {
@@ -272,6 +279,29 @@ fun HomeScreen(
                     season.remaining?.let {
                         Text(it, style = MaterialTheme.typography.bodySmall, color = Muted)
                     }
+                }
+            }
+        }
+
+        upcomingSeason?.let { season ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(HoneySoft)
+                    .border(1.dp, HoneyTint, RoundedCornerShape(999.dp))
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text("⏳", fontSize = 14.sp)
+                Column {
+                    Text(
+                        "Próximamente: ${season.name}",
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                        color = Ink,
+                    )
+                    Text("Empieza el ${season.startText}", style = MaterialTheme.typography.bodySmall, color = Muted)
                 }
             }
         }

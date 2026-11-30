@@ -11,11 +11,20 @@ import java.time.ZonedDateTime
  * defecto los ítems de events ya finalizados aunque sigan en el catálogo remoto.
  */
 object SeasonTags {
-    fun activeKeys(document: EventosDocument?, user: ZoneId, now: ZonedDateTime): Set<String> =
-        ReminderPlan.activeSeasons(document, user, now)
+    /**
+     * Claves de temporadas que deben considerarse "vigentes" en la guía: las que ya
+     * están en curso y las que aún no empiezan. Así las fichas de un evento próximo
+     * no aparecen como "temporada pasada" antes de su fecha de inicio.
+     */
+    fun activeKeys(document: EventosDocument?, user: ZoneId, now: ZonedDateTime): Set<String> {
+        val active = ReminderPlan.activeSeasons(document, user, now)
             .flatMap { listOf(it.id, it.name) }
+        val upcoming = ReminderPlan.upcomingSeasons(document, user, now)
+            .flatMap { listOf(it.id, it.name) }
+        return (active + upcoming)
             .map { it.trim().lowercase() }
             .toSet()
+    }
 
     fun isPast(tag: String?, activeKeys: Set<String>): Boolean {
         val value = tag?.trim().orEmpty()
