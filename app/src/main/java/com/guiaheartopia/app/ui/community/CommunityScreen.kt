@@ -83,6 +83,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.guiaheartopia.app.R
@@ -619,12 +621,14 @@ private fun CodesCard(
             letterSpacing = 1.sp,
             textAlign = TextAlign.Center,
         )
-        CommunityNameText(
-            name = communityName,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-            settings = titleSettings,
-            maxLines = 1,
-        )
+        DraggableCardItem(key = "codes-community") {
+            CommunityNameText(
+                name = communityName,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                settings = titleSettings,
+                maxLines = 1,
+            )
+        }
         Text(
             text = "Canjea antes de la fecha de vencimiento",
             fontSize = 8.sp,
@@ -1402,68 +1406,80 @@ private fun DailyReportCard(
         }
 
         // Posiciones calculadas como fracción de la tarjeta, copiadas de la referencia.
-        OutlinedTitleText(
-            text = "REPORTE DIARIO",
-            fill = Color(0xFF9FD8E8),
-            outline = Color(0xFF5B3A29),
-            baseFontSizeSp = 22,
-            maxLines = 1,
-            settings = titleSettings,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .offset(y = maxHeight * 0.035f),
-        )
-        OutlinedTitleText(
-            text = dateText,
-            fill = Color(0xFFFFF3C4),
-            outline = Color(0xFF5B3A29),
-            baseFontSizeSp = 20,
-            maxLines = 1,
-            settings = titleSettings,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .offset(y = maxHeight * 0.095f),
-        )
+        DraggableCardItem(
+            key = "daily-title",
+            initial = DpOffset(0.dp, maxHeight * 0.035f),
+        ) {
+            OutlinedTitleText(
+                text = "REPORTE DIARIO",
+                fill = Color(0xFF9FD8E8),
+                outline = Color(0xFF5B3A29),
+                baseFontSizeSp = 22,
+                maxLines = 1,
+                settings = titleSettings,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+            )
+        }
+        DraggableCardItem(
+            key = "daily-date",
+            initial = DpOffset(0.dp, maxHeight * 0.095f),
+        ) {
+            OutlinedTitleText(
+                text = dateText,
+                fill = Color(0xFFFFF3C4),
+                outline = Color(0xFF5B3A29),
+                baseFontSizeSp = 20,
+                maxLines = 1,
+                settings = titleSettings,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+            )
+        }
         WeatherBadge(
             weather = weather,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .offset(x = -maxWidth * 0.015f, y = maxHeight * 0.015f),
         )
-        CommunityNameText(
-            name = communityName,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .offset(y = maxHeight * 0.205f),
-            settings = titleSettings,
-        )
-
-        spots.getOrNull(0)?.let { (name, place) ->
-            ResourceCallout(
-                name = name,
-                place = place,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .width(maxWidth * 0.54f)
-                    .offset(x = maxWidth * 0.36f, y = maxHeight * 0.285f),
-                settings = spotSettings,
+        DraggableCardItem(
+            key = "daily-community",
+            initial = DpOffset(0.dp, maxHeight * 0.205f),
+        ) {
+            CommunityNameText(
+                name = communityName,
+                modifier = Modifier.fillMaxWidth(),
+                settings = titleSettings,
             )
         }
+
+        spots.getOrNull(0)?.let { (name, place) ->
+            DraggableCardItem(
+                key = "daily-liuliu",
+                initial = DpOffset(maxWidth * 0.36f, maxHeight * 0.285f),
+            ) {
+                ResourceCallout(
+                    name = name,
+                    place = place,
+                    modifier = Modifier.width(maxWidth * 0.54f),
+                    settings = spotSettings,
+                )
+            }
+        }
         spots.getOrNull(1)?.let { (name, place) ->
-            ResourceCallout(
-                name = name,
-                place = place,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .width(maxWidth * 0.54f)
-                    .offset(x = maxWidth * 0.46f, y = maxHeight * 0.575f),
-                settings = spotSettings,
-            )
+            DraggableCardItem(
+                key = "daily-fluorita",
+                initial = DpOffset(maxWidth * 0.46f, maxHeight * 0.575f),
+            ) {
+                ResourceCallout(
+                    name = name,
+                    place = place,
+                    modifier = Modifier.width(maxWidth * 0.54f),
+                    settings = spotSettings,
+                )
+            }
         }
 
     }
@@ -1515,12 +1531,14 @@ private fun MonthlyCalendarCard(
             textAlign = TextAlign.Center,
         )
 
-        CommunityNameText(
-            name = communityName,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-            settings = titleSettings,
-            maxLines = 1,
-        )
+        DraggableCardItem(key = "monthly-community") {
+            CommunityNameText(
+                name = communityName,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                settings = titleSettings,
+                maxLines = 1,
+            )
+        }
 
         Row(
             modifier = Modifier
