@@ -23,13 +23,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import android.app.AlarmManager
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -49,6 +49,10 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.sin
@@ -78,6 +82,8 @@ import com.guiaheartopia.app.domain.SampleIds
 import com.guiaheartopia.app.domain.ImportResult
 import com.guiaheartopia.app.domain.PlayerProfile
 import com.guiaheartopia.app.domain.ReminderPrefs
+import com.guiaheartopia.app.reminders.ReminderAlarms
+import com.guiaheartopia.app.reminders.ReminderScheduler
 import com.guiaheartopia.app.ui.components.AdFreeRewardCard
 import com.guiaheartopia.app.ui.components.PickerField
 import com.guiaheartopia.app.ui.components.PixelButton
@@ -187,7 +193,7 @@ fun SettingsScreen(
         androidx.compose.foundation.layout.Box(
             Modifier.onGloballyPositioned { remindersY = it.positionInParent().y.toInt() },
         ) {
-            ReminderBlock(profile.reminders, onReminders)
+            ReminderBlock(profile, onReminders)
         }
         BackupBlock(onExport, onImport)
         com.guiaheartopia.app.ui.components.TwigDivider(1)
@@ -490,8 +496,9 @@ private fun mb(bytes: Long): String =
     String.format(Locale.getDefault(), "%.1f", bytes / (1024f * 1024f))
 
 @Composable
-private fun ReminderBlock(current: ReminderPrefs, onChange: (ReminderPrefs) -> Unit) {
+private fun ReminderBlock(profile: PlayerProfile, onChange: (ReminderPrefs) -> Unit) {
     val context = LocalContext.current
+    val current = profile.reminders
     var pending by remember { mutableStateOf<ReminderPrefs?>(null) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val next = pending
@@ -517,6 +524,25 @@ private fun ReminderBlock(current: ReminderPrefs, onChange: (ReminderPrefs) -> U
             onChange(next)
         }
     }
+
+    val notificationsGranted = Build.VERSION.SDK_INT < 33 ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+        PackageManager.PERMISSION_GRANTED
+    val exactOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+        ReminderAlarms.canScheduleExactAlarms(context)
+    var nextAlarm by remember { mutableStateOf(ReminderScheduler.nextAlarmMillis(context)) }
+    val nextAlarmLabel = if (nextAlarm > 0L) {
+        ZonedDateTime.ofInstant(Instant.ofEpochMilli(nextAlarm), ZoneId.systemDefault())
+            .format(DateTimeFormatter.ofPattern("d MMM HH:mm", Locale.getDefault()))
+    } else {
+        "ninguna programada"
+    }
+    // Al volver del permiso (o al entrar) se rearman las alarmas con el modo exacto.
+    LaunchedEffect(exactOk) {
+        if (exactOk) ReminderScheduler.sync(context, profile)
+        nextAlarm = ReminderScheduler.nextAlarmMillis(context)
+    }
+
     PixelCard(modifier = Modifier.testTag("recordatorios")) {
         Text("Recordatorios", style = MaterialTheme.typography.titleMedium)
         Text(
@@ -525,23 +551,29 @@ private fun ReminderBlock(current: ReminderPrefs, onChange: (ReminderPrefs) -> U
                 "La temporada avisa al empezar y un día antes de terminar.",
             style = MaterialTheme.typography.bodySmall,
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val manager = context.getSystemService(AlarmManager::class.java)
-            if (manager != null && !manager.canScheduleExactAlarms()) {
-                PixelButton(
-                    text = "Permitir alertas puntuales",
-                    onClick = {
-                        context.startActivity(
-                            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-                                data = Uri.parse("package:${context.packageName}")
-                            },
-                        )
-                    },
-                    outlined = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+        Text(
+            "Notificaciones: ${if (notificationsGranted) "concedidas" else "no concedidas"}",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Text(
+            "Alarmas exactas: ${if (exactOk) "activadas" else "no activadas"}",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        if (!exactOk) {
+            PixelButton(
+                text = "Permitir alertas puntuales",
+                onClick = {
+                    context.startActivity(
+                        Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                            data = Uri.parse("package:${context.packageName}")
+                        },
+                    )
+                },
+                outlined = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
+        Text("Próxima alarma: $nextAlarmLabel", style = MaterialTheme.typography.bodySmall)
         ToggleRow("Clima", current.weatherEnabled) { update(current.copy(weatherEnabled = it)) }
         ToggleRow("Avisos de eventos", current.eventsEnabled) {
             update(current.copy(eventsEnabled = it, eventsMasterTouched = true))

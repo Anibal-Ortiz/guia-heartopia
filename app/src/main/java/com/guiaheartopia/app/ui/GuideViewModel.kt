@@ -1,10 +1,8 @@
 package com.guiaheartopia.app.ui
 
-import android.app.AlarmManager
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
-import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -41,6 +39,7 @@ import com.guiaheartopia.app.domain.BackupCodec
 import com.guiaheartopia.app.domain.ImportResult
 import com.guiaheartopia.app.domain.ReminderIds
 import com.guiaheartopia.app.domain.ReminderPrefs
+import com.guiaheartopia.app.reminders.ReminderAlarms
 import com.guiaheartopia.app.reminders.ReminderScheduler
 import com.guiaheartopia.app.data.AvatarStore
 import com.guiaheartopia.app.ui.components.GameClock
@@ -438,17 +437,19 @@ class GuideViewModel(
         }
     }
 
+    /** Abre el permiso de alarmas exactas justo cuando se arma una alarma personal. */
+    private fun ensureExactAlarmPermission(context: Context) {
+        if (ReminderAlarms.needsExactAlarmPermission(context)) {
+            ReminderAlarms.exactAlarmSettingsIntent(context)?.let { intent ->
+                runCatching { context.startActivity(intent) }
+            }
+        }
+    }
+
     fun plantSiembra(siembraId: String, nombre: String, growthMinutes: Int) {
         val context = appContext ?: return
         if (growthMinutes <= 0) return
-        // Verificar permiso de alarma exacta en Android 12+
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val manager = context.getSystemService(AlarmManager::class.java)
-            if (manager != null && !manager.canScheduleExactAlarms()) {
-                // El permiso se pedirá desde la UI (SettingsScreen tiene botón), pero aquí lo avisamos
-                // La alarma se programará de forma inexacta si no hay permiso
-            }
-        }
+        ensureExactAlarmPermission(context)
         viewModelScope.launch {
             repository.update { snap ->
                 val now = System.currentTimeMillis()
@@ -516,6 +517,7 @@ class GuideViewModel(
 
     fun scheduleCreatureWindowAlarm(creatureId: String, creatureName: String) {
         val context = appContext ?: return
+        ensureExactAlarmPermission(context)
         viewModelScope.launch {
             val profile = repository.snapshots.first().profile
             val zone = DexSchedule.zoneOf(profile.zoneId)

@@ -32,8 +32,13 @@ private const val PREFS = "guia-avisos"
 private const val ENQUEUED = "enqueued"
 private const val POSTED = "posted"
 private const val PERIODIC_WORK = "recordatorios-periodicos"
-/** Ventana en la que un aviso perdido todavía se entrega al sincronizar. */
-private const val LATE_GRACE_MINUTES = 30L
+private const val NEXT_ALARM = "next_alarm_millis"
+/**
+ * Ventana en la que un aviso perdido todavía se entrega al sincronizar.
+ * Doze puede diferir alarmas inexactas durante horas; 30 min hacía que el aviso
+ * se descartara y no llegara nunca aunque la app se abriera después.
+ */
+private const val LATE_GRACE_MINUTES = 6 * 60L
 
 object ReminderScheduler {
     // Coalescing: gana la sincronización más reciente; las intermedias no se ejecutan.
@@ -62,6 +67,9 @@ object ReminderScheduler {
     }
 
     private suspend fun performSync(app: Context, profile: PlayerProfile) {
+        // El canal debe existir antes de la primera notificación, incluso si esta
+        // se publica desde el receptor con la app en segundo plano.
+        ReminderNotifications.ensureChannel(app)
         // Re-arma el plan aunque la app no se abra: si el sistema pierde las alarmas
         // (Doze, reinicio, limpiador de batería), la próxima ejecución las recupera.
         ensurePeriodicSync(app)
@@ -122,11 +130,19 @@ object ReminderScheduler {
         toCancel.forEach { ReminderAlarms.cancel(app, it) }
         future.forEach { ReminderAlarms.schedule(app, it) }
 
+        val nextAlarm = future.minOfOrNull { it.fireAt.toInstant().toEpochMilli() } ?: 0L
         store.edit()
             .putStringSet(ENQUEUED, wantedFutureIds)
             .putStringSet(POSTED, stillPosted.intersect(wantedFutureIds + expired.map { it.id }.toSet()))
+            .putLong(NEXT_ALARM, nextAlarm)
             .apply()
     }
+
+    /** Momento de la próxima alarma armada, o 0 si no hay ninguna. Para la UI de ajustes. */
+    fun nextAlarmMillis(context: Context): Long =
+        context.applicationContext
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getLong(NEXT_ALARM, 0L)
 
     private fun parseEventsCached(raw: String?): EventosDocument? {
         if (raw.isNullOrBlank()) return null
