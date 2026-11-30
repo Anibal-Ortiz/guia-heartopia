@@ -796,6 +796,26 @@ private enum class CommunityFontChoice(val label: String, val family: FontFamily
     SPACE("Space Mono", FontFamily(Font(R.font.space_mono))),
     TITILLIUM("Titillium", FontFamily(Font(R.font.titillium_bold))),
     VT323("VT323", FontFamily(Font(R.font.vt323))),
+    ACTOR("Actor", FontFamily(Font(R.font.actor))),
+    ARQUITECTA("Arquitecta", FontFamily(Font(R.font.architects_daughter))),
+    BONBON("Bonbon", FontFamily(Font(R.font.bonbon))),
+    CAVEAT_BRUSH("Caveat Brush", FontFamily(Font(R.font.caveat_brush))),
+    COMIC_NEUE("Comic Neue", FontFamily(Font(R.font.comic_neue))),
+    COVERED("Covered", FontFamily(Font(R.font.covered_by_your_grace))),
+    HANDLEE("Handlee", FontFamily(Font(R.font.handlee))),
+    HOLTWOOD("Holtwood", FontFamily(Font(R.font.holtwood_one))),
+    ITALIANNO("Italianno", FontFamily(Font(R.font.italianno))),
+    MARCK("Marck Script", FontFamily(Font(R.font.marck_script))),
+    NOTHING("Nothing You Could Do", FontFamily(Font(R.font.nothing_you_could_do))),
+    PATRICK("Patrick Hand", FontFamily(Font(R.font.patrick_hand))),
+    PERALTA("Peralta", FontFamily(Font(R.font.peralta))),
+    RANCHERS("Ranchers", FontFamily(Font(R.font.ranchers))),
+    SARINA("Sarina", FontFamily(Font(R.font.sarina))),
+    SEDGWICK("Sedgwick Ave", FontFamily(Font(R.font.sedgwick_ave))),
+    SHRIKHAND("Shrikhand", FontFamily(Font(R.font.shrikhand))),
+    SUE_ELLEN("Sue Ellen", FontFamily(Font(R.font.sue_ellen_francisco))),
+    TANGERINE("Tangerine", FontFamily(Font(R.font.tangerine))),
+    YES_EVA("Yeseva One", FontFamily(Font(R.font.yeseva_one))),
 }
 
 private enum class CommunityOutlineChoice(val label: String) {
@@ -818,6 +838,26 @@ private enum class CommunityOutlineChoice(val label: String) {
     TROPICAL("🍍 Tropical"),
     FLORES("🌸 Flores"),
     ROBOT("🤖 Robot"),
+    VINO("🍷 Vino"),
+    LIMA("🍋 Lima"),
+    VOLCAN("🌋 Volcán"),
+    BOSQUE("🌲 Bosque"),
+    LAVANDA("💜 Lavanda"),
+    MELON("🍉 Melón"),
+    CARAMELO("🍯 Caramelo"),
+    CHOCOLATE("🍫 Chocolate"),
+    FRESA("🍓 Fresa"),
+    UVA("🍇 Uva"),
+    COCO("🥥 Coco"),
+    PLATA("🥈 Plata"),
+    BRONCE("🥉 Bronce"),
+    DIAMANTE("💎 Diamante"),
+    COMETA("☄️ Cometa"),
+    LUNA("🌙 Luna"),
+    SOL("☀️ Sol"),
+    TIGRE("🐯 Tigre"),
+    CEBRA("🦓 Cebra"),
+    MAGICO("🪄 Mágico"),
 }
 
 private enum class CommunityShadowChoice(val label: String) {
@@ -849,19 +889,22 @@ private fun TextChoicePicker(
     onExpandedChange: (Boolean) -> Unit,
     options: List<Pair<String, String>>,
     onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Box(modifier = Modifier.fillMaxWidth()) {
+    Box(modifier = modifier) {
         OutlinedButton(
             onClick = { onExpandedChange(true) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(40.dp),
+            contentPadding = PaddingValues(horizontal = 6.dp),
         ) {
             Text(
                 "$label: $value",
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall,
             )
-            Text("▾")
+            Text("▾", style = MaterialTheme.typography.bodySmall)
         }
         DropdownMenu(
             expanded = expanded,
@@ -882,28 +925,36 @@ private fun TextChoicePicker(
 }
 
 @Composable
-private fun StepperRow(label: String, value: String, onMinus: () -> Unit, onPlus: () -> Unit) {
+private fun StepperRow(
+    label: String,
+    value: String,
+    onMinus: () -> Unit,
+    onPlus: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         OutlinedButton(
             onClick = onMinus,
-            modifier = Modifier.height(38.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp),
-        ) { Text("−") }
+            modifier = Modifier.height(36.dp),
+            contentPadding = PaddingValues(0.dp),
+        ) { Text("−", style = MaterialTheme.typography.bodySmall) }
         Text(
             "$label: $value",
             modifier = Modifier.weight(1f),
             textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodySmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.labelSmall,
         )
         OutlinedButton(
             onClick = onPlus,
-            modifier = Modifier.height(38.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp),
-        ) { Text("+") }
+            modifier = Modifier.height(36.dp),
+            contentPadding = PaddingValues(0.dp),
+        ) { Text("+", style = MaterialTheme.typography.bodySmall) }
     }
 }
 
@@ -924,41 +975,98 @@ private fun TextStyleControls(
     var outlineExpanded by remember { mutableStateOf(false) }
     var shadowExpanded by remember { mutableStateOf(false) }
 
-    TextChoicePicker(
-        label = "Tipografía",
-        value = CommunityFontChoice.entries.firstOrNull { it.name == fontChoice }?.label ?: fontChoice,
-        expanded = fontExpanded,
-        onExpandedChange = { fontExpanded = it },
-        options = CommunityFontChoice.entries.map { it.name to it.label },
-        onSelect = onFontChoice,
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        TextChoicePicker(
+            label = "Fuente",
+            value = CommunityFontChoice.entries.firstOrNull { it.name == fontChoice }?.label ?: fontChoice,
+            expanded = fontExpanded,
+            onExpandedChange = { fontExpanded = it },
+            options = CommunityFontChoice.entries.map { it.name to it.label },
+            onSelect = onFontChoice,
+            modifier = Modifier.weight(1f),
+        )
+        TextChoicePicker(
+            label = "Contorno",
+            value = CommunityOutlineChoice.entries.firstOrNull { it.name == outlineChoice }?.label ?: outlineChoice,
+            expanded = outlineExpanded,
+            onExpandedChange = { outlineExpanded = it },
+            options = CommunityOutlineChoice.entries.map { it.name to it.label },
+            onSelect = onOutlineChoice,
+            modifier = Modifier.weight(1f),
+        )
+        TextChoicePicker(
+            label = "Sombra",
+            value = CommunityShadowChoice.entries.firstOrNull { it.name == shadowChoice }?.label ?: shadowChoice,
+            expanded = shadowExpanded,
+            onExpandedChange = { shadowExpanded = it },
+            options = CommunityShadowChoice.entries.map { it.name to it.label },
+            onSelect = onShadowChoice,
+            modifier = Modifier.weight(1f),
+        )
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        StepperRow(
+            label = "Tamaño",
+            value = "$sizeDelta sp",
+            onMinus = { onSizeDelta((sizeDelta - 1).coerceAtLeast(-6)) },
+            onPlus = { onSizeDelta((sizeDelta + 1).coerceAtMost(6)) },
+            modifier = Modifier.weight(1f),
+        )
+        StepperRow(
+            label = "Grosor",
+            value = "$outlineDp dp",
+            onMinus = { onOutlineDp((outlineDp - 1).coerceAtLeast(0)) },
+            onPlus = { onOutlineDp((outlineDp + 1).coerceAtMost(16)) },
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun OutlineLayers(
+    text: String,
+    base: TextStyle,
+    outer: Color,
+    mid: Color,
+    inner: Color,
+    wide: Float,
+    thin: Float,
+    glow: Float,
+    maxLines: Int,
+    dashed: Boolean = false,
+    shadow: Shadow? = null,
+) {
+    Text(
+        text,
+        style = base.copy(
+            color = outer.copy(alpha = 0.38f),
+            shadow = shadow,
+            drawStyle = Stroke(width = glow, join = StrokeJoin.Round),
+        ),
+        maxLines = maxLines, overflow = TextOverflow.Ellipsis,
     )
-    TextChoicePicker(
-        label = "Contorno",
-        value = CommunityOutlineChoice.entries.firstOrNull { it.name == outlineChoice }?.label ?: outlineChoice,
-        expanded = outlineExpanded,
-        onExpandedChange = { outlineExpanded = it },
-        options = CommunityOutlineChoice.entries.map { it.name to it.label },
-        onSelect = onOutlineChoice,
+    Text(
+        text,
+        style = base.copy(
+            color = mid,
+            drawStyle = Stroke(
+                width = wide,
+                join = StrokeJoin.Round,
+                pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(wide * 0.7f, wide * 0.5f), 0f) else null,
+            ),
+        ),
+        maxLines = maxLines, overflow = TextOverflow.Ellipsis,
     )
-    TextChoicePicker(
-        label = "Sombra",
-        value = CommunityShadowChoice.entries.firstOrNull { it.name == shadowChoice }?.label ?: shadowChoice,
-        expanded = shadowExpanded,
-        onExpandedChange = { shadowExpanded = it },
-        options = CommunityShadowChoice.entries.map { it.name to it.label },
-        onSelect = onShadowChoice,
-    )
-    StepperRow(
-        label = "Tamaño",
-        value = "$sizeDelta sp",
-        onMinus = { onSizeDelta((sizeDelta - 1).coerceAtLeast(-6)) },
-        onPlus = { onSizeDelta((sizeDelta + 1).coerceAtMost(6)) },
-    )
-    StepperRow(
-        label = "Grosor",
-        value = "$outlineDp dp",
-        onMinus = { onOutlineDp((outlineDp - 1).coerceAtLeast(0)) },
-        onPlus = { onOutlineDp((outlineDp + 1).coerceAtMost(16)) },
+    Text(
+        text,
+        style = base.copy(color = inner, drawStyle = Stroke(width = thin, join = StrokeJoin.Round)),
+        maxLines = maxLines, overflow = TextOverflow.Ellipsis,
     )
 }
 
@@ -1089,6 +1197,26 @@ private fun OutlinedTitleText(
                 Text(text, style = style.copy(color = Color(0xFF37474F), drawStyle = Stroke(width = widePx, join = StrokeJoin.Bevel)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
                 Text(text, style = style.copy(color = Color(0xFFCFD8DC), drawStyle = Stroke(width = thinPx, join = StrokeJoin.Bevel)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
             }
+            CommunityOutlineChoice.VINO -> OutlineLayers(text, style, Color(0xFF880E4F), Color(0xFFAD1457), Color(0xFFFFCDD2), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.LIMA -> OutlineLayers(text, style, Color(0xFFAFB42B), Color(0xFF827717), Color(0xFFF0F4C3), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.VOLCAN -> OutlineLayers(text, style, Color(0xFFBF360C), Color(0xFFD84315), Color(0xFFFFCCBC), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.BOSQUE -> OutlineLayers(text, style, Color(0xFF1B5E20), Color(0xFF2E7D32), Color(0xFFC8E6C9), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.LAVANDA -> OutlineLayers(text, style, Color(0xFF5E35B1), Color(0xFF7E57C2), Color(0xFFEDE7F6), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.MELON -> OutlineLayers(text, style, Color(0xFFD81B60), Color(0xFFF06292), Color(0xFFAED581), widePx, thinPx, glowPx, maxLines, dashed = true)
+            CommunityOutlineChoice.CARAMELO -> OutlineLayers(text, style, Color(0xFFFF8F00), Color(0xFFEF6C00), Color(0xFFFFE0B2), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.CHOCOLATE -> OutlineLayers(text, style, Color(0xFF4E342E), Color(0xFF6D4C41), Color(0xFFD7CCC8), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.FRESA -> OutlineLayers(text, style, Color(0xFFC2185B), Color(0xFFEC407A), Color(0xFFFFCDD2), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.UVA -> OutlineLayers(text, style, Color(0xFF4527A0), Color(0xFF5E35B1), Color(0xFFD1C4E9), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.COCO -> OutlineLayers(text, style, Color(0xFF6D4C41), Color(0xFF8D6E63), Color(0xFFFFF3E0), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.PLATA -> OutlineLayers(text, style, Color(0xFF607D8B), Color(0xFF90A4AE), Color(0xFFECEFF1), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.BRONCE -> OutlineLayers(text, style, Color(0xFF8D6E63), Color(0xFFA1887F), Color(0xFFFFE0B2), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.DIAMANTE -> OutlineLayers(text, style, Color(0xFF0097A7), Color(0xFF00ACC1), Color(0xFFE0F7FA), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.COMETA -> OutlineLayers(text, style, Color(0xFF3949AB), Color(0xFF5C6BC0), Color(0xFFFFF59D), widePx, thinPx, glowPx, maxLines, shadow = Shadow(Color(0xFFFFEB3B).copy(alpha = 0.6f), Offset.Zero, 12f))
+            CommunityOutlineChoice.LUNA -> OutlineLayers(text, style, Color(0xFFFFA726), Color(0xFFFFCA28), Color(0xFFFFF8E1), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.SOL -> OutlineLayers(text, style, Color(0xFFF57C00), Color(0xFFFF8F00), Color(0xFFFFF176), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.TIGRE -> OutlineLayers(text, style, Color(0xFFE65100), Color(0xFFF57C00), Color(0xFF212121), widePx, thinPx, glowPx, maxLines)
+            CommunityOutlineChoice.CEBRA -> OutlineLayers(text, style, Color(0xFF212121), Color(0xFF424242), Color.White, widePx, thinPx, glowPx, maxLines, dashed = true)
+            CommunityOutlineChoice.MAGICO -> OutlineLayers(text, style, Color(0xFF7B1FA2), Color(0xFFEC407A), Color(0xFFF3E5F5), widePx, thinPx, glowPx, maxLines, shadow = Shadow(Color(0xFFAB47BC).copy(alpha = 0.5f), Offset.Zero, 14f))
         }
         Text(text = text, style = style.copy(color = fill), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     }
