@@ -909,8 +909,18 @@ private fun TextChoicePicker(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { onExpandedChange(false) },
-            modifier = Modifier.heightIn(max = 320.dp),
+            modifier = Modifier.heightIn(max = 480.dp),
         ) {
+            DropdownMenuItem(
+                enabled = false,
+                text = {
+                    Text(
+                        "${options.size} opciones · desliza para ver más",
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                },
+                onClick = {},
+            )
             options.forEach { (key, text) ->
                 DropdownMenuItem(
                     text = { Text(text) },
