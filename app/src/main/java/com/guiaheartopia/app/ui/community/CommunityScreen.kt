@@ -1380,30 +1380,7 @@ private fun DailyReportCard(
             Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.10f)))
         }
 
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val brown = Color(0xFF5B3A29)
-            val dash = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()))
-            val dashed = Stroke(width = 3.dp.toPx(), pathEffect = dash)
-            val solidWidth = 3.dp.toPx()
-
-            val liuliuEnd = androidx.compose.ui.geometry.Offset(size.width * 0.34f, size.height * 0.50f)
-            val liuliuPath = Path().apply {
-                moveTo(size.width * 0.56f, size.height * 0.36f)
-                quadraticBezierTo(size.width * 0.50f, size.height * 0.43f, liuliuEnd.x, liuliuEnd.y)
-            }
-            drawPath(liuliuPath, brown, style = dashed)
-            drawLine(brown, liuliuEnd, liuliuEnd.copy(x = liuliuEnd.x - 14f, y = liuliuEnd.y - 8f), strokeWidth = solidWidth)
-            drawLine(brown, liuliuEnd, liuliuEnd.copy(x = liuliuEnd.x - 6f, y = liuliuEnd.y - 16f), strokeWidth = solidWidth)
-
-            val fluoritaEnd = androidx.compose.ui.geometry.Offset(size.width * 0.78f, size.height * 0.78f)
-            val fluoritaPath = Path().apply {
-                moveTo(size.width * 0.60f, size.height * 0.66f)
-                quadraticBezierTo(size.width * 0.72f, size.height * 0.70f, fluoritaEnd.x, fluoritaEnd.y)
-            }
-            drawPath(fluoritaPath, brown, style = dashed)
-            drawLine(brown, fluoritaEnd, fluoritaEnd.copy(x = fluoritaEnd.x + 12f, y = fluoritaEnd.y - 12f), strokeWidth = solidWidth)
-            drawLine(brown, fluoritaEnd, fluoritaEnd.copy(x = fluoritaEnd.x + 2f, y = fluoritaEnd.y - 18f), strokeWidth = solidWidth)
-        }
+        // Guías eliminadas a petición del usuario.
 
         // Posiciones calculadas como fracción de la tarjeta, copiadas de la referencia.
         DraggableCardItem(

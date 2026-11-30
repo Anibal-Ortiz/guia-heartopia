@@ -37,6 +37,13 @@
 - GitHub Pages/CDN cachea por ruta: las descargas de la app llevan `?cb=<timestamp>` (ver `AndroidContentStore.httpGet`). Para verificar desde fuera, usar también un query único; tras un push, Pages tarda unos minutos en reflejar el cambio.
 - **Slugs de archivos:** usar siempre `ReminderIds.slug()` para nombrar imágenes de ingredientes. Colapsa `--` en `-` y quita guiones al principio/final: `Dulce (cualquier color)` → `dulce-cualquier-color.webp` (NO `dulce--cualquier-color-.webp`). Un slug mal calculado deja la imagen genérica.
 - Cuando se suban imágenes nuevas, **no tocar `contentVersion`** hasta que se pida explícitamente. Cuando se pida: recalcular hashes desde blobs, subir `contentVersion` y verificar con `?cb=` que Pages devuelve esa versión.
+- **Archivos modificados:** el blob a hashear es el del **índice**, no `HEAD:` (que contiene la versión antigua). Tras `git add`, usar `git cat-file -p :content/<ruta>` para obtener los bytes exactos que se van a subir y calcular `size`/`sha256` de ahí. Verificar que coinciden con lo escrito en el manifiesto antes de hacer commit.
+- **Tokens/PATs para publicar:** si `~/.git-credentials` tiene varios PATs de `github.com`, `credential.helper store` empareja **solo por host** (`useHttpPath=false` por defecto) y Git puede elegir el token equivocado (p. ej. el del repo de la app). Entonces `git push` se queda colgado esperando un prompt interactivo, mientras `git ls-remote` **sí funciona** porque el repo es público (no sirve como prueba de autenticación). Para empujar al repo de contenido, usar siempre el token de la línea `anibalortizdev/guia-heartopia-contenido`, leyéndolo del archivo y pasándolo en la URL, sin imprimirlo:
+  ```bash
+  TOKEN=$(grep 'anibalortizdev/guia-heartopia-contenido' ~/.git-credentials | sed -E 's#.*x-access-token:([^@]+)@.*#\1#')
+  GIT_TERMINAL_PROMPT=0 timeout 60 git push "https://x-access-token:${TOKEN}@github.com/anibalortizdev/guia-heartopia-contenido.git" main
+  ```
+  Nunca dejar el token en claro en comandos, logs ni archivos del repo; si la salida puede contenerlo, filtrarla con `sed -E 's/github_pat_[A-Za-z0-9]+/[TOKEN]/g'`.
 
 ## Generación de imágenes (plantilla obligatoria para TODA la app)
 - Válida para **peces, bichos, aves, comidas, ingredientes, flores** o cualquier otra imagen de la app. Se usa siempre esta misma plantilla para que todas las láminas compartan estilo (acuarela de cuaderno de campo) y el fondo magenta sirva como croma para recortar.
