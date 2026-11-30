@@ -120,6 +120,8 @@ fun CommunityScreen(
     onBack: () -> Unit = {},
     savedCommunityName: String? = null,
     onSaveCommunityName: (String) -> Unit = {},
+    shareUnlocked: Boolean = false,
+    onPremiumHint: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -395,7 +397,14 @@ fun CommunityScreen(
             var isExporting by remember { mutableStateOf(false) }
             Button(
                 onClick = {
-                    if (!isExporting) {
+                    if (!shareUnlocked) {
+                        Toast.makeText(
+                            context,
+                            "Debes ver un vídeo Premium  para compartir imágenes en comunidad",
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                        onPremiumHint()
+                    } else if (!isExporting) {
                         isExporting = true
                         scope.launch {
                             try {

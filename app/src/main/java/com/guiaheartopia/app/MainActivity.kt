@@ -934,6 +934,8 @@ private fun AppScaffold(
                 CommunityScreen(
                     zoneId = ui.profile.zoneId,
                     onBack = { nav.popBackStack() },
+                    shareUnlocked = adRewards.cropAlarmUnlocked || isPro,
+                    onPremiumHint = { premiumFlash = true },
                 )
             }
             composable("hobbies") {
