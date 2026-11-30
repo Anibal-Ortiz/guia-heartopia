@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -27,12 +29,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -105,7 +109,6 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlinx.coroutines.launch
 
@@ -141,11 +144,11 @@ fun CommunityScreen(
     var titleOutlineChoice by rememberSaveable("community_title_outline_v2") { mutableStateOf(CommunityOutlineChoice.SIMPLE.name) }
     var titleShadowChoice by rememberSaveable { mutableStateOf(CommunityShadowChoice.NONE.name) }
     val titleSettings = CommunityTextSettings(
-        font = CommunityFontChoice.valueOf(titleFontChoice),
+        font = choiceOrNull(titleFontChoice, CommunityFontChoice.entries.toTypedArray()) ?: CommunityFontChoice.NUNTO,
         sizeDelta = titleSizeDelta,
         outlineDp = titleOutlineDp,
-        outline = CommunityOutlineChoice.valueOf(titleOutlineChoice),
-        shadow = CommunityShadowChoice.valueOf(titleShadowChoice),
+        outline = choiceOrNull(titleOutlineChoice, CommunityOutlineChoice.entries.toTypedArray()) ?: CommunityOutlineChoice.SIMPLE,
+        shadow = choiceOrNull(titleShadowChoice, CommunityShadowChoice.entries.toTypedArray()) ?: CommunityShadowChoice.NONE,
     )
 
     var spotFontChoice by rememberSaveable { mutableStateOf(CommunityFontChoice.NUNTO.name) }
@@ -154,11 +157,11 @@ fun CommunityScreen(
     var spotOutlineChoice by rememberSaveable { mutableStateOf(CommunityOutlineChoice.SIMPLE.name) }
     var spotShadowChoice by rememberSaveable { mutableStateOf(CommunityShadowChoice.NONE.name) }
     val spotSettings = CommunityTextSettings(
-        font = CommunityFontChoice.valueOf(spotFontChoice),
+        font = choiceOrNull(spotFontChoice, CommunityFontChoice.entries.toTypedArray()) ?: CommunityFontChoice.NUNTO,
         sizeDelta = spotSizeDelta,
         outlineDp = spotOutlineDp,
-        outline = CommunityOutlineChoice.valueOf(spotOutlineChoice),
-        shadow = CommunityShadowChoice.valueOf(spotShadowChoice),
+        outline = choiceOrNull(spotOutlineChoice, CommunityOutlineChoice.entries.toTypedArray()) ?: CommunityOutlineChoice.SIMPLE,
+        shadow = choiceOrNull(spotShadowChoice, CommunityShadowChoice.entries.toTypedArray()) ?: CommunityShadowChoice.NONE,
     )
 
     var customPanel by rememberSaveable { mutableStateOf("") }
@@ -772,19 +775,63 @@ private enum class CommunityFontChoice(val label: String, val family: FontFamily
     JAKARTA("Jakarta", FontFamily(Font(R.font.plus_jakarta_sans, weight = FontWeight.Black))),
     CAVEAT("Caveat", FontFamily(Font(R.font.caveat, weight = FontWeight.Bold))),
     PIXEL("Pixel", FontFamily(Font(R.font.pixelify_sans, weight = FontWeight.Bold))),
+    SISTEMA("Sistema", FontFamily.SansSerif),
+    SERIF("Serif", FontFamily.Serif),
+    MONO("Monoespacio", FontFamily.Monospace),
+    CURSIVA("Cursiva", FontFamily.Cursive),
+    ABEEZEE("ABeeZee", FontFamily(Font(R.font.abeezee))),
+    ABRIL("Abril Fatface", FontFamily(Font(R.font.abril_fatface))),
+    ANTON("Anton", FontFamily(Font(R.font.anton))),
+    BANGERS("Bangers", FontFamily(Font(R.font.bangers))),
+    BEBAS("Bebas Neue", FontFamily(Font(R.font.bebas_neue))),
+    CHELSEA("Chelsea Market", FontFamily(Font(R.font.chelsea_market))),
+    FUGAZ("Fugaz One", FontFamily(Font(R.font.fugaz_one))),
+    GLORIA("Gloria Hallelujah", FontFamily(Font(R.font.gloria_hallelujah))),
+    INDIE("Indie Flower", FontFamily(Font(R.font.indie_flower))),
+    LATO("Lato Black", FontFamily(Font(R.font.lato_black))),
+    LOBSTER("Lobster", FontFamily(Font(R.font.lobster))),
+    PACIFICO("Pacifico", FontFamily(Font(R.font.pacifico))),
+    PRESS("Press Start 2P", FontFamily(Font(R.font.press_start_2p))),
+    SHADOWS("Shadows Into Light", FontFamily(Font(R.font.shadows_into_light))),
+    SPACE("Space Mono", FontFamily(Font(R.font.space_mono))),
+    TITILLIUM("Titillium", FontFamily(Font(R.font.titillium_bold))),
+    VT323("VT323", FontFamily(Font(R.font.vt323))),
 }
 
 private enum class CommunityOutlineChoice(val label: String) {
     NONE("Sin contorno"),
     SIMPLE("Contorno simple"),
-    CLOUD("Contorno nube"),
+    GRUESO("Contorno grueso"),
+    FUEGO("🔥 Fuego"),
+    AGUA("💧 Agua"),
+    HIELO("❄️ Hielo"),
+    RAYO("⚡ Rayo"),
+    ARCOIRIS("🌈 Arcoíris"),
+    BURBUJAS("🫧 Burbujas"),
+    ESTRELLAS("✨ Estrellas"),
+    NEON("💡 Neón"),
+    FANTASMA("👻 Fantasma"),
+    ORO("🏅 Oro"),
+    MENTA("🌿 Menta"),
+    CORAZONES("💖 Corazones"),
+    GALAXIA("🌌 Galaxia"),
+    TROPICAL("🍍 Tropical"),
+    FLORES("🌸 Flores"),
+    ROBOT("🤖 Robot"),
 }
 
 private enum class CommunityShadowChoice(val label: String) {
     NONE("Sin sombra"),
     SOFT("Sombra suave"),
     HARD("Sombra dura"),
+    DEEP("Sombra profunda"),
+    LONG("Sombra larga"),
+    COLOR("Sombra de color"),
+    EMBOSS("Sombra relieve"),
 }
+
+private fun <T : Enum<T>> choiceOrNull(name: String, values: Array<T>): T? =
+    values.firstOrNull { it.name == name }
 
 private data class CommunityTextSettings(
     val font: CommunityFontChoice,
@@ -793,6 +840,72 @@ private data class CommunityTextSettings(
     val outline: CommunityOutlineChoice,
     val shadow: CommunityShadowChoice,
 )
+
+@Composable
+private fun TextChoicePicker(
+    label: String,
+    value: String,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    options: List<Pair<String, String>>,
+    onSelect: (String) -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(
+            onClick = { onExpandedChange(true) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                "$label: $value",
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text("▾")
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { onExpandedChange(false) },
+            modifier = Modifier.heightIn(max = 320.dp),
+        ) {
+            options.forEach { (key, text) ->
+                DropdownMenuItem(
+                    text = { Text(text) },
+                    onClick = {
+                        onSelect(key)
+                        onExpandedChange(false)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepperRow(label: String, value: String, onMinus: () -> Unit, onPlus: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        OutlinedButton(
+            onClick = onMinus,
+            modifier = Modifier.height(38.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp),
+        ) { Text("−") }
+        Text(
+            "$label: $value",
+            modifier = Modifier.weight(1f),
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        OutlinedButton(
+            onClick = onPlus,
+            modifier = Modifier.height(38.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp),
+        ) { Text("+") }
+    }
+}
 
 @Composable
 private fun TextStyleControls(
@@ -807,45 +920,45 @@ private fun TextStyleControls(
     shadowChoice: String,
     onShadowChoice: (String) -> Unit,
 ) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        CommunityFontChoice.entries.forEach { choice ->
-            FilterChip(
-                selected = fontChoice == choice.name,
-                onClick = { onFontChoice(choice.name) },
-                label = { Text(choice.label) },
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        CommunityOutlineChoice.entries.forEach { choice ->
-            FilterChip(
-                selected = outlineChoice == choice.name,
-                onClick = { onOutlineChoice(choice.name) },
-                label = { Text(choice.label) },
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        CommunityShadowChoice.entries.forEach { choice ->
-            FilterChip(
-                selected = shadowChoice == choice.name,
-                onClick = { onShadowChoice(choice.name) },
-                label = { Text(choice.label) },
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-    Text("Tamaño: $sizeDelta sp", style = MaterialTheme.typography.bodySmall)
-    Slider(
-        value = sizeDelta.toFloat(), valueRange = -6f..6f, steps = 12,
-        onValueChange = { onSizeDelta(it.roundToInt()) },
+    var fontExpanded by remember { mutableStateOf(false) }
+    var outlineExpanded by remember { mutableStateOf(false) }
+    var shadowExpanded by remember { mutableStateOf(false) }
+
+    TextChoicePicker(
+        label = "Tipografía",
+        value = CommunityFontChoice.entries.firstOrNull { it.name == fontChoice }?.label ?: fontChoice,
+        expanded = fontExpanded,
+        onExpandedChange = { fontExpanded = it },
+        options = CommunityFontChoice.entries.map { it.name to it.label },
+        onSelect = onFontChoice,
     )
-    Text("Contorno: $outlineDp dp", style = MaterialTheme.typography.bodySmall)
-    Slider(
-        value = outlineDp.toFloat(), valueRange = 0f..16f, steps = 16,
-        onValueChange = { onOutlineDp(it.roundToInt()) },
+    TextChoicePicker(
+        label = "Contorno",
+        value = CommunityOutlineChoice.entries.firstOrNull { it.name == outlineChoice }?.label ?: outlineChoice,
+        expanded = outlineExpanded,
+        onExpandedChange = { outlineExpanded = it },
+        options = CommunityOutlineChoice.entries.map { it.name to it.label },
+        onSelect = onOutlineChoice,
+    )
+    TextChoicePicker(
+        label = "Sombra",
+        value = CommunityShadowChoice.entries.firstOrNull { it.name == shadowChoice }?.label ?: shadowChoice,
+        expanded = shadowExpanded,
+        onExpandedChange = { shadowExpanded = it },
+        options = CommunityShadowChoice.entries.map { it.name to it.label },
+        onSelect = onShadowChoice,
+    )
+    StepperRow(
+        label = "Tamaño",
+        value = "$sizeDelta sp",
+        onMinus = { onSizeDelta((sizeDelta - 1).coerceAtLeast(-6)) },
+        onPlus = { onSizeDelta((sizeDelta + 1).coerceAtMost(6)) },
+    )
+    StepperRow(
+        label = "Grosor",
+        value = "$outlineDp dp",
+        onMinus = { onOutlineDp((outlineDp - 1).coerceAtLeast(0)) },
+        onPlus = { onOutlineDp((outlineDp + 1).coerceAtMost(16)) },
     )
 }
 
@@ -862,11 +975,16 @@ private fun OutlinedTitleText(
 ) {
     val outlinePx = LocalDensity.current.run { settings.outlineDp.dp.toPx() }
     val widePx = LocalDensity.current.run { (settings.outlineDp + 4).dp.toPx() }
+    val glowPx = LocalDensity.current.run { (settings.outlineDp + 8).dp.toPx() }
     val thinPx = LocalDensity.current.run { 2.dp.toPx() }
     val shadow = when (settings.shadow) {
         CommunityShadowChoice.NONE -> null
         CommunityShadowChoice.SOFT -> Shadow(color = Color.Black.copy(alpha = 0.35f), offset = Offset(2f, 2f), blurRadius = 8f)
         CommunityShadowChoice.HARD -> Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(3f, 3f), blurRadius = 0f)
+        CommunityShadowChoice.DEEP -> Shadow(color = Color.Black.copy(alpha = 0.55f), offset = Offset(4f, 4f), blurRadius = 4f)
+        CommunityShadowChoice.LONG -> Shadow(color = Color.Black.copy(alpha = 0.45f), offset = Offset(6f, 3f), blurRadius = 2f)
+        CommunityShadowChoice.COLOR -> Shadow(color = Color(0xFF7B61FF).copy(alpha = 0.45f), offset = Offset(3f, 3f), blurRadius = 6f)
+        CommunityShadowChoice.EMBOSS -> Shadow(color = Color.White.copy(alpha = 0.6f), offset = Offset(-2f, -2f), blurRadius = 0f)
     }
     val style = TextStyle(
         fontFamily = settings.font.family,
@@ -878,6 +996,8 @@ private fun OutlinedTitleText(
         shadow = shadow,
     )
     Box(modifier = modifier) {
+        val dash = PathEffect.dashPathEffect(floatArrayOf(widePx * 0.7f, widePx * 0.5f), 0f)
+        val sparkle = PathEffect.dashPathEffect(floatArrayOf(thinPx * 2f, thinPx * 3f), 0f)
         when (settings.outline) {
             CommunityOutlineChoice.NONE -> Unit
             CommunityOutlineChoice.SIMPLE -> Text(
@@ -885,22 +1005,89 @@ private fun OutlinedTitleText(
                 style = style.copy(color = outline, drawStyle = Stroke(width = outlinePx, join = StrokeJoin.Round)),
                 maxLines = maxLines, overflow = TextOverflow.Ellipsis,
             )
-            CommunityOutlineChoice.CLOUD -> {
-                Text(
-                    text = text,
-                    style = style.copy(color = outline, drawStyle = Stroke(width = widePx, join = StrokeJoin.Round)),
-                    maxLines = maxLines, overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = text,
-                    style = style.copy(color = Color.White, drawStyle = Stroke(width = outlinePx.coerceAtLeast(4f), join = StrokeJoin.Round)),
-                    maxLines = maxLines, overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = text,
-                    style = style.copy(color = outline, drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)),
-                    maxLines = maxLines, overflow = TextOverflow.Ellipsis,
-                )
+            CommunityOutlineChoice.GRUESO -> Text(
+                text = text,
+                style = style.copy(color = outline, drawStyle = Stroke(width = (outlinePx * 1.8f).coerceAtLeast(1f), join = StrokeJoin.Round)),
+                maxLines = maxLines, overflow = TextOverflow.Ellipsis,
+            )
+            CommunityOutlineChoice.FUEGO -> {
+                Text(text, style = style.copy(color = Color(0xFFFF7043).copy(alpha = 0.4f), drawStyle = Stroke(width = glowPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFFE53935), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFFFFCA28), drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            }
+            CommunityOutlineChoice.AGUA -> {
+                Text(text, style = style.copy(color = Color(0xFF0288D1).copy(alpha = 0.35f), shadow = Shadow(Color(0xFF0288D1).copy(alpha = 0.4f), Offset.Zero, 10f), drawStyle = Stroke(width = glowPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFF0277BD), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFFB3E5FC), drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            }
+            CommunityOutlineChoice.HIELO -> {
+                Text(text, style = style.copy(color = Color.White.copy(alpha = 0.55f), drawStyle = Stroke(width = glowPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFF90CAF9), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color.White, drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            }
+            CommunityOutlineChoice.RAYO -> {
+                Text(text, style = style.copy(color = Color(0xFFFFD54F).copy(alpha = 0.45f), shadow = Shadow(Color(0xFFFFEB3B).copy(alpha = 0.6f), Offset.Zero, 12f), drawStyle = Stroke(width = glowPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFFF9A825), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFFFFF8E1), drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            }
+            CommunityOutlineChoice.ARCOIRIS -> {
+                Text(text, modifier = Modifier.offset((-2).dp, (-2).dp), style = style.copy(color = Color(0xFFE53935), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, modifier = Modifier.offset(2.dp, (-2).dp), style = style.copy(color = Color(0xFFFB8C00), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, modifier = Modifier.offset((-2).dp, 2.dp), style = style.copy(color = Color(0xFF43A047), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, modifier = Modifier.offset(2.dp, 2.dp), style = style.copy(color = Color(0xFF1E88E5), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color.White, drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            }
+            CommunityOutlineChoice.BURBUJAS -> {
+                Text(text, style = style.copy(color = outline, drawStyle = Stroke(width = widePx, join = StrokeJoin.Round, pathEffect = dash)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color.White, drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            }
+            CommunityOutlineChoice.ESTRELLAS -> {
+                Text(text, style = style.copy(color = Color(0xFFFFD700).copy(alpha = 0.35f), drawStyle = Stroke(width = glowPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFFFFC107), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round, pathEffect = sparkle)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color.White, drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            }
+            CommunityOutlineChoice.NEON -> {
+                Text(text, style = style.copy(color = outline.copy(alpha = 0.35f), drawStyle = Stroke(width = glowPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = outline, drawStyle = Stroke(width = outlinePx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            }
+            CommunityOutlineChoice.FANTASMA -> {
+                Text(text, style = style.copy(color = Color.White.copy(alpha = 0.3f), shadow = Shadow(Color.White.copy(alpha = 0.5f), Offset.Zero, 14f), drawStyle = Stroke(width = glowPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color.White.copy(alpha = 0.75f), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            }
+            CommunityOutlineChoice.ORO -> {
+                Text(text, style = style.copy(color = Color(0xFFFFB300).copy(alpha = 0.35f), drawStyle = Stroke(width = glowPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFFF57F17), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFFFFE082), drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            }
+            CommunityOutlineChoice.MENTA -> {
+                Text(text, style = style.copy(color = Color(0xFF26A69A).copy(alpha = 0.35f), drawStyle = Stroke(width = glowPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFF00897B), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFFB2DFDB), drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            }
+            CommunityOutlineChoice.CORAZONES -> {
+                Text(text, style = style.copy(color = Color(0xFFEC407A).copy(alpha = 0.35f), drawStyle = Stroke(width = glowPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFFD81B60), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round, pathEffect = dash)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFFF8BBD0), drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            }
+            CommunityOutlineChoice.GALAXIA -> {
+                Text(text, style = style.copy(color = Color(0xFF7B1FA2).copy(alpha = 0.45f), shadow = Shadow(Color(0xFFAB47BC).copy(alpha = 0.6f), Offset.Zero, 14f), drawStyle = Stroke(width = glowPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFF512DA8), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFFE1BEE7), drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round, pathEffect = sparkle)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            }
+            CommunityOutlineChoice.TROPICAL -> {
+                Text(text, style = style.copy(color = Color(0xFF66BB6A).copy(alpha = 0.4f), drawStyle = Stroke(width = glowPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFF2E7D32), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFFFFEE58), drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            }
+            CommunityOutlineChoice.FLORES -> {
+                Text(text, style = style.copy(color = Color(0xFFF48FB1).copy(alpha = 0.4f), drawStyle = Stroke(width = glowPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFFAD1457), drawStyle = Stroke(width = widePx, join = StrokeJoin.Round, pathEffect = dash)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color.White, drawStyle = Stroke(width = thinPx, join = StrokeJoin.Round)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            }
+            CommunityOutlineChoice.ROBOT -> {
+                Text(text, style = style.copy(color = Color(0xFF607D8B).copy(alpha = 0.4f), drawStyle = Stroke(width = glowPx, join = StrokeJoin.Bevel)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFF37474F), drawStyle = Stroke(width = widePx, join = StrokeJoin.Bevel)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(text, style = style.copy(color = Color(0xFFCFD8DC), drawStyle = Stroke(width = thinPx, join = StrokeJoin.Bevel)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
             }
         }
         Text(text = text, style = style.copy(color = fill), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
@@ -940,6 +1127,10 @@ private fun ResourceCallout(
         CommunityShadowChoice.NONE -> null
         CommunityShadowChoice.SOFT -> Shadow(color = Color.Black.copy(alpha = 0.25f), offset = Offset(1f, 1f), blurRadius = 4f)
         CommunityShadowChoice.HARD -> Shadow(color = Color.Black.copy(alpha = 0.35f), offset = Offset(2f, 2f), blurRadius = 0f)
+        CommunityShadowChoice.DEEP -> Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(3f, 3f), blurRadius = 4f)
+        CommunityShadowChoice.LONG -> Shadow(color = Color.Black.copy(alpha = 0.4f), offset = Offset(4f, 2f), blurRadius = 2f)
+        CommunityShadowChoice.COLOR -> Shadow(color = Color(0xFF7B61FF).copy(alpha = 0.4f), offset = Offset(2f, 2f), blurRadius = 6f)
+        CommunityShadowChoice.EMBOSS -> Shadow(color = Color.White.copy(alpha = 0.6f), offset = Offset(-1f, -1f), blurRadius = 0f)
     }
     // Misma tipografía para todo el callout: nombre + cápsula de parcela.
     val labelStyle = TextStyle(
