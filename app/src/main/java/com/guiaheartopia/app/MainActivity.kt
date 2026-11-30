@@ -463,6 +463,14 @@ private fun AppScaffold(
     fun toast(message: String) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
+    // El aviso de "Debes ver un vídeo Premium" enciende el degradado rojo del chip.
+    var premiumFlash by remember { mutableStateOf(false) }
+    LaunchedEffect(premiumFlash) {
+        if (premiumFlash) {
+            delay(2_600L)
+            premiumFlash = false
+        }
+    }
     val watchAdFree: () -> Unit = {
         // Comprobación exacta en el momento del toque: el contador del chip se
         // actualiza cada 30 s y no debe permitir un video que dé menos de 3 h.
@@ -711,6 +719,7 @@ private fun AppScaffold(
                         PremiumStatusChip(
                             untilMillis = adRewards.cropAlarmUntilMillis,
                             onWatchAlarmAd = watchAlarmAd,
+                            highlight = premiumFlash,
                         )
                     }
                 }
@@ -798,6 +807,7 @@ private fun AppScaffold(
                     cropAlarmUntilMillis = adRewards.cropAlarmUntilMillis,
                     onWatchAlarmAd = watchAlarmAd,
                     proActive = isPro,
+                    onPremiumHint = { premiumFlash = true },
                 )
             }
             composable("huerto/flores") {
@@ -816,6 +826,7 @@ private fun AppScaffold(
                     cropAlarmUntilMillis = adRewards.cropAlarmUntilMillis,
                     onWatchAlarmAd = watchAlarmAd,
                     proActive = isPro,
+                    onPremiumHint = { premiumFlash = true },
                     initialTab = 1,
                 )
             }

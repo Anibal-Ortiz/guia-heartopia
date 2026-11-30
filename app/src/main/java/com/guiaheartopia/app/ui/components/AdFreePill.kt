@@ -1,5 +1,11 @@
 package com.guiaheartopia.app.ui.components
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,8 +31,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -157,21 +165,50 @@ fun PremiumStatusChip(
     untilMillis: Long,
     onWatchAlarmAd: () -> Unit,
     modifier: Modifier = Modifier,
+    highlight: Boolean = false,
 ) {
     val remaining = rememberAdFreeRemainingMillis(untilMillis)
     val active = remaining > 0L
     val canAddMore = AdRewardStore.canAddCropAlarmMore(remaining)
     val shape = RoundedCornerShape(999.dp)
 
-    val background = if (active) Color(0xFFFBE3A2) else Color(0xFFFFF6DF)
+    val flash = rememberInfiniteTransition(label = "premiumFlash")
+    val phase = flash.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Reverse),
+        label = "premiumPhase",
+    )
+    val gold = if (active) Color(0xFFFBE3A2) else Color(0xFFFFF6DF)
     val border = if (active) Color(0xFFC99316) else Color(0xFFE3C77A)
-    val textColor = if (active) Color(0xFF6B4700) else Color(0xFF8A6200)
+    val textColor = if (highlight) {
+        Color.White
+    } else if (active) {
+        Color(0xFF6B4700)
+    } else {
+        Color(0xFF8A6200)
+    }
+    // Degradé naranja → rojo → rojo sangre → naranja, siempre en degradé y en bucle.
+    val backgroundBrush: Brush = if (highlight) {
+        val orange = Color(0xFFFFA726)
+        val red = Color(0xFFE53935)
+        val blood = Color(0xFF8B0000)
+        Brush.linearGradient(
+            colors = listOf(
+                lerp(orange, red, phase.value),
+                lerp(red, blood, phase.value),
+                lerp(blood, orange, phase.value),
+            ),
+        )
+    } else {
+        Brush.linearGradient(listOf(gold, gold))
+    }
 
     Row(
         modifier = modifier
             .clip(shape)
-            .background(background)
-            .border(1.dp, border, shape)
+            .background(backgroundBrush)
+            .border(1.dp, if (highlight) Color(0xFFB71C1C) else border, shape)
             .then(
                 if (active && !canAddMore) {
                     Modifier.semantics { contentDescription = "Máximo 12h alcanzado en alarmas" }
@@ -207,7 +244,7 @@ fun PremiumStatusChip(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
-                        .background(Color(0xFFC99316))
+                        .background(if (highlight) Color(0xFF8B0000) else Color(0xFFC99316))
                         .clickable(onClick = onWatchAlarmAd)
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                         .semantics { contentDescription = "Ver otro video y sumar 3 horas de alarmas" },

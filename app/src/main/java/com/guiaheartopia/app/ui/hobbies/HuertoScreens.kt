@@ -116,6 +116,7 @@ fun HuertoScreen(
     proActive: Boolean = false,
     cropAlarmUntilMillis: Long = 0L,
     onWatchAlarmAd: () -> Unit = {},
+    onPremiumHint: () -> Unit = {},
     initialTab: Int = 0,
 ) {
     val context = LocalContext.current
@@ -256,9 +257,10 @@ fun HuertoScreen(
                 onAlarmLocked = {
                     Toast.makeText(
                         context,
-                        "Debes ver un vídeo para activar las alarmas de siembra",
+                        "Debes ver un vídeo Premium  para activar las alarmas de siembra",
                         Toast.LENGTH_SHORT,
                     ).show()
+                    onPremiumHint()
                 },
                 pastOnly = showPastSeasons,
                 modifier = Modifier.weight(1f),
