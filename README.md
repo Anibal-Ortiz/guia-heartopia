@@ -2,7 +2,7 @@
 
 Guía companion **no oficial** para Heartopia. No está afiliada a los creadores ni a los editores del juego: no controla la partida, no pulsa la pantalla y no promete que los datos de terceros sean oficiales.
 
-Versión **1.1.3** (`versionCode` 46, `versionName` 1.1.3).
+Versión **2.0.0** (`versionCode` 61, `versionName` 2.0.0).
 
 ## Qué hay en esta versión
 

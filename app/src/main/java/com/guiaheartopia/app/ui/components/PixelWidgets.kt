@@ -39,9 +39,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -312,6 +315,7 @@ fun PixelNavBar(
     items: List<NavItem>,
     current: String?,
     modifier: Modifier = Modifier,
+    onItemBounds: ((route: String, bounds: Rect) -> Unit)? = null,
     onSelect: (String) -> Unit,
 ) {
     Surface(
@@ -337,6 +341,15 @@ fun PixelNavBar(
                     Modifier
                         .weight(1f)
                         .testTag("nav_${item.route}")
+                        .then(
+                            if (onItemBounds != null) {
+                                Modifier.onGloballyPositioned { coordinates ->
+                                    onItemBounds(item.route, coordinates.boundsInRoot())
+                                }
+                            } else {
+                                Modifier
+                            },
+                        )
                         .semantics {
                             role = Role.Tab
                             this.selected = selected

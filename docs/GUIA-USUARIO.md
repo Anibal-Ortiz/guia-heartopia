@@ -2,18 +2,20 @@
 
 App Android **no oficial** para consultar rápido información de **Heartopia**. No pide ubicación, no controla la partida y **no inventa datos**: si falta información, dice que no hay datos.
 
-## Tutorial rápido
+## Tutorial de Inryukan
 
-Al terminar la bienvenida aparece **Tutorial rápido**. Es **opcional**:
+Al terminar la bienvenida aparece el **tutorial interactivo de Inryukan**. Es **opcional**:
 
-- **Saltar**.
-- **Anterior** / **Siguiente**.
-- **Repetir**.
-- **Empezar**.
-- Repetir luego en **Ajustes → Repetir tutorial**.
-- No bloquea el uso. No muestra anuncios dentro. Respeta movimiento reducido.
+- **Saltar** en cualquier momento.
+- **Siguiente** para avanzar sin tocar nada; **atrás** retrocede un paso.
+- El botón resaltado se puede **tocar de verdad**: tema, chips `Sin ads`/`Premium`, pestañas, plantillas de Comunidad y engranaje de Ajustes.
+- El tutorial **abre solo** Naturaleza (bichos y el resto de fichas), Huerto (campana de alarmas), Códigos (cupones y copiar) y Comunidad (plantillas y compartir imagen).
+- El fondo se atenúa y solo el foco queda pulsable; el resto se bloquea para no salir del tutorial.
+- Repetir luego en **Ajustes → Repetir tutorial**; vuelve a Inicio antes de empezar.
+- No muestra anuncios reales dentro: el banner se oculta y los chips solo se explican.
+- Inryukan salta, se acerca y la burbuja rebota en cada paso; respeta movimiento reducido.
 
-**El primer paso explica `Sin ads` y `Premium`.** Ver `docs/TUTORIAL-RAPIDO.md`.
+Orden: bienvenida → tema → `Sin ads` → `Premium` → Aficiones → Naturaleza → Huerto → Códigos → Comunidad (plantillas) → Comunidad (compartir) → Ajustes → cierre. Quien ya vio el tutorial anterior lo verá una vez tras actualizar. Ver `docs/TUTORIAL-RAPIDO.md`.
 
 ## Sin ads
 
@@ -101,6 +103,6 @@ Crea **imágenes propias PNG no oficiales**: calendario diario/mensual. Nombre, 
 
 **¿Por qué `SIN DATOS`?** No hay información publicada verificable; no se inventa.
 
-**¿Puedo cerrar el tutorial?** Sí, `Saltar`. Repetir en Ajustes.
+**¿Puedo cerrar el tutorial?** Sí, `Saltar` (o atrás en el primer paso). Repetir en Ajustes.
 
 **¿Es app oficial?** No. Es no oficial, fan, sin afiliación.

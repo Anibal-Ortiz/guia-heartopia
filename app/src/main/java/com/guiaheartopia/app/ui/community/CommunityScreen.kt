@@ -46,11 +46,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -99,6 +101,9 @@ import com.guiaheartopia.app.domain.climateDisplay
 import com.guiaheartopia.app.ui.components.SectionBanner
 import com.guiaheartopia.app.ui.components.rememberPremiumFlash
 import com.guiaheartopia.app.ui.contentRevision
+import com.guiaheartopia.app.ui.tutorial.LocalTutorialRegistry
+import com.guiaheartopia.app.ui.tutorial.TutorialAnchor
+import com.guiaheartopia.app.ui.tutorial.tutorialTarget
 import com.guiaheartopia.app.ui.theme.Green
 import com.guiaheartopia.app.ui.theme.Honey
 import com.guiaheartopia.app.ui.theme.HoneySoft
@@ -114,6 +119,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.random.Random
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Sección Comunidad: genera infografía PNG propia para WhatsApp/redes, sin assets del juego. */
@@ -132,6 +138,20 @@ fun CommunityScreen(
     val scope = rememberCoroutineScope()
     val graphicsLayer = rememberGraphicsLayer()
     val revision = contentRevision()
+    val pageScroll = rememberScrollState()
+    // El tutorial recorre la pantalla: arriba para elegir plantilla y abajo para
+    // enseñar el botón de compartir sin que quede fuera de la vista.
+    val tutorialRegistry = LocalTutorialRegistry.current
+    LaunchedEffect(tutorialRegistry?.requested) {
+        when (tutorialRegistry?.requested) {
+            TutorialAnchor.CommunityShare -> {
+                val max = snapshotFlow { pageScroll.maxValue }.first { it > 0 }
+                pageScroll.animateScrollTo(max)
+            }
+            TutorialAnchor.CommunityModes -> pageScroll.animateScrollTo(0)
+            else -> Unit
+        }
+    }
 
     val safeZone = zoneId
     val zone: ZoneId = DexSchedule.zoneOf(safeZone)
@@ -233,7 +253,7 @@ fun CommunityScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(pageScroll)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -253,7 +273,11 @@ fun CommunityScreen(
             )
 
             // Selector de plantilla
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .tutorialTarget(TutorialAnchor.CommunityModes),
+            ) {
                 CommunityCardMode.entries.forEachIndexed { index, mode ->
                     SegmentedButton(
                         selected = selectedMode == mode,
@@ -456,6 +480,7 @@ fun CommunityScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp)
+                    .tutorialTarget(TutorialAnchor.CommunityShare)
                     .background(shareFlash.brush, RoundedCornerShape(16.dp)),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),

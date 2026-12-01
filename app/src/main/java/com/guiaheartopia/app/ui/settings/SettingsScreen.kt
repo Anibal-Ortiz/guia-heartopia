@@ -172,12 +172,17 @@ fun SettingsScreen(
             )
         }
         PixelCard {
-            Text("Tutorial rápido", style = MaterialTheme.typography.titleMedium)
+            Text("Tutorial de Inryukan", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Vuelve a ver el resumen corto de funciones.",
+                "Vuelve a ver a Inryukan señalando cada botón de la app, sin salir de la pantalla.",
                 style = MaterialTheme.typography.bodySmall,
             )
-            PixelButton("Repetir tutorial", onClick = onRepeatTutorial, outlined = true)
+            PixelButton(
+                "Repetir tutorial",
+                onClick = onRepeatTutorial,
+                outlined = true,
+                modifier = Modifier.testTag("tutorial_repeat"),
+            )
         }
         PixelCard {
             Text("Anuncios y consentimiento", style = MaterialTheme.typography.titleMedium)

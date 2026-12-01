@@ -42,6 +42,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
@@ -76,6 +78,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -119,8 +122,13 @@ import com.guiaheartopia.app.ui.components.UpdateHeaderState
 import com.guiaheartopia.app.ui.components.UpdateStatusIcon
 import com.guiaheartopia.app.ui.components.WikiFanAppIcon
 import com.guiaheartopia.app.R
+import com.guiaheartopia.app.ui.components.NavItem
 import com.guiaheartopia.app.ui.components.PixelNavBar
-import com.guiaheartopia.app.ui.tutorial.TutorialScreen
+import com.guiaheartopia.app.ui.tutorial.LocalTutorialRegistry
+import com.guiaheartopia.app.ui.tutorial.TutorialAnchor
+import com.guiaheartopia.app.ui.tutorial.TutorialOverlay
+import com.guiaheartopia.app.ui.tutorial.TutorialRegistry
+import com.guiaheartopia.app.ui.tutorial.tutorialTarget
 import com.guiaheartopia.app.ui.feedback.FeedbackMenu
 import com.guiaheartopia.app.ui.guide.AnimalDetailScreen
 import com.guiaheartopia.app.ui.guide.GuideScreen
@@ -295,6 +303,9 @@ class MainActivity : ComponentActivity() {
             val adFreeActive = adRewards.loaded && adRewards.adFreeUntilMillis > adFreeClock
             val tutorialSeen by TutorialStore.observe(this@MainActivity)
                 .collectAsStateWithLifecycle(initialValue = true)
+            val tutorialRegistry = remember { TutorialRegistry() }
+            val tutorialActive = !tutorialSeen
+            val tutorialAdSteps = !licenseState.isPro && adRewards.loaded
             fun setTutorialSeen(seen: Boolean) {
                 lifecycleScope.launch { TutorialStore.setSeen(this@MainActivity, seen) }
             }
@@ -378,7 +389,9 @@ class MainActivity : ComponentActivity() {
                             onTerms = openTerms,
                         )
                     }
-                    else -> if (tutorialSeen) {
+                    else -> CompositionLocalProvider(
+                        LocalTutorialRegistry provides tutorialRegistry,
+                    ) {
                         AppScaffold(
                             ui = ui,
                             vm = vm,
@@ -402,13 +415,22 @@ class MainActivity : ComponentActivity() {
                             onRetryUpdate = {
                                 checkContentUpdates(force = true)
                             },
+                            tutorialActive = tutorialActive,
+                            showTutorialAdSteps = tutorialAdSteps,
+                            onTutorialFinish = { setTutorialSeen(true) },
                             onRepeatTutorial = { setTutorialSeen(false) },
-                        )
-                    } else {
-                        TutorialScreen(
-                            onFinish = { setTutorialSeen(true) },
-                            onSkip = { setTutorialSeen(true) },
-                            onRepeat = {},
+                            onTabBounds = { route, rect ->
+                                when (route) {
+                                    "aficiones" -> tutorialRegistry.update(
+                                        TutorialAnchor.NavAficiones,
+                                        rect,
+                                    )
+                                    "comunidad" -> tutorialRegistry.update(
+                                        TutorialAnchor.NavComunidad,
+                                        rect,
+                                    )
+                                }
+                            },
                         )
                     }
                 }
@@ -448,12 +470,17 @@ private fun AppScaffold(
     updateStatus: UpdateHeaderState?,
     updatePercent: Int?,
     onRetryUpdate: () -> Unit,
+    tutorialActive: Boolean = false,
+    showTutorialAdSteps: Boolean = false,
+    onTutorialFinish: () -> Unit = {},
+    onTabBounds: ((route: String, rect: Rect) -> Unit)? = null,
     onRepeatTutorial: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val tutorialRegistry = LocalTutorialRegistry.current ?: remember { TutorialRegistry() }
     val scope = rememberCoroutineScope()
     val nav = rememberNavController()
-    val showBanner = ads.state.canShowBanner(suppressAds)
+    val showBanner = !tutorialActive && ads.state.canShowBanner(suppressAds)
     var themeFlash by remember { mutableStateOf(false) }
     LaunchedEffect(themeFlash) {
         if (themeFlash) {
@@ -489,10 +516,12 @@ private fun AppScaffold(
         }
     }
     val watchAdFree: () -> Unit = {
-        // Comprobación exacta en el momento del toque: el contador del chip se
-        // actualiza cada 30 s y no debe permitir un video que dé menos de 3 h.
+        // Durante el tutorial no se lanza ningún vídeo: el chip se explica sin
+        // anuncios reales y el overlay sigue visible.
         val remaining = AdRewardStore.remainingMillis(adRewards.adFreeUntilMillis)
-        if (remaining > AdRewardStore.AD_FREE_ADD_MORE_THRESHOLD_MILLIS) {
+        if (tutorialActive) {
+            toast("Inryukan te lo explica. Podrás ver el vídeo al terminar el tutorial.")
+        } else if (remaining > AdRewardStore.AD_FREE_ADD_MORE_THRESHOLD_MILLIS) {
             toast("Máximo 12h alcanzado. Podrás sumar otro video cuando queden 9 h o menos.")
         } else {
             ads.showRewardedAdFree(
@@ -514,7 +543,9 @@ private fun AppScaffold(
     // unit y su propio beneficio. No se ve afectado por adFreeActive.
     val watchAlarmAd: () -> Unit = {
         val remaining = AdRewardStore.remainingMillis(adRewards.cropAlarmUntilMillis)
-        if (remaining > AdRewardStore.CROP_ALARM_ADD_MORE_THRESHOLD_MILLIS) {
+        if (tutorialActive) {
+            toast("Inryukan te lo explica. Podrás ver el vídeo al terminar el tutorial.")
+        } else if (remaining > AdRewardStore.CROP_ALARM_ADD_MORE_THRESHOLD_MILLIS) {
             toast("Máximo 12h alcanzado. Podrás sumar otro video cuando queden 9 h o menos.")
         } else {
             ads.showRewardedAlarm(
@@ -537,6 +568,11 @@ private fun AppScaffold(
     val route = backStack?.destination?.route
     val tabs = AppNavigation.BottomNavTabs
     val tab = AppNavigation.tabForRoute(route)
+
+    // Navegación del tutorial: cada paso abre su pantalla y deja Inicio como raíz,
+    // así al terminar o saltar siempre se vuelve a la portada.
+    val tutorialOpen: (String) -> Unit = { target -> navigateTutorial(nav, route, target) }
+    val tutorialFinish: () -> Unit = { closeTutorial(nav, route, onTutorialFinish) }
 
     // La fila del chip «Sin ads» se pliega al bajar por cualquier pantalla y
     // vuelve a mostrarse solo al llegar arriba. La cabecera WikiFan no se mueve.
@@ -562,6 +598,16 @@ private fun AppScaffold(
     // Cada pantalla nueva empieza en el tope: el chip debe estar visible.
     LaunchedEffect(route) { adFreeBarVisible.value = true }
 
+    // El tutorial siempre se explica sobre Inicio, aunque se repita desde Ajustes.
+    LaunchedEffect(tutorialActive) {
+        if (tutorialActive && route != null && route != "home") {
+            nav.navigate("home") {
+                popUpTo(nav.graph.startDestinationId) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
+
     fun navigateBottomTab(dest: String) {
         val policy = NavigationPolicy.onBottomTabSelected(dest)
         fun go() {
@@ -575,7 +621,7 @@ private fun AppScaffold(
             }
         }
         val sameTab = tab == dest
-        if (suppressAds || sameTab) {
+        if (tutorialActive || suppressAds || sameTab) {
             go()
             return
         }
@@ -611,6 +657,7 @@ private fun AppScaffold(
         )
     }
 
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -672,53 +719,15 @@ private fun AppScaffold(
                             )
                         }
                     }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .testTag("theme_toggle")
-                                .size(38.dp)
-                                .clip(CircleShape)
-                                .background(if (themeFlash) GreenSoft else PaperSubtle)
-                                .border(1.dp, if (themeFlash) Green else Line, CircleShape)
-                                .clickable { cycleTheme() }
-                                .semantics { contentDescription = "Cambiar tema" },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            val themeIcon = when (themeMode) {
-                                ThemeMode.SYSTEM -> com.guiaheartopia.app.R.drawable.ic_theme_system
-                                ThemeMode.LIGHT -> com.guiaheartopia.app.R.drawable.ic_theme_sun
-                                ThemeMode.DARK -> com.guiaheartopia.app.R.drawable.ic_theme_moon
-                            }
-                            androidx.compose.foundation.Image(
-                                painter = androidx.compose.ui.res.painterResource(themeIcon),
-                                contentDescription = null,
-                                modifier = Modifier.size(32.dp),
-                            )
-                        }
-                        FeedbackMenu()
-                        Box(
-                            modifier = Modifier
-                                .testTag("open_settings")
-                                .size(38.dp)
-                                .clip(CircleShape)
-                                .background(PaperSubtle)
-                                .border(1.dp, Line, CircleShape)
-                                .clickable { nav.navigate("settings") },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            androidx.compose.foundation.Image(
-                                painter = androidx.compose.ui.res.painterResource(com.guiaheartopia.app.R.drawable.ic_settings),
-                                contentDescription = null,
-                                modifier = Modifier.size(30.dp),
-                            )
-                        }
-                    }
+                    HeaderActions(
+                        themeMode = themeMode,
+                        themeFlash = themeFlash,
+                        onCycleTheme = ::cycleTheme,
+                        onOpenSettings = { nav.navigate("settings") },
+                    )
                 }
                 AnimatedVisibility(
-                    visible = adRewards.loaded && adFreeBarVisible.value && !isPro,
+                    visible = adRewards.loaded && (tutorialActive || adFreeBarVisible.value) && !isPro,
                     enter = expandVertically() + fadeIn(),
                     exit = shrinkVertically() + fadeOut(),
                 ) {
@@ -732,48 +741,27 @@ private fun AppScaffold(
                         AdFreeStatusChip(
                             untilMillis = adRewards.adFreeUntilMillis,
                             onWatchAdFree = watchAdFree,
+                            modifier = Modifier.tutorialTarget(TutorialAnchor.AdFreeChip),
                         )
                         PremiumStatusChip(
                             untilMillis = adRewards.cropAlarmUntilMillis,
                             onWatchAlarmAd = watchAlarmAd,
                             highlight = premiumFlash,
+                            modifier = Modifier.tutorialTarget(TutorialAnchor.PremiumChip),
                         )
                     }
                 }
             }
         },
         bottomBar = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .windowInsetsPadding(
-                        WindowInsets.navigationBars
-                            .union(WindowInsets.ime)
-                            .union(WindowInsets.displayCutout)
-                            .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
-                    ),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                if (showBanner && tab != null) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            "Publicidad",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Muted,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 4.dp),
-                        )
-                        DiscreteBanner(adsMode)
-                    }
-                }
-                PixelNavBar(tabs, tab, onSelect = { navigateBottomTab(it) })
-            }
+            AppBottomBar(
+                showBanner = showBanner,
+                tabs = tabs,
+                tab = tab,
+                adsMode = adsMode,
+                onTabBounds = onTabBounds,
+                onSelect = { navigateBottomTab(it) },
+            )
         },
     ) { padding ->
         NavHost(
@@ -1156,6 +1144,144 @@ private fun AppScaffold(
                 }
             }
         }
+    }
+        if (tutorialActive) {
+            TutorialOverlay(
+                registry = tutorialRegistry,
+                showAdSteps = showTutorialAdSteps,
+                onNavigate = { tutorialOpen(it) },
+                onFinish = { tutorialFinish() },
+                onSkip = { tutorialFinish() },
+            )
+        }
+    }
+}
+
+private fun navigateTutorial(
+    nav: NavHostController,
+    currentRoute: String?,
+    target: String,
+) {
+    if (target == currentRoute) return
+    nav.navigate(target) {
+        popUpTo(nav.graph.startDestinationId) { inclusive = false }
+        launchSingleTop = true
+    }
+}
+
+private fun closeTutorial(
+    nav: NavHostController,
+    currentRoute: String?,
+    onFinish: () -> Unit,
+) {
+    if (currentRoute != "home") {
+        nav.navigate("home") {
+            popUpTo(nav.graph.startDestinationId) { inclusive = false }
+            launchSingleTop = true
+        }
+    }
+    onFinish()
+}
+
+@Composable
+private fun HeaderActions(
+    themeMode: ThemeMode,
+    themeFlash: Boolean,
+    onCycleTheme: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .testTag("theme_toggle")
+                .size(38.dp)
+                .tutorialTarget(TutorialAnchor.ThemeToggle)
+                .clip(CircleShape)
+                .background(if (themeFlash) GreenSoft else PaperSubtle)
+                .border(1.dp, if (themeFlash) Green else Line, CircleShape)
+                .clickable { onCycleTheme() }
+                .semantics { contentDescription = "Cambiar tema" },
+            contentAlignment = Alignment.Center,
+        ) {
+            val themeIcon = when (themeMode) {
+                ThemeMode.SYSTEM -> com.guiaheartopia.app.R.drawable.ic_theme_system
+                ThemeMode.LIGHT -> com.guiaheartopia.app.R.drawable.ic_theme_sun
+                ThemeMode.DARK -> com.guiaheartopia.app.R.drawable.ic_theme_moon
+            }
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(themeIcon),
+                contentDescription = null,
+                modifier = Modifier.size(32.dp),
+            )
+        }
+        FeedbackMenu()
+        Box(
+            modifier = Modifier
+                .testTag("open_settings")
+                .size(38.dp)
+                .tutorialTarget(TutorialAnchor.SettingsButton)
+                .clip(CircleShape)
+                .background(PaperSubtle)
+                .border(1.dp, Line, CircleShape)
+                .clickable { onOpenSettings() },
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(com.guiaheartopia.app.R.drawable.ic_settings),
+                contentDescription = null,
+                modifier = Modifier.size(30.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppBottomBar(
+    showBanner: Boolean,
+    tabs: List<NavItem>,
+    tab: String?,
+    adsMode: com.guiaheartopia.app.ads.AdsMode,
+    onTabBounds: ((route: String, rect: Rect) -> Unit)?,
+    onSelect: (String) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(
+                WindowInsets.navigationBars
+                    .union(WindowInsets.ime)
+                    .union(WindowInsets.displayCutout)
+                    .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+            ),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (showBanner && tab != null) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    "Publicidad",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Muted,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 4.dp),
+                )
+                DiscreteBanner(adsMode)
+            }
+        }
+        PixelNavBar(
+            items = tabs,
+            current = tab,
+            onItemBounds = onTabBounds,
+            onSelect = onSelect,
+        )
     }
 }
 

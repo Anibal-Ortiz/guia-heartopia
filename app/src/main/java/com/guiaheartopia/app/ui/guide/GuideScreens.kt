@@ -118,6 +118,8 @@ import com.guiaheartopia.app.ui.components.PillTabs
 import com.guiaheartopia.app.ui.components.PixelButton
 import com.guiaheartopia.app.ui.components.PixelCard
 import com.guiaheartopia.app.ui.components.VerifyBadge
+import com.guiaheartopia.app.ui.tutorial.TutorialAnchor
+import com.guiaheartopia.app.ui.tutorial.tutorialTarget
 import com.guiaheartopia.app.ui.theme.Dark
 import com.guiaheartopia.app.ui.theme.Green
 import com.guiaheartopia.app.ui.theme.GreenDark
@@ -238,7 +240,11 @@ fun GuideScreen(
             imageScale = 2.2f,
         )
 
-        PillTabs(Tabs, tab) { tab = it }
+        PillTabs(
+            tabs = Tabs,
+            selected = tab,
+            modifier = Modifier.tutorialTarget(TutorialAnchor.GuideTabs),
+        ) { tab = it }
 
         DexTab(
             category = GuideSections.dexCategories[tab],
@@ -727,7 +733,9 @@ private fun DexTab(
                 placeholder = "Buscar por nombre...",
                 leadingIcon = "🔍",
                 draftKey = "dex:$category:name",
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .tutorialTarget(TutorialAnchor.GuideSearch),
                 dense = true,
                 suggestions = nameSuggestions,
             )

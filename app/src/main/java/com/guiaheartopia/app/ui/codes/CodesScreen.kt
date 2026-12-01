@@ -55,6 +55,8 @@ import com.guiaheartopia.app.ui.components.PixelButton
 import com.guiaheartopia.app.ui.components.SectionBanner
 import com.guiaheartopia.app.ui.contentRevision
 import com.guiaheartopia.app.ui.hobbies.ConseguidoToggle
+import com.guiaheartopia.app.ui.tutorial.TutorialAnchor
+import com.guiaheartopia.app.ui.tutorial.tutorialTarget
 import com.guiaheartopia.app.ui.theme.Ink
 import java.time.LocalDate
 import java.time.ZoneId
@@ -110,12 +112,13 @@ fun CodesScreen(
                 icon = "🎟️",
             )
         } else {
-            active.forEach { code ->
+            active.forEachIndexed { index, code ->
                 CodeCard(
                     code = code,
                     expired = false,
                     redeemed = code.code in redeemed,
                     onRedeemed = onRedeemed,
+                    showTutorialAnchor = index == 0,
                 )
             }
         }
@@ -189,6 +192,7 @@ private fun CodeCard(
     expired: Boolean,
     redeemed: Boolean,
     onRedeemed: (String, Boolean) -> Unit,
+    showTutorialAnchor: Boolean = false,
 ) {
     val context = LocalContext.current
     val until = RedeemCodes.parseDate(code.fechaVencimiento)
@@ -206,6 +210,13 @@ private fun CodeCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .then(
+                if (showTutorialAnchor) {
+                    Modifier.tutorialTarget(TutorialAnchor.CodesCard)
+                } else {
+                    Modifier
+                },
+            )
             .clip(TicketShape)
             .background(couponBrush(expired))
             .border(1.dp, edge, TicketShape),

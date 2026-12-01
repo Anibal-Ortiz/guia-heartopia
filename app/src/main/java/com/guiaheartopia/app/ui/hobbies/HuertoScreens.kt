@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -84,6 +85,9 @@ import com.guiaheartopia.app.ui.components.PixelCard
 import com.guiaheartopia.app.ui.components.SectionBanner
 import com.guiaheartopia.app.ui.contentRevision
 import com.guiaheartopia.app.ui.guide.GuideSearchField
+import com.guiaheartopia.app.ui.tutorial.LocalTutorialRegistry
+import com.guiaheartopia.app.ui.tutorial.TutorialAnchor
+import com.guiaheartopia.app.ui.tutorial.tutorialTarget
 import com.guiaheartopia.app.ui.theme.AlertRed
 import com.guiaheartopia.app.ui.theme.AlertSoft
 import com.guiaheartopia.app.ui.theme.Green
@@ -375,6 +379,16 @@ private fun SiembrasTab(
         .filter { TextMatch.contains(it.nombre, query) }
         .sortedBy { it.nombre }
     val cropBySiembra = remember(activeCrops) { activeCrops.associateBy { it.siembraId } }
+    val firstAlarmIndex = remember(sorted) {
+        sorted.indexOfFirst { it.tiempoCrecimientoMinutos > 0 }
+    }
+    // El tutorial puede llegar desde otra pestaña: coloca la campana a la vista.
+    val tutorialRegistry = LocalTutorialRegistry.current
+    LaunchedEffect(tutorialRegistry?.requested) {
+        if (tutorialRegistry?.requested == TutorialAnchor.HuertoAlarm && firstAlarmIndex >= 0) {
+            listState.scrollToItem(firstAlarmIndex + 1)
+        }
+    }
 
     LazyColumn(
         state = listState,
@@ -414,7 +428,7 @@ private fun SiembrasTab(
                 )
             }
         }
-        items(sorted, key = { it.id }) { entry ->
+        itemsIndexed(sorted, key = { _, entry -> entry.id }) { index, entry ->
             SiembraCard(
                 entry,
                 found = entry.id in found,
@@ -434,6 +448,7 @@ private fun SiembrasTab(
                 },
                 onToggleFound = { onToggleFound(entry.id) },
                 onToggleCertified = { onToggleCertified(entry.id, AficionesMarks.certifiableSiembra(entry)) },
+                showAlarmTutorial = index == firstAlarmIndex,
             )
         }
     }
@@ -516,6 +531,7 @@ private fun SiembraCard(
     onToggleAlarm: () -> Unit,
     onToggleFound: () -> Unit,
     onToggleCertified: () -> Unit,
+    showAlarmTutorial: Boolean = false,
 ) {
     val certifiable = AficionesMarks.certifiableSiembra(entry)
     var zoom by remember(entry.id) { mutableStateOf(false) }
@@ -589,6 +605,13 @@ private fun SiembraCard(
                     Box(
                         modifier = Modifier
                             .size(36.dp)
+                            .then(
+                                if (showAlarmTutorial) {
+                                    Modifier.tutorialTarget(TutorialAnchor.HuertoAlarm)
+                                } else {
+                                    Modifier
+                                },
+                            )
                             .clip(RoundedCornerShape(999.dp))
                             .background(if (alarmFlash) AlertSoft else if (activeCrop != null) GreenSoft else Paper)
                             .border(
