@@ -97,6 +97,7 @@ import com.guiaheartopia.app.data.ContentCheckStore
 import com.guiaheartopia.app.data.ContentSignals
 import com.guiaheartopia.app.data.ThemeMode
 import com.guiaheartopia.app.data.ThemeModeStore
+import com.guiaheartopia.app.data.TutorialStore
 import com.guiaheartopia.app.domain.ContentDownloadProgress
 import com.guiaheartopia.app.domain.ContentSyncMessages
 import com.guiaheartopia.app.domain.ContentSyncResult
@@ -119,6 +120,7 @@ import com.guiaheartopia.app.ui.components.UpdateStatusIcon
 import com.guiaheartopia.app.ui.components.WikiFanAppIcon
 import com.guiaheartopia.app.R
 import com.guiaheartopia.app.ui.components.PixelNavBar
+import com.guiaheartopia.app.ui.tutorial.TutorialScreen
 import com.guiaheartopia.app.ui.feedback.FeedbackMenu
 import com.guiaheartopia.app.ui.guide.AnimalDetailScreen
 import com.guiaheartopia.app.ui.guide.GuideScreen
@@ -291,6 +293,11 @@ class MainActivity : ComponentActivity() {
                 adRewards.adFreeUntilMillis > adFreeClock ||
                 licenseState.isPro
             val adFreeActive = adRewards.loaded && adRewards.adFreeUntilMillis > adFreeClock
+            val tutorialSeen by TutorialStore.observe(this@MainActivity)
+                .collectAsStateWithLifecycle(initialValue = true)
+            fun setTutorialSeen(seen: Boolean) {
+                lifecycleScope.launch { TutorialStore.setSeen(this@MainActivity, seen) }
+            }
             LaunchedEffect(licenseState.isPro) {
                 ads.setPro(licenseState.isPro)
             }
@@ -371,33 +378,42 @@ class MainActivity : ComponentActivity() {
                             onTerms = openTerms,
                         )
                     }
-                    else -> AppScaffold(
-                        ui = ui,
-                        vm = vm,
-                        ads = ads,
-                        adRewards = adRewards,
-                        adFreeActive = adFreeActive,
-                        isPro = licenseState.isPro,
-                        suppressAds = suppressAds,
-                        adsMode = ads.state.mode,
-                        adsStatus = ads.state.status,
-                        privacyOptions = ads.state.privacyOptionsRequired,
-                        onPrivacy = openPrivacy,
-                        onTerms = openTerms,
-                        onAdPrivacy = ads::showPrivacyOptions,
-                        themeMode = themeMode,
-                        onThemeMode = { mode ->
-                            lifecycleScope.launch { ThemeModeStore.set(this@MainActivity, mode) }
-                        },
-                        updateStatus = headerUpdateState,
-                        updatePercent = contentProgress?.let { contentPercent(it) },
-                        onRetryUpdate = {
-                            checkContentUpdates(force = true)
-                        },
-                    )
+                    else -> if (tutorialSeen) {
+                        AppScaffold(
+                            ui = ui,
+                            vm = vm,
+                            ads = ads,
+                            adRewards = adRewards,
+                            adFreeActive = adFreeActive,
+                            isPro = licenseState.isPro,
+                            suppressAds = suppressAds,
+                            adsMode = ads.state.mode,
+                            adsStatus = ads.state.status,
+                            privacyOptions = ads.state.privacyOptionsRequired,
+                            onPrivacy = openPrivacy,
+                            onTerms = openTerms,
+                            onAdPrivacy = ads::showPrivacyOptions,
+                            themeMode = themeMode,
+                            onThemeMode = { mode ->
+                                lifecycleScope.launch { ThemeModeStore.set(this@MainActivity, mode) }
+                            },
+                            updateStatus = headerUpdateState,
+                            updatePercent = contentProgress?.let { contentPercent(it) },
+                            onRetryUpdate = {
+                                checkContentUpdates(force = true)
+                            },
+                            onRepeatTutorial = { setTutorialSeen(false) },
+                        )
+                    } else {
+                        TutorialScreen(
+                            onFinish = { setTutorialSeen(true) },
+                            onSkip = { setTutorialSeen(true) },
+                            onRepeat = {},
+                        )
+                    }
                 }
 
-                if (playResult == PlayUpdateResult.AVAILABLE && ui.ready && ui.profile.onboarded) {
+                if (playResult == PlayUpdateResult.AVAILABLE && ui.ready && ui.profile.onboarded && tutorialSeen) {
                     UpdateAvailableDialog(
                         onDismiss = { playResult = null },
                         onUpdate = {
@@ -432,6 +448,7 @@ private fun AppScaffold(
     updateStatus: UpdateHeaderState?,
     updatePercent: Int?,
     onRetryUpdate: () -> Unit,
+    onRepeatTutorial: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1094,6 +1111,7 @@ private fun AppScaffold(
                     adFreeUntilMillis = adRewards.adFreeUntilMillis,
                     onWatchAdFree = watchAdFree,
                     onRetryAds = ads::retryConsent,
+                    onRepeatTutorial = onRepeatTutorial,
                 )
             }
             composable("settings") {
@@ -1115,6 +1133,7 @@ private fun AppScaffold(
                     adFreeUntilMillis = adRewards.adFreeUntilMillis,
                     onWatchAdFree = watchAdFree,
                     onRetryAds = ads::retryConsent,
+                    onRepeatTutorial = onRepeatTutorial,
                 )
             }
             composable(

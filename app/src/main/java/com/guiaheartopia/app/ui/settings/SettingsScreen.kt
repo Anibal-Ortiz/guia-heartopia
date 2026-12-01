@@ -107,6 +107,7 @@ fun SettingsScreen(
     isPro: Boolean = false,
     onWatchAdFree: () -> Unit = {},
     onRetryAds: () -> Unit = {},
+    onRepeatTutorial: () -> Unit = {},
 ) {
     val country = Countries.byId(profile.countryId)
     val scroll = rememberScrollState()
@@ -169,6 +170,14 @@ fun SettingsScreen(
                     onRegion(country.id, zone.zoneId, SampleIds.WEATHER_ORIGIN, zone.key)
                 },
             )
+        }
+        PixelCard {
+            Text("Tutorial rápido", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Vuelve a ver el resumen corto de funciones.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            PixelButton("Repetir tutorial", onClick = onRepeatTutorial, outlined = true)
         }
         PixelCard {
             Text("Anuncios y consentimiento", style = MaterialTheme.typography.titleMedium)
