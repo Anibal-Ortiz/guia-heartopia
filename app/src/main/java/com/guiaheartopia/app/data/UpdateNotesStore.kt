@@ -93,4 +93,16 @@ object UpdateNotesStore {
             }
         }
     }
+
+    /** Resetea el estado para volver a mostrar el mensaje de actualización una vez. */
+    suspend fun reset(context: Context) {
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                context.prefs.edit { prefs ->
+                    prefs.remove(KEY_LAST_RUN)
+                    prefs.remove(KEY_SEEN_VERSION)
+                }
+            }
+        }
+    }
 }

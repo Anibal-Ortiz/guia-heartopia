@@ -1,7 +1,7 @@
 package com.guiaheartopia.app.ui.updates
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,11 +40,11 @@ fun updateNotesFor(versionCode: Int): String = when (versionCode) {
 }
 
 /**
- * Diálogo de notas de actualización: Inryukan saludando junto a la novedad de la versión recién
- * instalada o actualizada, con un botón de cierre.
+ * Diálogo de notas de actualización: contenido en un `PixelCard` a la izquierda e **Inryukan
+ * a la derecha** (sobre el fondo, como en el tutorial), con botón de cierre "Entendido".
  *
- * Diseño igual al tutorial: Inryukan aparece fuera del cuadro (sobre el fondo), y el contenido
- * (título, notas, botón) va dentro del PixelCard blanco.
+ * Es independiente del tutorial interactivo (`TutorialOverlay`): aparece una vez por versión
+ * actualizada y no se mezcla con `tutorialActive`.
  */
 @Composable
 fun UpdateNotesDialog(
@@ -57,64 +57,65 @@ fun UpdateNotesDialog(
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.45f)),
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .align(Alignment.Center)
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Inryukan fuera del cuadro, sobre el fondo (como en el tutorial)
+            // Cuadro blanco a la izquierda: título, notas, botón
+            Box(modifier = Modifier.weight(1f)) {
+                PixelCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    container = Paper,
+                    shape = RoundedCornerShape(18.dp),
+                    borderColor = Line,
+                ) {
+                    Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(8.dp).background(GreenDark, CircleShape))
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = "Inryukan",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                color = GreenDark,
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(text = "· guía", style = MaterialTheme.typography.labelSmall, color = Muted)
+                            Spacer(Modifier.weight(1f))
+                            Text(text = "v$versionName", style = MaterialTheme.typography.labelSmall, color = Muted)
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            text = "¡Actualización $versionName!",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                            color = Ink,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = notes,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Ink,
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        PixelButton(
+                            text = "Entendido",
+                            onClick = onDismiss,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.width(10.dp))
+
+            // Inryukan a la derecha, sobre el fondo (no arriba del anuncio ni dentro del cuadro)
             Image(
                 painter = painterResource(R.drawable.inryukan_celebra),
                 contentDescription = null,
-                modifier = Modifier
-                    .height(150.dp)
-                    .align(Alignment.CenterHorizontally),
+                modifier = Modifier.height(160.dp),
             )
-            Spacer(Modifier.height(12.dp))
-
-            // Cuadro blanco solo con texto y botón
-            PixelCard(
-                modifier = Modifier.fillMaxWidth(),
-                container = Paper,
-                shape = RoundedCornerShape(18.dp),
-                borderColor = Line,
-            ) {
-                Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(8.dp).background(GreenDark, CircleShape))
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = "Inryukan",
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
-                            color = GreenDark,
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(text = "· guía", style = MaterialTheme.typography.labelSmall, color = Muted)
-                        Spacer(Modifier.weight(1f))
-                        Text(text = "v$versionName", style = MaterialTheme.typography.labelSmall, color = Muted)
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        text = "¡Actualización $versionName!",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
-                        color = Ink,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = notes,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Ink,
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    PixelButton(
-                        text = "Entendido",
-                        onClick = onDismiss,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
         }
     }
 }

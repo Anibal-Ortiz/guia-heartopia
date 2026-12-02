@@ -103,6 +103,7 @@ import com.guiaheartopia.app.data.ContentSignals
 import com.guiaheartopia.app.data.ThemeMode
 import com.guiaheartopia.app.data.ThemeModeStore
 import com.guiaheartopia.app.data.UpdateNotesStore
+import com.guiaheartopia.app.data.TutorialStore
 import com.guiaheartopia.app.data.OverlayStore
 import com.guiaheartopia.app.service.FloatingOverlayService
 import com.guiaheartopia.app.domain.ContentDownloadProgress
@@ -131,6 +132,7 @@ import com.guiaheartopia.app.ui.components.NavItem
 import com.guiaheartopia.app.ui.components.PixelNavBar
 import com.guiaheartopia.app.ui.tutorial.LocalTutorialRegistry
 import com.guiaheartopia.app.ui.tutorial.TutorialAnchor
+import com.guiaheartopia.app.ui.tutorial.TutorialOverlay
 import com.guiaheartopia.app.ui.tutorial.TutorialRegistry
 import com.guiaheartopia.app.ui.tutorial.tutorialTarget
 import com.guiaheartopia.app.ui.feedback.FeedbackMenu
@@ -318,6 +320,8 @@ class MainActivity : ComponentActivity() {
                 BuildConfig.VERSION_CODE,
             )
                 .collectAsStateWithLifecycle(initialValue = true)
+            // TUTORIAL real (interactivo) es INDEPENDIENTE de las notas de actualización.
+            var tutorialActive by remember { mutableStateOf(false) }
             val tutorialRegistry = remember { TutorialRegistry() }
             val tutorialAdSteps = !licenseState.isPro && adRewards.loaded
             fun setUpdateNotesSeen(versionCode: Int) {
@@ -480,15 +484,26 @@ class MainActivity : ComponentActivity() {
                             onRetryUpdate = {
                                 checkContentUpdates(force = true)
                             },
-                            tutorialActive = updateNotesActive,
+                            // TUTORIAL real (interactivo)
+                            tutorialActive = tutorialActive,
                             showTutorialAdSteps = tutorialAdSteps,
                             onTutorialFinish = {
-                                // Cerrar el diálogo y marcar la versión como vista.
+                                tutorialActive = false
+                                lifecycleScope.launch { TutorialStore.setSeen(this@MainActivity, true) }
+                            },
+                            onRepeatTutorial = {
+                                // "Repetir tutorial" => lanzar el TUTORIAL, no las notas.
+                                tutorialActive = true
+                                lifecycleScope.launch { TutorialStore.setSeen(this@MainActivity, false) }
+                            },
+                            // NOTAS DE ACTUALIZACIÓN (Inryukan) independientes
+                            updateNotesActive = updateNotesActive,
+                            onUpdateNotesDismiss = {
                                 setUpdateNotesSeen(BuildConfig.VERSION_CODE)
                                 updateNotesActive = false
                             },
-                            onRepeatTutorial = {
-                                // Repetir: mostrar de nuevo el diálogo de notas.
+                            onRepeatUpdateNotes = {
+                                // Forzar el mensaje de actualización una vez para verlo.
                                 updateNotesActive = true
                             },
                             onTabBounds = { route, rect ->
@@ -548,6 +563,10 @@ private fun AppScaffold(
     onTutorialFinish: () -> Unit = {},
     onTabBounds: ((route: String, rect: Rect) -> Unit)? = null,
     onRepeatTutorial: () -> Unit = {},
+    // Notas de actualización (Inryukan) independientes del tutorial
+    updateNotesActive: Boolean = false,
+    onUpdateNotesDismiss: () -> Unit = {},
+    onRepeatUpdateNotes: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val tutorialRegistry = LocalTutorialRegistry.current ?: remember { TutorialRegistry() }
@@ -1173,6 +1192,7 @@ private fun AppScaffold(
                     onWatchAdFree = watchAdFree,
                     onRetryAds = ads::retryConsent,
                     onRepeatTutorial = onRepeatTutorial,
+                    onRepeatUpdateNotes = onRepeatUpdateNotes,
                 )
             }
             composable("settings") {
@@ -1195,6 +1215,7 @@ private fun AppScaffold(
                     onWatchAdFree = watchAdFree,
                     onRetryAds = ads::retryConsent,
                     onRepeatTutorial = onRepeatTutorial,
+                    onRepeatUpdateNotes = onRepeatUpdateNotes,
                 )
             }
             composable("settings/overlay") {
@@ -1235,10 +1256,21 @@ private fun AppScaffold(
         }
     }
         if (tutorialActive) {
+            // TUTORIAL real (interactivo sobre la app real)
+            TutorialOverlay(
+                registry = tutorialRegistry,
+                showAdSteps = showTutorialAdSteps,
+                onNavigate = { tutorialOpen(it) },
+                onFinish = { tutorialFinish() },
+                onSkip = { tutorialFinish() },
+            )
+        }
+        if (updateNotesActive) {
+            // NOTAS DE ACTUALIZACIÓN (Inryukan), independiente del tutorial
             UpdateNotesDialog(
                 versionName = BuildConfig.VERSION_NAME,
                 notes = updateNotesFor(BuildConfig.VERSION_CODE),
-                onDismiss = { onTutorialFinish() },
+                onDismiss = { onUpdateNotesDismiss() },
             )
         }
     }

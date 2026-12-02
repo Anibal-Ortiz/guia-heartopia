@@ -110,6 +110,7 @@ fun SettingsScreen(
     onWatchAdFree: () -> Unit = {},
     onRetryAds: () -> Unit = {},
     onRepeatTutorial: () -> Unit = {},
+    onRepeatUpdateNotes: () -> Unit = {},
 ) {
     val country = Countries.byId(profile.countryId)
     val scroll = rememberScrollState()
@@ -184,6 +185,12 @@ fun SettingsScreen(
                 onClick = onRepeatTutorial,
                 outlined = true,
                 modifier = Modifier.testTag("tutorial_repeat"),
+            )
+            PixelButton(
+                "Repetir notas de actualización",
+                onClick = onRepeatUpdateNotes,
+                outlined = true,
+                modifier = Modifier.testTag("update_notes_repeat"),
             )
         }
         PixelCard {
