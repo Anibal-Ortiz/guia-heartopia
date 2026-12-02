@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -114,6 +115,9 @@ fun UpdateNotesDialog(
             Image(
                 painter = painterResource(R.drawable.inryukan_celebra),
                 contentDescription = null,
+                // Recortar espacio blanco fuera de la figura (lado izquierdo) sin tocar el asset
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.CenterEnd,
                 modifier = Modifier.height(160.dp),
             )
         }

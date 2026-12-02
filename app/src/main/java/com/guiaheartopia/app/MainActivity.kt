@@ -321,7 +321,11 @@ class MainActivity : ComponentActivity() {
             )
                 .collectAsStateWithLifecycle(initialValue = true)
             // TUTORIAL real (interactivo) es INDEPENDIENTE de las notas de actualización.
-            var tutorialActive by remember { mutableStateOf(false) }
+            // `tutorialSeen` viene de TutorialStore; `tutorialManual` permite "Repetir tutorial".
+            val tutorialSeen by TutorialStore.observe(this@MainActivity)
+                .collectAsStateWithLifecycle(initialValue = true)
+            var tutorialManual by remember { mutableStateOf(false) }
+            val tutorialActive = !tutorialSeen || tutorialManual
             val tutorialRegistry = remember { TutorialRegistry() }
             val tutorialAdSteps = !licenseState.isPro && adRewards.loaded
             fun setUpdateNotesSeen(versionCode: Int) {
@@ -488,12 +492,12 @@ class MainActivity : ComponentActivity() {
                             tutorialActive = tutorialActive,
                             showTutorialAdSteps = tutorialAdSteps,
                             onTutorialFinish = {
-                                tutorialActive = false
+                                tutorialManual = false
                                 lifecycleScope.launch { TutorialStore.setSeen(this@MainActivity, true) }
                             },
                             onRepeatTutorial = {
                                 // "Repetir tutorial" => lanzar el TUTORIAL, no las notas.
-                                tutorialActive = true
+                                tutorialManual = true
                                 lifecycleScope.launch { TutorialStore.setSeen(this@MainActivity, false) }
                             },
                             // NOTAS DE ACTUALIZACIÓN (Inryukan) independientes

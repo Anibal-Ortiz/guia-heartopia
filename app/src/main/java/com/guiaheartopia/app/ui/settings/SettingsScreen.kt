@@ -21,6 +21,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import android.content.Intent
@@ -58,6 +59,8 @@ import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.sin
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.guiaheartopia.app.ui.theme.CardLine
+import com.guiaheartopia.app.ui.theme.Paper
 import com.guiaheartopia.app.BuildConfig
 import com.guiaheartopia.app.R
 import com.guiaheartopia.app.ads.AdsMode
@@ -144,6 +147,51 @@ fun SettingsScreen(
         Text(stringResource(R.string.app_full_name), style = MaterialTheme.typography.titleMedium)
         Text(StoreCopy.UNOFFICIAL, style = MaterialTheme.typography.bodyMedium)
         ContentUpdateCard()
+
+        PixelCard(
+            container = Paper,
+            borderColor = CardLine,
+        ) {
+            Text("Overlay flotante", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Contadores de clicks y tiempo sobrepuestos en pantalla (estilo Game Dashboard).",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            val context = LocalContext.current
+            val scope = rememberCoroutineScope()
+            val overlayEnabled by OverlayStore.observeEnabled(context)
+                .collectAsStateWithLifecycle(initialValue = false)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                Switch(
+                    checked = overlayEnabled,
+                    onCheckedChange = { newValue ->
+                        if (newValue && !Settings.canDrawOverlays(context)) {
+                            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
+                                data = android.net.Uri.parse("package:${context.packageName}")
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            context.startActivity(intent)
+                        }
+                        scope.launch {
+                            OverlayStore.setEnabled(context, newValue)
+                        }
+                    },
+                    colors = SwitchDefaults.colors(
+                        // No verde: neutro, igual que otros módulos
+                        checkedThumbColor = MaterialTheme.colorScheme.onSurface,
+                        uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        checkedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        checkedBorderColor = MaterialTheme.colorScheme.outline,
+                        uncheckedBorderColor = MaterialTheme.colorScheme.outline,
+                    ),
+                )
+            }
+        }
+
         PixelCard {
             Text("Horarios", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -429,38 +477,6 @@ private fun ContentUpdateCard() {
                         Text("Buscar actualizaciones")
                     }
                 }
-            }
-        }
-
-        PixelCard {
-            Text("Overlay flotante", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Contadores de clicks y tiempo sobrepuestos en pantalla (estilo Game Dashboard).",
-                style = MaterialTheme.typography.bodySmall,
-            )
-            val context = LocalContext.current
-            val scope = rememberCoroutineScope()
-            val overlayEnabled by OverlayStore.observeEnabled(context)
-                .collectAsStateWithLifecycle(initialValue = false)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                Switch(
-                    checked = overlayEnabled,
-                    onCheckedChange = { newValue ->
-                        if (newValue && !Settings.canDrawOverlays(context)) {
-                            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
-                                data = android.net.Uri.parse("package:${context.packageName}")
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            }
-                            context.startActivity(intent)
-                        }
-                        scope.launch {
-                            OverlayStore.setEnabled(context, newValue)
-                        }
-                    },
-                )
             }
         }
     }
