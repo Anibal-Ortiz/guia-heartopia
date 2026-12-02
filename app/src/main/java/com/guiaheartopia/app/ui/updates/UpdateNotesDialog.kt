@@ -34,8 +34,8 @@ import com.guiaheartopia.app.ui.theme.Paper
 
 /** Texto de las notas de la versión que muestra el diálogo de bienvenida a cada update. */
 fun updateNotesFor(versionCode: Int): String = when (versionCode) {
-    62 -> "Bienvenido a la versión 2.0.1 de WikiFan Heartopia: Inryukan te guía, la Comunidad " +
-        "comparte imágenes y los Códigos y el clima se envían como imagen lista para compartir."
+    62 -> "Bienvenido a la versión 2.0.1 de WikiFan Heartopia: ahora se permite enviar todos los " +
+        "códigos o solo uno en el update, y la Comunidad comparte imágenes con el clima listo para compartir."
     else -> "Novedades de la versión $versionCode de WikiFan Heartopia."
 }
 
