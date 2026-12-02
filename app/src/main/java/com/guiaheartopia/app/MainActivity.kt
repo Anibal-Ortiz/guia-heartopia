@@ -344,41 +344,21 @@ class MainActivity : ComponentActivity() {
             }
 
             // ---------- Overlay flotante persistente ----------
-            val requestOverlayPermission = rememberLauncherForActivityResult(
-                contract = androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
-            ) { result ->
-                // El usuario regresó de los ajustes de sistema; se vuelve a leer el estado en DataStore.
-            }
-
-            fun requestOverlaySystemPermission() {
-                val intent = android.content.Intent(
-                    android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION
-                ).apply {
-                    data = android.net.Uri.parse("package:${packageName}")
-                }
-                requestOverlayPermission.launch(intent)
-            }
-
-            // Iniciar o parar el Foreground Service según el toggle del overlay.
+            // El permiso se pide desde los interruptores de Ajustes. Aquí solo se arranca o
+            // detiene el servicio, y se vuelve a revisar al regresar a la app (por ejemplo,
+            // después de conceder el permiso en los ajustes del sistema).
             val overlayEnabled by OverlayStore.observeEnabled(
                 this@MainActivity,
             )
                 .collectAsStateWithLifecycle(initialValue = false)
 
-            LaunchedEffect(overlayEnabled) {
+            androidx.lifecycle.compose.LifecycleResumeEffect(overlayEnabled) {
                 if (overlayEnabled) {
-                    if (!android.provider.Settings.canDrawOverlays(this@MainActivity)) {
-                        requestOverlaySystemPermission()
-                    } else {
-                        startService(
-                            android.content.Intent(this@MainActivity, FloatingOverlayService::class.java)
-                        )
-                    }
+                    FloatingOverlayService.start(this@MainActivity)
                 } else {
-                    stopService(
-                        android.content.Intent(this@MainActivity, FloatingOverlayService::class.java)
-                    )
+                    FloatingOverlayService.stop(this@MainActivity)
                 }
+                onPauseOrDispose { }
             }
             // --------------------------------------------------
 
@@ -1223,20 +1203,7 @@ private fun AppScaffold(
                 )
             }
             composable("settings/overlay") {
-                val context = LocalContext.current
-                val scope = rememberCoroutineScope()
-                val overlayEnabled by OverlayStore.observeEnabled(context)
-                    .collectAsStateWithLifecycle(initialValue = false)
-                OverlaySettingsScreen(
-                    activity = context as Activity,
-                    onBack = { nav.popBackStack() },
-                    overlayEnabled = overlayEnabled,
-                    onOverlayEnabledChange = { enabled ->
-                        scope.launch {
-                            OverlayStore.setEnabled(context, enabled)
-                        }
-                    },
-                )
+                OverlaySettingsScreen(onBack = { nav.popBackStack() })
             }
             composable(
                 "animal/{id}",

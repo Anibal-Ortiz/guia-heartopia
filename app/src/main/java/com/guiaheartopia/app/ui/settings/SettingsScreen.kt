@@ -148,49 +148,7 @@ fun SettingsScreen(
         Text(StoreCopy.UNOFFICIAL, style = MaterialTheme.typography.bodyMedium)
         ContentUpdateCard()
 
-        PixelCard(
-            container = Paper,
-            borderColor = CardLine,
-        ) {
-            Text("Overlay flotante", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Contadores de clicks y tiempo sobrepuestos en pantalla (estilo Game Dashboard).",
-                style = MaterialTheme.typography.bodySmall,
-            )
-            val context = LocalContext.current
-            val scope = rememberCoroutineScope()
-            val overlayEnabled by OverlayStore.observeEnabled(context)
-                .collectAsStateWithLifecycle(initialValue = false)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                Switch(
-                    checked = overlayEnabled,
-                    onCheckedChange = { newValue ->
-                        if (newValue && !Settings.canDrawOverlays(context)) {
-                            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
-                                data = android.net.Uri.parse("package:${context.packageName}")
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            }
-                            context.startActivity(intent)
-                        }
-                        scope.launch {
-                            OverlayStore.setEnabled(context, newValue)
-                        }
-                    },
-                    colors = SwitchDefaults.colors(
-                        // No verde: neutro, igual que otros módulos
-                        checkedThumbColor = MaterialTheme.colorScheme.onSurface,
-                        uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        checkedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        checkedBorderColor = MaterialTheme.colorScheme.outline,
-                        uncheckedBorderColor = MaterialTheme.colorScheme.outline,
-                    ),
-                )
-            }
-        }
+        OverlaySettingsCard()
 
         PixelCard {
             Text("Horarios", style = MaterialTheme.typography.titleMedium)

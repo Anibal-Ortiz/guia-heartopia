@@ -37,6 +37,9 @@ import com.guiaheartopia.app.ui.theme.Paper
 fun updateNotesFor(versionCode: Int): String = when (versionCode) {
     62 -> "Bienvenido a la versión 2.0.1 de WikiFan Heartopia: ahora se permite enviar todos los " +
         "códigos o solo uno en el update, y la Comunidad comparte imágenes con el clima listo para compartir."
+    63 -> "Bienvenido a la versión 2.0.2 de WikiFan Heartopia: el overlay flotante es nuevo. Toca el borde " +
+        "izquierdo para abrir el panel y crea temporizadores (regresivos o progresivos) y contadores de clics " +
+        "que puedes mover por la pantalla mientras juegas."
     else -> "Novedades de la versión $versionCode de WikiFan Heartopia."
 }
 
