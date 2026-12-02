@@ -15,6 +15,8 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.guiaheartopia.app.MainActivity
 import com.guiaheartopia.app.R
 import com.guiaheartopia.app.data.CounterType
@@ -97,9 +99,12 @@ class FloatingOverlayService : Service() {
 
     private fun buildComposeView() {
         composeView = ComposeView(this)
-        // ComposeView en un Service no tiene ViewTreeLifecycleOwner por defecto.
-        // Sin esto, `setContent` lanza IllegalStateException: ViewTreeLifecycleOwner not found.
+        // ComposeView en un Service no hereda estos owners; sin ellos `setContent` lanza:
+        // - ViewTreeLifecycleOwner not found
+        // - Composed into the View which doesn't propagate ViewTreeSavedStateRegistryOwner!
         composeView.setViewTreeLifecycleOwner(lifecycleOwner)
+        composeView.setViewTreeSavedStateRegistryOwner(lifecycleOwner)
+        composeView.setViewTreeViewModelStoreOwner(lifecycleOwner)
         lifecycleOwner.resume()
     }
 
