@@ -308,11 +308,11 @@ class MainActivity : ComponentActivity() {
                 adRewards.adFreeUntilMillis > adFreeClock ||
                 licenseState.isPro
             val adFreeActive = adRewards.loaded && adRewards.adFreeUntilMillis > adFreeClock
-            val updateNotesActive by UpdateNotesStore.observeShouldShow(
-                this@MainActivity,
-                BuildConfig.VERSION_CODE,
-            )
-                .collectAsStateWithLifecycle(initialValue = false)
+            // `updateNotesActive` es un `mutableStateOf` LOCAL, no una Flow reactiva:
+            // se decide UNA VEZ leyendo el estado ANTES de registrar la ejecución,
+            // porque `markRun` escribe `lastRun = currentVersionCode` y rompería
+            // la condición `lastRun < currentVersionCode`.
+            var updateNotesActive by remember { mutableStateOf(false) }
             val updateNotesSeen by UpdateNotesStore.observeSeen(
                 this@MainActivity,
                 BuildConfig.VERSION_CODE,
@@ -324,8 +324,14 @@ class MainActivity : ComponentActivity() {
                 lifecycleScope.launch { UpdateNotesStore.setSeen(this@MainActivity, versionCode) }
             }
 
-            // Registrar la versión que está ejecutándose (fresca o actualizada).
+            // Registrar la versión que está ejecutándose (fresca o actualizada),
+            // pero decidir antes si se deben mostrar las notas.
             LaunchedEffect(BuildConfig.VERSION_CODE) {
+                val shouldShow = UpdateNotesStore.shouldShow(
+                    this@MainActivity,
+                    BuildConfig.VERSION_CODE,
+                )
+                updateNotesActive = shouldShow
                 UpdateNotesStore.markRun(this@MainActivity, BuildConfig.VERSION_CODE)
             }
 
@@ -476,12 +482,14 @@ class MainActivity : ComponentActivity() {
                             },
                             tutorialActive = updateNotesActive,
                             showTutorialAdSteps = tutorialAdSteps,
-                            onTutorialFinish = { setUpdateNotesSeen(BuildConfig.VERSION_CODE) },
+                            onTutorialFinish = {
+                                // Cerrar el diálogo y marcar la versión como vista.
+                                setUpdateNotesSeen(BuildConfig.VERSION_CODE)
+                                updateNotesActive = false
+                            },
                             onRepeatTutorial = {
-                                // Resetear para volver a mostrar el diálogo de notas
-                                lifecycleScope.launch {
-                                    UpdateNotesStore.setSeen(this@MainActivity, 0)
-                                }
+                                // Repetir: mostrar de nuevo el diálogo de notas.
+                                updateNotesActive = true
                             },
                             onTabBounds = { route, rect ->
                                 when (route) {

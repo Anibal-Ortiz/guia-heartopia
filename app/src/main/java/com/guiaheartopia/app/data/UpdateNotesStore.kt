@@ -58,6 +58,20 @@ object UpdateNotesStore {
             seen >= currentVersionCode
         }
 
+    /**
+     * Calcula UNA VEZ si se deben mostrar las notas, leyendo el estado actual
+     * (versión anterior + vista) ANTES de registrar la ejecución con [markRun].
+     *
+     * Necesario porque [markRun] escribe `lastRun = currentVersionCode`; derivarlo
+     * reactivamente de una Flow haría que `lastRun < currentVersionCode` deje de cumplirse.
+     */
+    suspend fun shouldShow(context: Context, currentVersionCode: Int): Boolean {
+        val prefs = context.prefs.data.first()
+        val lastRun = prefs[KEY_LAST_RUN] ?: 0
+        val seen = prefs[KEY_SEEN_VERSION] ?: 0
+        return lastRun > 0 && lastRun < currentVersionCode && seen < currentVersionCode
+    }
+
     /** Registra la versión que acaba de ejecutarse (se llama en cada lanzamiento). */
     suspend fun markRun(context: Context, versionCode: Int) {
         withContext(Dispatchers.IO) {
