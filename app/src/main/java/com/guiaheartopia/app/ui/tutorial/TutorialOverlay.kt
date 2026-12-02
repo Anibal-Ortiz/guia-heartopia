@@ -105,6 +105,7 @@ enum class TutorialAnchor {
     CodesCard,
     CommunityModes,
     CommunityShare,
+    OverlayCard,
 }
 
 /**
@@ -155,7 +156,8 @@ private enum class InryukanPose(
     Ok(R.drawable.inryukan_ok),
     Asoma(R.drawable.inryukan_asoma, pointX = 0.41f),
     Sorpresa(R.drawable.inryukan_sorpresa),
-    Celebra(R.drawable.inryukan_celebra),
+    /** Copia sin el halo blanco del sticker: se ve limpia fuera de la tarjeta. */
+    Celebra(R.drawable.inryukan_celebra_limpio),
 }
 
 private data class TutorialStep(
@@ -305,6 +307,7 @@ private fun tutorialSteps(showAdSteps: Boolean): List<TutorialStep> = buildList 
             cta = "Siguiente",
         ),
     )
+    addAll(overlayTutorialSteps())
     add(
         TutorialStep(
             anchor = null,
@@ -318,6 +321,65 @@ private fun tutorialSteps(showAdSteps: Boolean): List<TutorialStep> = buildList 
 }
 
 /**
+ * Pasos que explican el overlay flotante. Se usan al final del tutorial principal y,
+ * solos, tras las notas de actualización (ver [overlayTutorialSteps] y `overlayOnly`).
+ */
+private fun overlayTutorialSteps(): List<TutorialStep> = listOf(
+    TutorialStep(
+        anchor = TutorialAnchor.OverlayCard,
+        pose = InryukanPose.Apunta,
+        title = "Overlay flotante",
+        message = "En Inicio, este botón muestra u oculta el overlay. La primera vez te pedirá el permiso " +
+            "«Mostrar sobre otras apps»: concédelo y vuelve a la app.",
+        cta = "Siguiente",
+        interactive = false,
+    ),
+    TutorialStep(
+        anchor = null,
+        pose = InryukanPose.Explica,
+        title = "La pestaña del borde",
+        message = "Con el overlay activo verás una pestaña azul marino en el borde izquierdo. " +
+            "Tócala para abrir el panel y arrástrala hacia arriba o abajo si te estorba. " +
+            "Ahí eliges «Ayuda de tiempo».",
+        cta = "Siguiente",
+    ),
+    TutorialStep(
+        anchor = null,
+        pose = InryukanPose.Ok,
+        title = "Agrega botones",
+        message = "Toca «+» y elige «Temporizador» o «Contador de clics». El temporizador puede ser " +
+            "regresivo (cuenta hasta cero y vibra) o progresivo (sube desde 00:00). " +
+            "Ponle nombre y duración, y pulsa «Listo».",
+        cta = "Siguiente",
+    ),
+    TutorialStep(
+        anchor = null,
+        pose = InryukanPose.Sorpresa,
+        title = "Úsalos jugando",
+        message = "Cada botón flota sobre el juego y lo arrastras donde quieras. Un toque inicia o pausa " +
+            "el temporizador, o suma 1 al contador. Mantenerlo presionado lo reinicia.",
+        cta = "Siguiente",
+    ),
+    TutorialStep(
+        anchor = null,
+        pose = InryukanPose.Explica,
+        title = "Quitar y ocultar",
+        message = "Para borrar un botón, mantén presionado su cuadro en «Ayuda de tiempo» y toca la ×. " +
+            "Para ocultar todo el overlay, vuelve a Inicio y pulsa «Ocultar overlay».",
+        cta = "Siguiente",
+    ),
+)
+
+/** Cierre del tutorial corto del overlay, el que sigue a las notas de actualización. */
+private fun overlayOnlySteps(): List<TutorialStep> = overlayTutorialSteps() + TutorialStep(
+    anchor = null,
+    pose = InryukanPose.Celebra,
+    title = "¡A jugar!",
+    message = "Puedes repetir esta explicación cuando quieras desde Ajustes → Repetir notas de actualización.",
+    cta = "¡Entendido!",
+)
+
+/**
  * Tutorial interactivo sobre la app real: oscurece el fondo, deja un hueco
  * pulsable en el botón explicado y pega a Inryukan a ese botón para que lo señale.
  */
@@ -329,6 +391,8 @@ fun TutorialOverlay(
     onFinish: () -> Unit,
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Solo los pasos del overlay (secuencia posterior a las notas de actualización). */
+    overlayOnly: Boolean = false,
 ) {
     val context = LocalContext.current
     val reduceMotion = remember(context) {
@@ -338,7 +402,9 @@ fun TutorialOverlay(
             1f,
         ) == 0f
     }
-    val steps = remember(showAdSteps) { tutorialSteps(showAdSteps) }
+    val steps = remember(showAdSteps, overlayOnly) {
+        if (overlayOnly) overlayOnlySteps() else tutorialSteps(showAdSteps)
+    }
     var index by rememberSaveable { mutableIntStateOf(0) }
     val safeIndex = index.coerceIn(0, steps.lastIndex)
     val step = steps[safeIndex]
@@ -457,13 +523,18 @@ fun TutorialOverlay(
                     .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Character(
-                    pose = step.pose,
-                    height = characterHeight,
-                    alignment = Alignment.TopCenter,
-                    stepKey = safeIndex,
-                    reduceMotion = reduceMotion,
-                )
+                // La despedida usa la misma presentación que las notas de actualización:
+                // la tarjeta con el texto y, debajo y fuera de ella, Inryukan completo y sin halo.
+                val belowCard = step.pose == InryukanPose.Celebra
+                if (!belowCard) {
+                    Character(
+                        pose = step.pose,
+                        height = characterHeight,
+                        alignment = Alignment.TopCenter,
+                        stepKey = safeIndex,
+                        reduceMotion = reduceMotion,
+                    )
+                }
                 TutorialBubble(
                     step = step,
                     index = safeIndex,
@@ -472,8 +543,18 @@ fun TutorialOverlay(
                     reduceMotion = reduceMotion,
                     onNext = ::advance,
                     onSkip = onSkip,
-                    modifier = Modifier.offset(y = (-12).dp),
+                    modifier = if (belowCard) Modifier else Modifier.offset(y = (-12).dp),
                 )
+                if (belowCard) {
+                    Spacer(Modifier.height(8.dp))
+                    Character(
+                        pose = step.pose,
+                        height = characterHeight,
+                        alignment = Alignment.TopCenter,
+                        stepKey = safeIndex,
+                        reduceMotion = reduceMotion,
+                    )
+                }
             }
         } else {
             // Con foco, Inryukan y la burbuja forman un solo bloque pegado

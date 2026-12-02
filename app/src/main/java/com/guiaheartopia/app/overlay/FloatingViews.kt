@@ -137,7 +137,8 @@ fun EdgeHandle() {
                 .padding(start = 3.dp)
                 .size(width = 6.dp, height = 64.dp)
                 .clip(RoundedCornerShape(3.dp))
-                .background(OverlayColors.Handle),
+                .background(OverlayColors.Handle)
+                .border(0.5.dp, OverlayColors.HandleBorder, RoundedCornerShape(3.dp)),
         )
     }
 }

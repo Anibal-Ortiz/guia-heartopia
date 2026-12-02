@@ -51,6 +51,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -145,7 +146,6 @@ import com.guiaheartopia.app.ui.legal.openTerms
 import com.guiaheartopia.app.ui.AppNavigation
 import com.guiaheartopia.app.ui.NavigationPolicy
 import com.guiaheartopia.app.ui.settings.SettingsScreen
-import com.guiaheartopia.app.ui.settings.OverlaySettingsScreen
 import com.guiaheartopia.app.ui.updates.UpdateAvailableDialog
 import com.guiaheartopia.app.ui.updates.PlayUpdateResult
 import com.guiaheartopia.app.ui.updates.checkPlayUpdate
@@ -556,7 +556,9 @@ private fun AppScaffold(
     val tutorialRegistry = LocalTutorialRegistry.current ?: remember { TutorialRegistry() }
     val scope = rememberCoroutineScope()
     val nav = rememberNavController()
-    val showBanner = !tutorialActive && ads.state.canShowBanner(suppressAds)
+    // Tutorial corto del overlay: sigue a las notas de actualización, en modo chat con Inryukan.
+    var overlayTutorialActive by rememberSaveable { mutableStateOf(false) }
+    val showBanner = !tutorialActive && !overlayTutorialActive && ads.state.canShowBanner(suppressAds)
     var themeFlash by remember { mutableStateOf(false) }
     LaunchedEffect(themeFlash) {
         if (themeFlash) {
@@ -1202,9 +1204,6 @@ private fun AppScaffold(
                     onRepeatUpdateNotes = onRepeatUpdateNotes,
                 )
             }
-            composable("settings/overlay") {
-                OverlaySettingsScreen(onBack = { nav.popBackStack() })
-            }
             composable(
                 "animal/{id}",
                 arguments = listOf(navArgument("id") { type = NavType.StringType }),
@@ -1241,7 +1240,20 @@ private fun AppScaffold(
             UpdateNotesDialog(
                 versionName = BuildConfig.VERSION_NAME,
                 notes = updateNotesFor(BuildConfig.VERSION_CODE),
-                onDismiss = { onUpdateNotesDismiss() },
+                onDismiss = {
+                    onUpdateNotesDismiss()
+                    if (!tutorialActive) overlayTutorialActive = true
+                },
+            )
+        }
+        if (overlayTutorialActive && !tutorialActive && !updateNotesActive) {
+            TutorialOverlay(
+                registry = tutorialRegistry,
+                showAdSteps = false,
+                overlayOnly = true,
+                onNavigate = { tutorialOpen(it) },
+                onFinish = { overlayTutorialActive = false },
+                onSkip = { overlayTutorialActive = false },
             )
         }
     }

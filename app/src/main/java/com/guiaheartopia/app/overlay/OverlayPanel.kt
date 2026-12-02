@@ -17,10 +17,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -140,18 +140,20 @@ fun OverlayPanel(
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val panelWidth = if (maxWidth - 24.dp < 360.dp) maxWidth - 24.dp else 360.dp
+            // Compacto, como el panel del gestor de juegos: ~63 % del ancho, entre 250 y 320 dp.
+            val panelWidth = (maxWidth * 0.63f).coerceIn(250.dp, 320.dp).coerceAtMost(maxWidth - 16.dp)
             Column(
                 modifier = Modifier
-                    .padding(12.dp)
+                    .align(Alignment.CenterStart)
+                    .padding(start = 10.dp)
                     .width(panelWidth)
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(24.dp))
+                    .heightIn(max = maxHeight * 0.86f)
+                    .clip(RoundedCornerShape(22.dp))
                     .background(OverlayColors.Panel)
-                    .border(1.dp, OverlayColors.Divider, RoundedCornerShape(24.dp))
+                    .border(1.dp, OverlayColors.Divider, RoundedCornerShape(22.dp))
                     // Consume los toques para que no cierren el panel.
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
             ) {
                 when (nav.toolId) {
                     TOOL_TIME_HELP -> TimeHelpContent(
@@ -175,37 +177,36 @@ private fun androidx.compose.foundation.layout.ColumnScope.PanelHome(onOpen: (St
             color = OverlayColors.Coral,
             fontFamily = TechTitleFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 22.sp,
+            fontSize = 18.sp,
             letterSpacing = 1.sp,
         )
         Spacer(Modifier.weight(1f))
         IconButtonSmall(OverlayIcon.CLOSE, "Cerrar panel", onClose)
     }
     StatusLine()
-    Spacer(Modifier.height(18.dp))
-    Text("Herramientas", color = OverlayColors.TextMuted, fontSize = 13.sp)
     Spacer(Modifier.height(10.dp))
     Column(
-        modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         OverlayTools.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { tool -> ToolTile(tool) { onOpen(tool.id) } }
             }
         }
     }
+    Spacer(Modifier.height(8.dp))
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onStopOverlay)
-            .padding(vertical = 10.dp, horizontal = 4.dp),
+            .padding(vertical = 6.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OverlayGlyph(OverlayIcon.POWER, OverlayColors.TextMuted, 18.dp)
+        OverlayGlyph(OverlayIcon.POWER, OverlayColors.TextMuted, 16.dp)
         Spacer(Modifier.width(10.dp))
-        Text("Apagar overlay", color = OverlayColors.TextMuted, fontSize = 13.sp)
+        Text("Apagar overlay", color = OverlayColors.TextMuted, fontSize = 12.sp)
     }
 }
 
@@ -236,20 +237,20 @@ private fun statusText(context: Context): String {
 private fun ToolTile(tool: OverlayTool, onClick: () -> Unit) {
     Column(
         modifier = Modifier
-            .size(width = 96.dp, height = 92.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .size(width = 80.dp, height = 74.dp)
+            .clip(RoundedCornerShape(16.dp))
             .background(OverlayColors.Tile)
             .clickable(onClick = onClick)
-            .padding(8.dp),
+            .padding(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        OverlayGlyph(tool.icon, OverlayColors.Cyan, 30.dp)
-        Spacer(Modifier.height(8.dp))
+        OverlayGlyph(tool.icon, OverlayColors.Cyan, 24.dp)
+        Spacer(Modifier.height(6.dp))
         Text(
             tool.label,
             color = OverlayColors.Text,
-            fontSize = 12.sp,
+            fontSize = 11.sp,
             textAlign = TextAlign.Center,
             maxLines = 2,
             lineHeight = 14.sp,
@@ -261,13 +262,13 @@ private fun ToolTile(tool: OverlayTool, onClick: () -> Unit) {
 private fun IconButtonSmall(icon: OverlayIcon, description: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .size(36.dp)
+            .size(32.dp)
             .clip(CircleShape)
             .clickable(onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        OverlayGlyph(icon, OverlayColors.Text, 22.dp)
+        OverlayGlyph(icon, OverlayColors.Text, 20.dp)
     }
 }
 
@@ -276,9 +277,9 @@ private fun ScreenHeader(title: String, onBack: (() -> Unit)?) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         if (onBack != null) {
             IconButtonSmall(OverlayIcon.BACK, "Volver", onBack)
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(4.dp))
         }
-        Text(title, color = OverlayColors.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = OverlayColors.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -329,16 +330,16 @@ private fun TimeHelpList(
     onExit: (() -> Unit)?,
 ) {
     ScreenHeader("Ayuda de tiempo", onExit)
-    Spacer(Modifier.height(14.dp))
+    Spacer(Modifier.height(8.dp))
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(OverlayColors.Card)
-            .padding(14.dp),
+            .padding(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Temporizador flotante", color = OverlayColors.Text, fontSize = 15.sp, modifier = Modifier.weight(1f))
+            Text("Temporizador flotante", color = OverlayColors.Text, fontSize = 13.sp, modifier = Modifier.weight(1f))
             Switch(
                 checked = config.floatingEnabled,
                 onCheckedChange = { checked -> onUpdate { it.copy(floatingEnabled = checked) } },
@@ -356,13 +357,13 @@ private fun TimeHelpList(
         Text(
             "Cuando se habilita, el temporizador flotante se mostrará durante el juego.",
             color = OverlayColors.TextMuted,
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
         )
     }
-    Spacer(Modifier.height(16.dp))
+    Spacer(Modifier.height(10.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Temporizadores y contadores", color = OverlayColors.TextMuted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Text("Temporizadores y contadores", color = OverlayColors.TextMuted, fontSize = 12.sp, modifier = Modifier.weight(1f))
         if (state.deleteMode) {
             Text(
                 "Listo",
@@ -373,10 +374,10 @@ private fun TimeHelpList(
             )
         }
     }
-    Spacer(Modifier.height(10.dp))
+    Spacer(Modifier.height(6.dp))
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         config.items.forEach { item ->
             ItemSlot(
@@ -393,9 +394,9 @@ private fun TimeHelpList(
     }
     if (state.choosing) {
         Spacer(Modifier.height(12.dp))
-        Text("¿Qué quieres agregar?", color = OverlayColors.Text, fontSize = 13.sp)
+        Text("¿Qué quieres agregar?", color = OverlayColors.Text, fontSize = 12.sp)
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ChoiceButton("Temporizador", OverlayIcon.TIMER, Modifier.weight(1f)) {
                 val id = UUID.randomUUID().toString()
                 onUpdate { it.addItem(OverlayKind.TIMER, id) }
@@ -410,7 +411,7 @@ private fun TimeHelpList(
             }
         }
     }
-    Spacer(Modifier.height(14.dp))
+    Spacer(Modifier.height(10.dp))
     Text(
         when {
             state.deleteMode -> "Toca la × de un botón para eliminarlo."
@@ -418,8 +419,8 @@ private fun TimeHelpList(
             else -> "Presiona un temporizador para editar sus preferencias. Mantenlo presionado para eliminar."
         },
         color = OverlayColors.TextMuted,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
+        fontSize = 11.sp,
+        lineHeight = 15.sp,
     )
     if (!config.canAdd()) {
         Spacer(Modifier.height(6.dp))
@@ -430,8 +431,8 @@ private fun TimeHelpList(
         "En pantalla: toca un temporizador para iniciarlo o pausarlo y mantenlo presionado para reiniciarlo. " +
             "Toca un contador para sumar 1 y mantenlo presionado para volver a cero. Arrástralos donde quieras.",
         color = OverlayColors.TextFaint,
-        fontSize = 11.sp,
-        lineHeight = 15.sp,
+        fontSize = 10.sp,
+        lineHeight = 13.sp,
     )
 }
 
@@ -443,22 +444,22 @@ private fun ItemSlot(
     onLongClick: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    Box(modifier = Modifier.size(width = 78.dp, height = 88.dp)) {
+    Box(modifier = Modifier.size(width = 62.dp, height = 70.dp)) {
         Column(
             modifier = Modifier
-                .padding(top = 6.dp, end = 6.dp)
+                .padding(top = 5.dp, end = 5.dp)
                 .fillMaxSize()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(OverlayColors.Tile)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .padding(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Box(Modifier.height(30.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.height(24.dp), contentAlignment = Alignment.Center) {
                 when {
                     item.kind == OverlayKind.CLICK -> SlotValue(item.clicks.toString())
-                    !item.countDown -> OverlayGlyph(OverlayIcon.UP, OverlayColors.Cyan, 24.dp)
+                    !item.countDown -> OverlayGlyph(OverlayIcon.UP, OverlayColors.Cyan, 20.dp)
                     item.durationSec < 1000 -> SlotValue(item.durationSec.toString())
                     else -> SlotValue(TimerMath.format(item.durationSec.toLong()))
                 }
@@ -476,7 +477,7 @@ private fun ItemSlot(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .size(24.dp)
+                    .size(22.dp)
                     .clip(CircleShape)
                     .background(OverlayColors.Coral)
                     .clickable(onClick = onDelete)
@@ -496,7 +497,7 @@ private fun SlotValue(text: String) {
         color = OverlayColors.Cyan,
         fontFamily = TechTitleFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = if (text.length <= 3) 20.sp else 14.sp,
+        fontSize = if (text.length <= 3) 17.sp else 12.sp,
         maxLines = 1,
     )
 }
@@ -505,16 +506,16 @@ private fun SlotValue(text: String) {
 private fun AddSlot(selected: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .padding(top = 6.dp, end = 6.dp)
-            .size(width = 72.dp, height = 82.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .padding(top = 5.dp, end = 5.dp)
+            .size(width = 57.dp, height = 65.dp)
+            .clip(RoundedCornerShape(14.dp))
             .background(if (selected) OverlayColors.TileActive else OverlayColors.Tile)
             .border(1.dp, if (selected) OverlayColors.Coral else OverlayColors.Divider, RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .semantics { contentDescription = "Agregar" },
         contentAlignment = Alignment.Center,
     ) {
-        OverlayGlyph(OverlayIcon.PLUS, if (selected) OverlayColors.Coral else OverlayColors.Text, 28.dp)
+        OverlayGlyph(OverlayIcon.PLUS, if (selected) OverlayColors.Coral else OverlayColors.Text, 24.dp)
     }
 }
 
@@ -525,12 +526,12 @@ private fun ChoiceButton(label: String, icon: OverlayIcon, modifier: Modifier, o
             .clip(RoundedCornerShape(14.dp))
             .background(OverlayColors.Tile)
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 12.dp),
+            .padding(horizontal = 8.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OverlayGlyph(icon, OverlayColors.Cyan, 20.dp)
-        Spacer(Modifier.width(8.dp))
-        Text(label, color = OverlayColors.Text, fontSize = 13.sp, maxLines = 2, lineHeight = 16.sp)
+        OverlayGlyph(icon, OverlayColors.Cyan, 18.dp)
+        Spacer(Modifier.width(6.dp))
+        Text(label, color = OverlayColors.Text, fontSize = 12.sp, maxLines = 2, lineHeight = 16.sp)
     }
 }
 
@@ -546,16 +547,16 @@ private fun NameField(name: String, placeholder: String, onChange: (String) -> U
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(OverlayColors.Card)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f)) {
-            if (name.isEmpty()) Text(placeholder, color = OverlayColors.TextFaint, fontSize = 16.sp)
+            if (name.isEmpty()) Text(placeholder, color = OverlayColors.TextFaint, fontSize = 14.sp)
             BasicTextField(
                 value = name,
                 onValueChange = { onChange(it.take(MAX_NAME_LENGTH)) },
                 singleLine = true,
-                textStyle = TextStyle(color = OverlayColors.Text, fontSize = 16.sp),
+                textStyle = TextStyle(color = OverlayColors.Text, fontSize = 14.sp),
                 cursorBrush = SolidColor(OverlayColors.Cyan),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
@@ -563,7 +564,7 @@ private fun NameField(name: String, placeholder: String, onChange: (String) -> U
             )
         }
         Spacer(Modifier.width(8.dp))
-        OverlayGlyph(OverlayIcon.PENCIL, OverlayColors.TextMuted, 18.dp)
+        OverlayGlyph(OverlayIcon.PENCIL, OverlayColors.TextMuted, 16.dp)
     }
 }
 
@@ -572,13 +573,13 @@ private fun PrimaryButton(text: String, enabled: Boolean = true, onClick: () -> 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(46.dp)
-            .clip(RoundedCornerShape(23.dp))
+            .height(40.dp)
+            .clip(RoundedCornerShape(20.dp))
             .background(if (enabled) OverlayColors.Coral else OverlayColors.Tile)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = if (enabled) Color.White else OverlayColors.TextFaint, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(text, color = if (enabled) Color.White else OverlayColors.TextFaint, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -589,10 +590,10 @@ private fun DeleteButton(onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(23.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 10.dp),
+            .padding(vertical = 7.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text("Eliminar", color = OverlayColors.Coral, fontSize = 14.sp)
+        Text("Eliminar", color = OverlayColors.Coral, fontSize = 13.sp)
     }
 }
 
@@ -612,28 +613,28 @@ private fun TimerEditor(
     fun draft() = item.copy(name = name.trim(), countDown = countDown, durationSec = if (valid) total else item.durationSec)
 
     ScreenHeader("Editar temporizador") { onSave(draft()); onBack() }
-    Spacer(Modifier.height(14.dp))
+    Spacer(Modifier.height(8.dp))
     NameField(name, DEFAULT_TIMER_NAME) { name = it }
-    Spacer(Modifier.height(14.dp))
+    Spacer(Modifier.height(8.dp))
     Segmented(
         options = listOf("Cuenta regresiva", "Cuenta progresiva"),
         selected = if (countDown) 0 else 1,
         onSelect = { countDown = it == 0 },
     )
-    Spacer(Modifier.height(16.dp))
+    Spacer(Modifier.height(8.dp))
     if (countDown) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("minutos", color = OverlayColors.TextMuted, fontSize = 12.sp)
-                WheelPicker(value = minutes, count = 60, onValueChange = { minutes = it }, modifier = Modifier.width(96.dp))
+                Text("minutos", color = OverlayColors.TextMuted, fontSize = 11.sp)
+                WheelPicker(value = minutes, count = 60, onValueChange = { minutes = it }, modifier = Modifier.width(80.dp))
             }
-            Text(":", color = OverlayColors.Text, fontSize = 28.sp, modifier = Modifier.align(Alignment.CenterVertically).offset(y = 8.dp))
+            Text(":", color = OverlayColors.Text, fontSize = 22.sp, modifier = Modifier.align(Alignment.CenterVertically).offset(y = 6.dp))
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("segundos", color = OverlayColors.TextMuted, fontSize = 12.sp)
-                WheelPicker(value = seconds, count = 60, onValueChange = { seconds = it }, modifier = Modifier.width(96.dp))
+                Text("segundos", color = OverlayColors.TextMuted, fontSize = 11.sp)
+                WheelPicker(value = seconds, count = 60, onValueChange = { seconds = it }, modifier = Modifier.width(80.dp))
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(4.dp))
         Text(
             if (valid) "Total: $total segundos" else "Elige al menos 1 segundo",
             color = if (valid) OverlayColors.TextMuted else OverlayColors.Coral,
@@ -649,7 +650,7 @@ private fun TimerEditor(
             lineHeight = 18.sp,
         )
     }
-    Spacer(Modifier.height(18.dp))
+    Spacer(Modifier.height(10.dp))
     PrimaryButton("Listo", enabled = valid) { onSave(draft()); onBack() }
     Spacer(Modifier.height(4.dp))
     DeleteButton { onDelete(); onBack() }
@@ -664,16 +665,16 @@ private fun ClickEditor(
 ) {
     var name by remember(item.id) { mutableStateOf(item.name) }
     ScreenHeader("Editar contador") { onSave(item.copy(name = name.trim())); onBack() }
-    Spacer(Modifier.height(14.dp))
+    Spacer(Modifier.height(8.dp))
     NameField(name, DEFAULT_CLICK_NAME) { name = it }
-    Spacer(Modifier.height(18.dp))
+    Spacer(Modifier.height(10.dp))
     Text("Clics", color = OverlayColors.TextMuted, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
     Text(
         item.clicks.toString(),
         color = OverlayColors.Cyan,
         fontFamily = TechTitleFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 40.sp,
+        fontSize = 32.sp,
         modifier = Modifier.fillMaxWidth(),
         textAlign = TextAlign.Center,
     )
@@ -690,7 +691,7 @@ private fun ClickEditor(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         )
     }
-    Spacer(Modifier.height(18.dp))
+    Spacer(Modifier.height(10.dp))
     PrimaryButton("Listo") { onSave(item.copy(name = name.trim())); onBack() }
     Spacer(Modifier.height(4.dp))
     DeleteButton { onDelete(); onBack() }
@@ -701,17 +702,17 @@ private fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> U
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(OverlayColors.Tile)
-            .padding(4.dp),
+            .padding(3.dp),
     ) {
         options.forEachIndexed { index, label ->
             val isSelected = index == selected
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(36.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .height(32.dp)
+                    .clip(RoundedCornerShape(16.dp))
                     .background(if (isSelected) OverlayColors.Cyan else Color.Transparent)
                     .clickable { onSelect(index) },
                 contentAlignment = Alignment.Center,
@@ -719,7 +720,7 @@ private fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> U
                 Text(
                     label,
                     color = if (isSelected) OverlayColors.PanelSolid else OverlayColors.TextMuted,
-                    fontSize = 13.sp,
+                    fontSize = 11.sp,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                     maxLines = 1,
                 )
@@ -731,7 +732,7 @@ private fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> U
 /** Rueda de selección 00–59 con el valor central resaltado y los vecinos atenuados. */
 @Composable
 private fun WheelPicker(value: Int, count: Int, onValueChange: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val itemHeight = 44.dp
+    val itemHeight = 36.dp
     val state = rememberLazyListState(initialFirstVisibleItemIndex = value.coerceIn(0, count - 1))
     val fling = rememberSnapFlingBehavior(lazyListState = state, snapPosition = SnapPosition.Center)
     val scope = rememberCoroutineScope()
@@ -774,7 +775,7 @@ private fun WheelPicker(value: Int, count: Int, onValueChange: (Int) -> Unit, mo
                         color = if (distance == 0) OverlayColors.Cyan else OverlayColors.TextMuted,
                         fontFamily = TechTitleFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = if (distance == 0) 26.sp else 18.sp,
+                        fontSize = if (distance == 0) 22.sp else 15.sp,
                         modifier = Modifier.alpha(if (distance == 0) 1f else 0.45f),
                     )
                 }

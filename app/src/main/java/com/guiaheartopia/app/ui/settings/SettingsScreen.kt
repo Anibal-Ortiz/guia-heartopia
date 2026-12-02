@@ -21,7 +21,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import android.content.Intent
@@ -64,7 +63,6 @@ import com.guiaheartopia.app.ui.theme.Paper
 import com.guiaheartopia.app.BuildConfig
 import com.guiaheartopia.app.R
 import com.guiaheartopia.app.ads.AdsMode
-import com.guiaheartopia.app.data.OverlayStore
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -147,8 +145,6 @@ fun SettingsScreen(
         Text(stringResource(R.string.app_full_name), style = MaterialTheme.typography.titleMedium)
         Text(StoreCopy.UNOFFICIAL, style = MaterialTheme.typography.bodyMedium)
         ContentUpdateCard()
-
-        OverlaySettingsCard()
 
         PixelCard {
             Text("Horarios", style = MaterialTheme.typography.titleMedium)

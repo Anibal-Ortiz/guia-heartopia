@@ -482,6 +482,8 @@ fun HomeScreen(
         // Live Game Time Widget
         GameTimeCard(zone.id)
 
+        OverlayHomeCard()
+
         val totalItems = remember(catalog) { catalog.size }
         val totalFound = remember(catalog, ui.found) { catalog.count { it.id in ui.found } }
         val collectionPercent = remember(totalItems, totalFound) {

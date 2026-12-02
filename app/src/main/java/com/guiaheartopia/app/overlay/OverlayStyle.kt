@@ -34,7 +34,8 @@ object OverlayColors {
     val Divider = Color(0xFF26363F)
     val Floating = Color(0xB03A2A5C)
     val FloatingBorder = Color(0x40FFFFFF)
-    val Handle = Color(0x99FFFFFF)
+    val Handle = Color(0xE61B2A4A)
+    val HandleBorder = Color(0x66FFFFFF)
     val Scrim = Color(0x55000000)
 }
 
