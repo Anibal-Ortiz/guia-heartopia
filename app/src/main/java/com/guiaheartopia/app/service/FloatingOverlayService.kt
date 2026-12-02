@@ -205,34 +205,18 @@ class FloatingOverlayService : Service() {
     }
 
     private fun addPanelView() {
-        if (panelView != null) return
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            } else {
-                WindowManager.LayoutParams.TYPE_PHONE
-            },
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
-            PixelFormat.TRANSLUCENT
-        )
-        params.gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
-        params.x = -280
-        params.y = 0
-        params.width = dpToPx(260f)
-        params.height = dpToPx(420f)
-
+        // El panel se renderiza dentro del MISMO ComposeView (OverlayRoot);
+        // no se añade una segunda ventana al WindowManager.
         panelView = composeView
-        windowManager.addView(panelView!!, params)
-        panelParams = params
+        panelParams = handleParams
+        recomposeOverlay()
     }
 
     private fun removePanelView() {
-        panelView?.let { windowManager.removeView(it) }
+        // No se quita la ventana; el panel es solo estado de composición.
         panelView = null
         panelParams = null
+        recomposeOverlay()
     }
 
     private fun dpToPx(dp: Float): Int {
