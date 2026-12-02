@@ -1,7 +1,7 @@
 package com.guiaheartopia.app.ui.updates
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,9 +41,10 @@ fun updateNotesFor(versionCode: Int): String = when (versionCode) {
 
 /**
  * Diálogo de notas de actualización: Inryukan saludando junto a la novedad de la versión recién
- * instalada o actualizada, con un botón de cierre. Reemplaza al tutorial paso a paso: se muestra
- * una sola vez por versión y solo cuando la app ya estaba instalada previamente (actualización,
- * nunca en una instalación nueva).
+ * instalada o actualizada, con un botón de cierre.
+ *
+ * Diseño igual al tutorial: Inryukan aparece fuera del cuadro (sobre el fondo), y el contenido
+ * (título, notas, botón) va dentro del PixelCard blanco.
  */
 @Composable
 fun UpdateNotesDialog(
@@ -60,16 +61,27 @@ fun UpdateNotesDialog(
             modifier = Modifier
                 .align(Alignment.Center)
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            // Inryukan fuera del cuadro, sobre el fondo (como en el tutorial)
+            Image(
+                painter = painterResource(R.drawable.inryukan_celebra),
+                contentDescription = null,
+                modifier = Modifier
+                    .height(150.dp)
+                    .align(Alignment.CenterHorizontally),
+            )
+            Spacer(Modifier.height(12.dp))
+
+            // Cuadro blanco solo con texto y botón
             PixelCard(
                 modifier = Modifier.fillMaxWidth(),
                 container = Paper,
                 shape = RoundedCornerShape(18.dp),
                 borderColor = Line,
             ) {
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(8.dp).background(GreenDark, CircleShape))
                         Spacer(Modifier.width(6.dp))
@@ -83,25 +95,19 @@ fun UpdateNotesDialog(
                         Spacer(Modifier.weight(1f))
                         Text(text = "v$versionName", style = MaterialTheme.typography.labelSmall, color = Muted)
                     }
-                    Spacer(Modifier.height(8.dp))
-                    Image(
-                        painter = painterResource(R.drawable.inryukan_celebra),
-                        contentDescription = null,
-                        modifier = Modifier.height(120.dp),
-                    )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(12.dp))
                     Text(
                         text = "¡Actualización $versionName!",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                         color = Ink,
                     )
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text(
                         text = notes,
                         style = MaterialTheme.typography.bodyMedium,
                         color = Ink,
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(16.dp))
                     PixelButton(
                         text = "Entendido",
                         onClick = onDismiss,

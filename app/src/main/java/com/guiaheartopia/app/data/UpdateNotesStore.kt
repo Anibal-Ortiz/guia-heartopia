@@ -2,10 +2,20 @@ package com.guiaheartopia.app.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
 
 private val Context.updateNotesStore by preferencesDataStore(name = "guia_update_notes")
 
@@ -23,30 +33,50 @@ object UpdateNotesStore {
     private val KEY_LAST_RUN = intPreferencesKey("last_run_version_code")
     private val KEY_SEEN_VERSION = intPreferencesKey("seen_version_code")
 
+    private val mutex = Mutex()
+
+    private val Context.prefs
+        get() = applicationContext.updateNotesStore
+
     /**
-     * Emite true solo si se cumplen las tres condiciones:
+     * Emite true solo si se deben mostrar las notas de actualización:
      * - [lastRun] > 0: la app ya se había ejecutado antes (descarta instalación nueva).
      * - [lastRun] < [currentVersionCode]: es una actualización, no la misma versión.
      * - [seen] < [currentVersionCode]: las notas de esta versión aún no se han mostrado.
      */
-    fun observe(context: Context, currentVersionCode: Int): Flow<Boolean> =
-        context.applicationContext.updateNotesStore.data.map { prefs ->
+    fun observeShouldShow(context: Context, currentVersionCode: Int): Flow<Boolean> =
+        context.prefs.data.map { prefs ->
             val lastRun = prefs[KEY_LAST_RUN] ?: 0
             val seen = prefs[KEY_SEEN_VERSION] ?: 0
             lastRun > 0 && lastRun < currentVersionCode && seen < currentVersionCode
         }
 
+    /** Emite true si las notas de la versión actual ya se mostraron. */
+    fun observeSeen(context: Context, currentVersionCode: Int): Flow<Boolean> =
+        context.prefs.data.map { prefs ->
+            val seen = prefs[KEY_SEEN_VERSION] ?: 0
+            seen >= currentVersionCode
+        }
+
     /** Registra la versión que acaba de ejecutarse (se llama en cada lanzamiento). */
     suspend fun markRun(context: Context, versionCode: Int) {
-        context.applicationContext.updateNotesStore.edit { prefs ->
-            prefs[KEY_LAST_RUN] = versionCode
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                context.prefs.edit { prefs ->
+                    prefs[KEY_LAST_RUN] = versionCode
+                }
+            }
         }
     }
 
     /** Marca las notas de esta versión como vistas. */
     suspend fun setSeen(context: Context, versionCode: Int) {
-        context.applicationContext.updateNotesStore.edit { prefs ->
-            prefs[KEY_SEEN_VERSION] = versionCode
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                context.prefs.edit { prefs ->
+                    prefs[KEY_SEEN_VERSION] = versionCode
+                }
+            }
         }
     }
 }

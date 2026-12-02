@@ -308,13 +308,17 @@ class MainActivity : ComponentActivity() {
                 adRewards.adFreeUntilMillis > adFreeClock ||
                 licenseState.isPro
             val adFreeActive = adRewards.loaded && adRewards.adFreeUntilMillis > adFreeClock
-            val updateNotesSeen by UpdateNotesStore.observe(
+            val updateNotesActive by UpdateNotesStore.observeShouldShow(
+                this@MainActivity,
+                BuildConfig.VERSION_CODE,
+            )
+                .collectAsStateWithLifecycle(initialValue = false)
+            val updateNotesSeen by UpdateNotesStore.observeSeen(
                 this@MainActivity,
                 BuildConfig.VERSION_CODE,
             )
                 .collectAsStateWithLifecycle(initialValue = true)
             val tutorialRegistry = remember { TutorialRegistry() }
-            val updateNotesActive = !updateNotesSeen
             val tutorialAdSteps = !licenseState.isPro && adRewards.loaded
             fun setUpdateNotesSeen(versionCode: Int) {
                 lifecycleScope.launch { UpdateNotesStore.setSeen(this@MainActivity, versionCode) }
