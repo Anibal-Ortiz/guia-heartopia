@@ -9,10 +9,8 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
 import android.view.Gravity
-import android.view.View
 import android.view.WindowManager
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
@@ -33,10 +31,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collect
 
-/**
- * Foreground Service que mantiene el overlay flotante persistente (Game Dashboard style).
- * Sobrevive al cierre de la app. El handle lateral está siempre visible y el panel se expande al tocarlo.
- */
 class FloatingOverlayService : Service() {
 
     private val scope = CoroutineScope(Job() + Dispatchers.Main.immediate)
@@ -45,15 +39,11 @@ class FloatingOverlayService : Service() {
     private lateinit var windowManager: WindowManager
     private lateinit var composeView: ComposeView
 
-    private var handleParams: WindowManager.LayoutParams? = null
-    private var panelParams: WindowManager.LayoutParams? = null
-
-    private var isPanelExpanded = false
-    private var handleView: View? = null
-    private var panelView: View? = null
+    private var overlayAdded = false
 
     private var overlayEnabled = false
     private var counters: List<CounterInfo> = emptyList()
+    private var isPanelExpanded = false
 
     override fun onCreate() {
         super.onCreate()
@@ -99,9 +89,6 @@ class FloatingOverlayService : Service() {
 
     private fun buildComposeView() {
         composeView = ComposeView(this)
-        // ComposeView en un Service no hereda estos owners; sin ellos `setContent` lanza:
-        // - ViewTreeLifecycleOwner not found
-        // - Composed into the View which doesn't propagate ViewTreeSavedStateRegistryOwner!
         composeView.setViewTreeLifecycleOwner(lifecycleOwner)
         composeView.setViewTreeSavedStateRegistryOwner(lifecycleOwner)
         composeView.setViewTreeViewModelStoreOwner(lifecycleOwner)
@@ -112,6 +99,7 @@ class FloatingOverlayService : Service() {
         composeView.setContent {
             OverlayRoot(
                 counters = counters,
+                isPanelExpanded = isPanelExpanded,
                 onCounterValueChanged = { id, newValue ->
                     scope.launch {
                         val updated = counters.map {
@@ -146,9 +134,8 @@ class FloatingOverlayService : Service() {
                 },
                 onHandleClick = {
                     isPanelExpanded = !isPanelExpanded
-                    ensureOverlayVisible()
+                    recomposeOverlay()
                 },
-                isPanelExpanded = isPanelExpanded,
                 onPanelExpandedChange = { isPanelExpanded = it },
                 onSavePosition = { id, x, y ->
                     scope.launch {
@@ -163,25 +150,10 @@ class FloatingOverlayService : Service() {
     }
 
     private fun ensureOverlayVisible() {
-        if (!overlayEnabled) return
-        addHandleView()
-        if (isPanelExpanded) {
-            addPanelView()
-        } else {
-            removePanelView()
-        }
-    }
-
-    private fun removeOverlay() {
-        removePanelView()
-        removeHandleView()
-    }
-
-    private fun addHandleView() {
-        if (handleView != null) return
+        if (!overlayEnabled || overlayAdded) return
         val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
             } else {
@@ -192,41 +164,20 @@ class FloatingOverlayService : Service() {
                 WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
             PixelFormat.TRANSLUCENT
         )
-        params.gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+        params.gravity = Gravity.LEFT or Gravity.TOP
         params.x = 0
         params.y = 0
-        params.width = dpToPx(56f)
-        params.height = dpToPx(56f)
-
-        handleView = composeView
-        windowManager.addView(handleView!!, params)
-        handleParams = params
-    }
-
-    private fun removeHandleView() {
-        handleView?.let { windowManager.removeView(it) }
-        handleView = null
-        handleParams = null
-    }
-
-    private fun addPanelView() {
-        // El panel se renderiza dentro del MISMO ComposeView (OverlayRoot);
-        // no se añade una segunda ventana al WindowManager.
-        panelView = composeView
-        panelParams = handleParams
+        windowManager.addView(composeView, params)
+        overlayAdded = true
         recomposeOverlay()
     }
 
-    private fun removePanelView() {
-        // No se quita la ventana; el panel es solo estado de composición.
-        panelView = null
-        panelParams = null
-        recomposeOverlay()
-    }
-
-    private fun dpToPx(dp: Float): Int {
-        val metrics = resources.displayMetrics
-        return (dp * metrics.density + 0.5f).toInt()
+    private fun removeOverlay() {
+        if (overlayAdded) {
+            windowManager.removeView(composeView)
+            overlayAdded = false
+        }
+        isPanelExpanded = false
     }
 
     private fun buildNotification(): Notification {

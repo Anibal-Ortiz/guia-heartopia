@@ -14,9 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,12 +24,12 @@ import com.guiaheartopia.app.data.CounterType
 import com.guiaheartopia.app.ui.theme.GreenDark
 import com.guiaheartopia.app.ui.theme.Ink
 
-/** Contador de clicks: cuadrado negro semi-transparente, número grande, tap = +1. */
 @Composable
 fun ClickCounterView(
     counter: CounterInfo,
     onValueChange: (Long) -> Unit,
     onRemove: () -> Unit,
+    onSavePosition: (Float, Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -62,28 +59,25 @@ fun ClickCounterView(
     }
 }
 
-/** Contador de tiempo: cuadrado negro, play/pause, reset, ±1s, cuenta arriba/abajo. */
 @Composable
 fun TimerCounterView(
     counter: CounterInfo,
-    onTick: () -> Unit,
+    onValueChange: (Long) -> Unit,
     onToggle: () -> Unit,
     onReset: () -> Unit,
     onToggleDirection: () -> Unit,
     onRemove: () -> Unit,
+    onSavePosition: (Float, Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val showControlsState = remember { mutableStateOf(false) }
-
     Box(
         modifier = modifier
             .size(96.dp)
             .background(Color.Black.copy(alpha = 0.75f), RoundedCornerShape(14.dp))
             .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(14.dp))
             .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = { showControlsState.value = !showControlsState.value }),
+            .clickable(onClick = { onToggle() }),
     ) {
-        val showControls = showControlsState.value
         Column(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center,
@@ -94,48 +88,6 @@ fun TimerCounterView(
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
                 color = Color.White,
             )
-
-            if (showControls) {
-                Box(
-                    modifier = Modifier
-                        .padding(top = 4.dp)
-                        .size(84.dp)
-                        .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(8.dp)),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxSize().padding(4.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        IconButton(
-                            onClick = onToggle,
-                            contentDescription = if (counter.timerRunning) "Pausar" else "Reproducir",
-                        ) {
-                            Text(
-                                text = if (counter.timerRunning) "⏸" else "▶",
-                                color = Color.White,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
-                        IconButton(
-                            onClick = onReset,
-                            contentDescription = "Reset",
-                        ) {
-                            Text(text = "↺", color = Color.White, style = MaterialTheme.typography.bodyMedium)
-                        }
-                        IconButton(
-                            onClick = onToggleDirection,
-                            contentDescription = if (counter.timerCountDown) "Cuenta arriba" else "Cuenta atrás",
-                        ) {
-                            Text(
-                                text = if (counter.timerCountDown) "↑" else "↓",
-                                color = Color.White,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                    }
-                }
-            }
         }
     }
 }
@@ -145,17 +97,4 @@ private fun formatMs(ms: Long): String {
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
     return "${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}"
-}
-
-@Composable
-private fun IconButton(onClick: () -> Unit, contentDescription: String, content: @Composable () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(28.dp)
-            .background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(8.dp))
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick),
-    ) {
-        content()
-    }
 }

@@ -33,58 +33,55 @@ import com.guiaheartopia.app.ui.theme.Line
 import com.guiaheartopia.app.ui.theme.Muted
 import com.guiaheartopia.app.ui.theme.Paper
 
-/** Raíz del overlay: contenedor full-screen con contadores sobrepuestos + handle lateral + panel modal. */
 @Composable
 fun OverlayRoot(
     counters: List<CounterInfo>,
+    isPanelExpanded: Boolean,
     onCounterValueChanged: (String, Long) -> Unit,
     onCounterRemoved: (String) -> Unit,
     onAddCounter: (CounterType) -> Unit,
     onHandleClick: () -> Unit,
-    isPanelExpanded: Boolean,
     onPanelExpandedChange: (Boolean) -> Unit,
     onSavePosition: (String, Float, Float) -> Unit,
 ) {
     Box(
         modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopEnd,
+        contentAlignment = Alignment.TopStart,
     ) {
-        // Renderiza cada contador visible (sin posicionamiento absoluto por ahora)
         counters.filter { it.visible }.forEach { counter ->
             when (counter.type) {
                 CounterType.CLICK -> ClickCounterView(
                     counter = counter,
                     onValueChange = { onCounterValueChanged(counter.id, it) },
                     onRemove = { onCounterRemoved(counter.id) },
+                    onSavePosition = { x, y -> onSavePosition(counter.id, x, y) },
                 )
                 CounterType.TIMER -> TimerCounterView(
                     counter = counter,
-                    onTick = { onCounterValueChanged(counter.id, counter.value + 1000) },
+                    onValueChange = { onCounterValueChanged(counter.id, it) },
                     onToggle = { },
                     onReset = { onCounterValueChanged(counter.id, 0) },
                     onToggleDirection = { },
                     onRemove = { onCounterRemoved(counter.id) },
+                    onSavePosition = { x, y -> onSavePosition(counter.id, x, y) },
                 )
             }
         }
 
-        // Handle lateral (siempre visible, arriba a la derecha)
         FloatingHandle(
             onClick = onHandleClick,
             isExpanded = isPanelExpanded,
         )
 
-        // Panel expandido (modal sobrepuesto)
         if (isPanelExpanded) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.3f)),
+                    .background(Color.Black.copy(alpha = 0.35f)),
                 contentAlignment = Alignment.Center,
             ) {
                 FloatingPanel(
                     counters = counters,
-                    onCounterClicked = { id -> },
                     onAddCounter = onAddCounter,
                     onRemoveCounter = onCounterRemoved,
                     onClose = { onPanelExpandedChange(false) },
@@ -94,7 +91,6 @@ fun OverlayRoot(
     }
 }
 
-/** Burbuja lateral (handle) del overlay. */
 @Composable
 private fun FloatingHandle(
     onClick: () -> Unit,
@@ -103,11 +99,11 @@ private fun FloatingHandle(
     Box(
         modifier = Modifier
             .size(56.dp)
-            .background(Color.Black.copy(alpha = 0.75f), RoundedCornerShape(16.dp))
-            .border(1.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(16.dp))
+            .background(Color.Black.copy(alpha = 0.8f), RoundedCornerShape(16.dp))
+            .border(1.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
-            .padding(top = 80.dp, end = 20.dp),
+            .padding(top = 200.dp, start = 12.dp),
     ) {
         Text(
             text = if (isExpanded) "✕" else "●",
@@ -118,22 +114,20 @@ private fun FloatingHandle(
     }
 }
 
-/** Panel expandido con lista de contadores. */
 @Composable
 private fun FloatingPanel(
     counters: List<CounterInfo>,
-    onCounterClicked: (String) -> Unit,
     onAddCounter: (CounterType) -> Unit,
     onRemoveCounter: (String) -> Unit,
     onClose: () -> Unit,
 ) {
     Column(
         modifier = Modifier
-            .size(240.dp)
-            .background(Paper, RoundedCornerShape(12.dp))
-            .border(1.dp, Line, RoundedCornerShape(12.dp))
-            .padding(horizontal = 12.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .size(260.dp)
+            .background(Paper, RoundedCornerShape(16.dp))
+            .border(1.dp, Line, RoundedCornerShape(16.dp))
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -167,43 +161,44 @@ private fun FloatingPanel(
             visibleCounters.forEach { counter ->
                 CounterItem(
                     counter = counter,
-                    onClick = { onCounterClicked(counter.id) },
                     onRemove = { onRemoveCounter(counter.id) },
                 )
             }
         }
 
-        Spacer(modifier = Modifier.size(12.dp))
+        Spacer(modifier = Modifier.size(16.dp))
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.CenterHorizontally),
+        TextButton(
+            onClick = { onAddCounter(CounterType.CLICK) },
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
-                text = "+ Agregar",
+                text = "+ Agregar contador de clics",
                 style = MaterialTheme.typography.labelMedium.copy(color = GreenDark, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-                modifier = Modifier
-                    .padding(vertical = 6.dp, horizontal = 12.dp)
-                    .background(Color.White.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
-                    .clickable(onClick = { /* se maneja desde el padre */ }),
+            )
+        }
+
+        TextButton(
+            onClick = { onAddCounter(CounterType.TIMER) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = "+ Agregar temporizador",
+                style = MaterialTheme.typography.labelMedium.copy(color = GreenDark, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
             )
         }
     }
 }
 
-/** Item individual de contador dentro del panel. */
 @Composable
 private fun CounterItem(
     counter: CounterInfo,
-    onClick: () -> Unit,
-    onRemove: () -> Unit,
+    onRemove: (String) -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp)
-            .clickable(onClick = onClick),
+            .padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -216,14 +211,24 @@ private fun CounterItem(
             color = Ink,
         )
         Text(
-            text = counter.value.toString(),
+            text = when (counter.type) {
+                CounterType.CLICK -> counter.value.toString()
+                CounterType.TIMER -> formatMs(counter.value)
+            },
             style = MaterialTheme.typography.bodySmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
             color = GreenDark,
         )
         Text(
             text = "🗑",
             style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.clickable(onClick = onRemove),
+            modifier = Modifier.clickable(onClick = { onRemove(counter.id) }),
         )
     }
+}
+
+private fun formatMs(ms: Long): String {
+    val totalSeconds = ms / 1000
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    return "${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}"
 }
