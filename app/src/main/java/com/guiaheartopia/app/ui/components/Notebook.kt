@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -135,11 +136,93 @@ fun SectionBanner(
                     .fillMaxHeight()
                     .fillMaxWidth(if (compact) 0.62f else 0.7f)
                     .graphicsLayer {
-                        // Escalado mayor para que, aunque se baje con imageOffsetY,
-                        // la imagen siga sobresaliendo por encima del banner.
                         scaleX = imageScale
                         scaleY = imageScale
+                        // Escalado mayor para que, aunque se baje con imageOffsetY,
+                        // la imagen siga sobresaliendo por encima del banner.
                         transformOrigin = TransformOrigin(1f, 1f) // ancla abajo-derecha
+                    },
+                contentScale = ContentScale.Fit,
+                alignment = Alignment.BottomEnd,
+            )
+        }
+        Column(
+            Modifier
+                .align(Alignment.TopStart)
+                .fillMaxWidth(if (compact) 0.72f else 0.78f)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Cream,
+                            Cream.copy(alpha = 0.95f),
+                            Cream.copy(alpha = 0f),
+                        ),
+                    ),
+                )
+                .padding(
+                    start = 16.dp,
+                    top = if (compact) 6.dp else 8.dp,
+                    end = 12.dp,
+                    bottom = if (compact) 10.dp else 16.dp,
+                ),
+        ) {
+            // Botón Atrás integrado en la cabecera (sin fila propia)
+            if (onBack != null) {
+                TextButton(
+                    onClick = onBack,
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Text("Atrás", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            Text(
+                title,
+                style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
+                color = Ink,
+                softWrap = true,
+            )
+            Text(
+                subtitle,
+                style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+                color = BannerSubtitle,
+                softWrap = true,
+            )
+        }
+    }
+}
+
+/** Versión de [SectionBanner] que recibe un [Painter], útil para imágenes cargadas desde el repositorio compartido vía Coil. */
+@Composable
+fun SectionBanner(
+    painter: Painter,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    bleed: Dp = 16.dp,
+    compact: Boolean = false,
+    onBack: (() -> Unit)? = null,
+    imageOffsetY: Dp = 0.dp,
+    imageScale: Float = 2.6f,
+) {
+    Box(
+        modifier
+            .bleed(bleed)
+            .heightIn(min = if (compact) 92.dp else 132.dp)
+            .background(Cream),
+    ) {
+        Box(Modifier.matchParentSize()) {
+            Image(
+                painter = painter,
+                contentDescription = null,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(y = imageOffsetY)
+                    .fillMaxHeight()
+                    .fillMaxWidth(if (compact) 0.62f else 0.7f)
+                    .graphicsLayer {
+                        scaleX = imageScale
+                        scaleY = imageScale
+                        transformOrigin = TransformOrigin(1f, 1f)
                     },
                 contentScale = ContentScale.Fit,
                 alignment = Alignment.BottomEnd,

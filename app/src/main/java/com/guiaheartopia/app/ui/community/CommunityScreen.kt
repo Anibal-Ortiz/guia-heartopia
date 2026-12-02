@@ -69,6 +69,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -100,15 +101,19 @@ import com.guiaheartopia.app.domain.SkyWeatherGameDay
 import com.guiaheartopia.app.domain.climateDisplay
 import com.guiaheartopia.app.ui.components.SectionBanner
 import com.guiaheartopia.app.ui.components.rememberPremiumFlash
+import com.guiaheartopia.app.data.AndroidContentStore
 import com.guiaheartopia.app.ui.contentRevision
+import coil3.compose.rememberAsyncImagePainter
 import com.guiaheartopia.app.ui.tutorial.LocalTutorialRegistry
 import com.guiaheartopia.app.ui.tutorial.TutorialAnchor
 import com.guiaheartopia.app.ui.tutorial.tutorialTarget
+import com.guiaheartopia.app.ui.theme.DarkPalette
 import com.guiaheartopia.app.ui.theme.Green
 import com.guiaheartopia.app.ui.theme.Honey
 import com.guiaheartopia.app.ui.theme.HoneySoft
 import com.guiaheartopia.app.ui.theme.Ink
 import com.guiaheartopia.app.ui.theme.Line
+import com.guiaheartopia.app.ui.theme.LocalAppPalette
 import com.guiaheartopia.app.ui.theme.Orange
 import com.guiaheartopia.app.ui.theme.Paper
 import com.guiaheartopia.app.ui.theme.PaperSubtle
@@ -139,6 +144,15 @@ fun CommunityScreen(
     val graphicsLayer = rememberGraphicsLayer()
     val revision = contentRevision()
     val pageScroll = rememberScrollState()
+
+    // Cabecera leída del repositorio compartido (overlay local) vía Coil; si no existe,
+    // se cae al drawable local.
+    val headerPath = CommunityImagePaths.headerFor(LocalAppPalette.current === DarkPalette)
+    val headerPainter: Painter? = if (CommunityImagePaths.exists(context, headerPath)) {
+        rememberAsyncImagePainter(model = AndroidContentStore.overlayFile(context, headerPath))
+    } else {
+        null
+    }
     // El tutorial recorre la pantalla: arriba para elegir plantilla y abajo para
     // enseñar el botón de compartir sin que quede fuera de la vista.
     val tutorialRegistry = LocalTutorialRegistry.current
@@ -205,6 +219,13 @@ fun CommunityScreen(
     }
     var communityBackground by rememberSaveable { mutableIntStateOf(Random.nextInt(communityBackgrounds.size)) }
 
+    val communityBackgroundPath = CommunityImagePaths.backgrounds.getOrNull(communityBackground)
+    val communityBackgroundPainter: Painter? = if (communityBackgroundPath != null) {
+        rememberCommunityBackground(communityBackgroundPath)
+    } else {
+        null
+    }
+
     var selectedOffset by rememberSaveable { mutableStateOf(0) }
     var monthOffset by rememberSaveable { mutableIntStateOf(0) }
 
@@ -240,10 +261,16 @@ fun CommunityScreen(
         RedeemCodes.parse(raw)
     }
     val activeCodes = remember(codes, today) { RedeemCodes.active(codes, today) }
-    val newestThreeCodes = remember(activeCodes) {
-        activeCodes
-            .sortedByDescending { RedeemCodes.parseDate(it.fechaInicio) ?: LocalDate.MIN }
-            .take(3)
+
+    // El usuario elige si la plantilla Códigos muestra todos los vigentes o solo el más reciente.
+    var codesScope by rememberSaveable { mutableStateOf(CommunityCodesScope.ALL.name) }
+    val codesForDisplay = remember(activeCodes, codesScope) {
+        when (CommunityCodesScope.valueOf(codesScope)) {
+            CommunityCodesScope.ALL -> activeCodes
+            CommunityCodesScope.LAST -> activeCodes
+                .sortedByDescending { RedeemCodes.parseDate(it.fechaInicio) ?: LocalDate.MIN }
+                .take(1)
+        }
     }
 
     Scaffold(
@@ -259,7 +286,7 @@ fun CommunityScreen(
         ) {
             Box(modifier = Modifier.graphicsLayer { clip = false }) {
                 SectionBanner(
-                    image = R.drawable.header_comunidad,
+                    painter = headerPainter ?: painterResource(R.drawable.header_comunidad),
                     title = "Comunidad",
                     subtitle = "Crea y comparte imágenes para tu comunidad",
                     imageOffsetY = 96.dp,
@@ -293,6 +320,31 @@ fun CommunityScreen(
                         ),
                     ) {
                         Text(mode.label)
+                    }
+                }
+            }
+
+            // Cuando la plantilla es Códigos, elige mostrar todos los vigentes o solo el más reciente.
+            if (selectedMode == CommunityCardMode.CODES) {
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    CommunityCodesScope.entries.forEachIndexed { index, scope ->
+                        SegmentedButton(
+                            selected = CommunityCodesScope.valueOf(codesScope) == scope,
+                            onClick = { codesScope = scope.name },
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = CommunityCodesScope.entries.size),
+                            colors = SegmentedButtonDefaults.colors(
+                                activeContainerColor = Color(0xFFF4D27A),
+                                activeContentColor = Color(0xFF4A3311),
+                                inactiveContainerColor = Color(0xFFFFF7DC),
+                                inactiveContentColor = Color(0xFF4A3311),
+                                activeBorderColor = Color(0xFF9A6E18),
+                                inactiveBorderColor = Color(0xFFD9CBB0),
+                            ),
+                        ) {
+                            Text(scope.label)
+                        }
                     }
                 }
             }
@@ -412,13 +464,13 @@ fun CommunityScreen(
                         sky = sky,
                         zone = zone,
                         eventDays = eventDays,
-                        backgroundRes = communityBackgrounds[communityBackground],
+                        background = communityBackgroundPainter ?: painterResource(communityBackgrounds[communityBackground]),
                     )
                     CommunityCardMode.CODES -> CodesCard(
-                        activeCodes = activeCodes,
+                        activeCodes = codesForDisplay,
                         communityName = communityName,
                         titleSettings = titleSettings,
-                        backgroundRes = communityBackgrounds[communityBackground],
+                        background = communityBackgroundPainter ?: painterResource(communityBackgrounds[communityBackground]),
                     )
                 }
             }
@@ -453,20 +505,21 @@ fun CommunityScreen(
                                     extraText = when (selectedMode) {
                                         CommunityCardMode.DAILY -> buildSpecialWeatherShareText(sky, selected, dateText, zone)
                                         CommunityCardMode.MONTHLY -> buildMonthlyShareText(month, communityName)
-                                        CommunityCardMode.CODES -> buildCodesShareText(communityName, activeCodes)
+                                        CommunityCardMode.CODES -> buildCodesShareText(communityName, codesForDisplay)
                                     },
                                 )
-                                if (selectedMode == CommunityCardMode.CODES && newestThreeCodes.isNotEmpty()) {
+                                if (selectedMode == CommunityCardMode.CODES && codesForDisplay.isNotEmpty()) {
                                     val clipboard = context.getSystemService(ClipboardManager::class.java)
                                     clipboard.setPrimaryClip(
                                         ClipData.newPlainText(
                                             "Códigos Heartopia",
-                                            newestThreeCodes.joinToString("\n") { it.code },
+                                            codesForDisplay.joinToString("\n") { it.code },
                                         ),
                                     )
                                     Toast.makeText(
                                         context,
-                                        "Últimos ${newestThreeCodes.size} códigos copiados",
+                                        if (codesForDisplay.size == 1) "Último código copiado"
+                                        else "${codesForDisplay.size} códigos copiados",
                                         Toast.LENGTH_SHORT,
                                     ).show()
                                 }
@@ -502,6 +555,11 @@ enum class CommunityCardMode(val label: String) {
     DAILY("Diario"),
     MONTHLY("Calendario"),
     CODES("Códigos"),
+}
+
+enum class CommunityCodesScope(val label: String) {
+    ALL("Todos los códigos"),
+    LAST("Solo el último"),
 }
 
 enum class WeatherTheme(
@@ -617,26 +675,43 @@ private val TicketShape = GenericShape { size, _ ->
 }
 
 @Composable
+private fun rememberCommunityBackground(relativePath: String): Painter? {
+    val context = LocalContext.current
+    val file = AndroidContentStore.overlayFile(context, relativePath) ?: return null
+    return if (file.isFile) {
+        rememberAsyncImagePainter(model = file)
+    } else {
+        null
+    }
+}
+
+@Composable
 private fun CodesCard(
     activeCodes: List<RedeemCode>,
     communityName: String,
     titleSettings: CommunityTextSettings,
-    backgroundRes: Int,
+    background: Painter,
 ) {
     val context = LocalContext.current
     val accent = Color(0xFF9A6E18)
     val ink = CouponInk
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .paint(painterResource(backgroundRes), contentScale = ContentScale.Crop)
-            // El pie de la imagen ya lleva la marca: no lo tapamos.
-            .padding(bottom = 24.dp)
-            .background(Color.White.copy(alpha = 0.42f))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Image(
+            painter = background,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                // El pie de la imagen ya lleva la marca: no lo tapamos.
+                .padding(bottom = 24.dp)
+                .background(Color.White.copy(alpha = 0.42f))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
         Text(
             text = "CÓDIGOS VIGENTES",
             fontSize = 11.sp,
@@ -678,7 +753,7 @@ private fun CodesCard(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 } else {
-                    activeCodes.take(6).forEach { item ->
+                    activeCodes.forEach { item ->
                         // Mismo billete dorado que en Códigos; tocarlo copia ese código.
                         Box(
                             modifier = Modifier
@@ -734,26 +809,19 @@ private fun CodesCard(
                             }
                         }
                     }
-                    if (activeCodes.size > 6) {
-                        Text(
-                            text = "+${activeCodes.size - 6} más en la app",
-                            fontSize = 8.sp,
-                            color = ink,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+
                 }
             }
         }
         Text(
-            text = "Toca un boleto para copiarlo · al compartir se copian los 3 más recientes",
+            text = "Toca un boleto para copiarlo · al compartir se copian los códigos mostrados",
             fontSize = 7.sp,
             lineHeight = 8.sp,
             color = ink,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
+    }
     }
 }
 
@@ -764,6 +832,8 @@ private fun buildCodesShareText(communityName: String, activeCodes: List<RedeemC
         if (name.isNotEmpty()) append(" · Comunidad: $name")
     }
     if (activeCodes.isEmpty()) return "$header\nSin códigos vigentes por ahora."
+    // Cuando hay un solo código, el mensaje es solo el código para que se pueda copiar directamente.
+    if (activeCodes.size == 1) return activeCodes.first().code
     return (listOf(header) + activeCodes.map { it.code }).joinToString("\n")
 }
 
@@ -803,6 +873,11 @@ private fun buildSpecialWeatherShareText(
         } else {
             index++
         }
+    }
+
+    // Si el día está soleado (sin climas especiales) no se muestra la tabla de países.
+    if (special.isEmpty()) {
+        return "Horarios de climas especiales · $dateText\nSin climas especiales hoy."
     }
 
     val lines = COUNTRY_CLOCKS.map { entry ->
@@ -1496,7 +1571,7 @@ private fun MonthlyCalendarCard(
     sky: com.guiaheartopia.app.data.SkyTable,
     zone: ZoneId,
     eventDays: Set<LocalDate>,
-    backgroundRes: Int,
+    background: Painter,
 ) {
     val monthTitle = remember(yearMonth) { CommunityCalendarGridTitle(yearMonth) }
     val dayInfo = remember(yearMonth) { buildMonthlySpecialDays(yearMonth) }
@@ -1504,17 +1579,23 @@ private fun MonthlyCalendarCard(
     val firstDayOffset = yearMonth.atDay(1).dayOfWeek.value - 1
     val totalCells = ((firstDayOffset + daysInMonth + 6) / 7) * 7
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .paint(painterResource(backgroundRes), contentScale = ContentScale.Crop)
-            // La franja inferior de la imagen ya lleva el pie de WikiFan: no la tapamos.
-            .padding(bottom = 24.dp)
-            .background(Color.White.copy(alpha = 0.55f))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Image(
+            painter = background,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                // La franja inferior de la imagen ya lleva el pie de WikiFan: no la tapamos.
+                .padding(bottom = 24.dp)
+                .background(Color.White.copy(alpha = 0.55f))
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
         Text(
             text = "CALENDARIO DE CLIMA Y EVENTOS",
             fontSize = 8.sp,
@@ -1684,6 +1765,7 @@ private fun MonthlyCalendarCard(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
+    }
     }
 }
 
