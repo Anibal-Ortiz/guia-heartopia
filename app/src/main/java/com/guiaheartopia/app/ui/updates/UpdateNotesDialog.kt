@@ -44,11 +44,12 @@ fun updateNotesFor(versionCode: Int): String = when (versionCode) {
 }
 
 /**
- * Diálogo de notas de actualización: contenido en un `PixelCard` a la izquierda e **Inryukan
- * a la derecha** (sobre el fondo, como en el tutorial), con botón de cierre "Entendido".
+ * Diálogo de notas de actualización: título y mensaje en un `PixelCard`, con Inryukan
+ * centrado debajo del texto (completo, sin recortar) y el botón "Entendido".
  *
  * Es independiente del tutorial interactivo (`TutorialOverlay`): aparece una vez por versión
- * actualizada y no se mezcla con `tutorialActive`.
+ * actualizada y no se mezcla con `tutorialActive`. No modifica los assets compartidos
+ * con el tutorial.
  */
 @Composable
 fun UpdateNotesDialog(
@@ -61,68 +62,59 @@ fun UpdateNotesDialog(
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.45f)),
     ) {
-        Row(
+        PixelCard(
             modifier = Modifier
                 .align(Alignment.Center)
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(horizontal = 24.dp, vertical = 10.dp),
+            container = Paper,
+            shape = RoundedCornerShape(18.dp),
+            borderColor = Line,
         ) {
-            // Cuadro blanco a la izquierda: título, notas, botón
-            Box(modifier = Modifier.weight(1f)) {
-                PixelCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    container = Paper,
-                    shape = RoundedCornerShape(18.dp),
-                    borderColor = Line,
-                ) {
-                    Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(8.dp).background(GreenDark, CircleShape))
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                text = "Inryukan",
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
-                                color = GreenDark,
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(text = "· guía", style = MaterialTheme.typography.labelSmall, color = Muted)
-                            Spacer(Modifier.weight(1f))
-                            Text(text = "v$versionName", style = MaterialTheme.typography.labelSmall, color = Muted)
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            text = "¡Actualización $versionName!",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
-                            color = Ink,
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            text = notes,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Ink,
-                        )
-                        Spacer(Modifier.height(16.dp))
-                        PixelButton(
-                            text = "Entendido",
-                            onClick = onDismiss,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).background(GreenDark, CircleShape))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "Inryukan",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+                        color = GreenDark,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(text = "· guía", style = MaterialTheme.typography.labelSmall, color = Muted)
+                    Spacer(Modifier.weight(1f))
+                    Text(text = "v$versionName", style = MaterialTheme.typography.labelSmall, color = Muted)
                 }
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = "¡Actualización $versionName!",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                    color = Ink,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = notes,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Ink,
+                )
+                Spacer(Modifier.height(12.dp))
+                // Dentro de la tarjeta, debajo del mensaje y sin recortar, para que se vea
+                // completo y el halo blanco del sticker no quede fuera de la estructura.
+                Image(
+                    painter = painterResource(R.drawable.inryukan_celebra),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(148.dp),
+                )
+                Spacer(Modifier.height(16.dp))
+                PixelButton(
+                    text = "Entendido",
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
-
-            Spacer(Modifier.width(10.dp))
-
-            // Inryukan a la derecha, sobre el fondo (no arriba del anuncio ni dentro del cuadro)
-            Image(
-                painter = painterResource(R.drawable.inryukan_celebra),
-                contentDescription = null,
-                // Recortar espacio blanco fuera de la figura (lado izquierdo) sin tocar el asset
-                contentScale = ContentScale.Crop,
-                alignment = Alignment.CenterEnd,
-                modifier = Modifier.height(160.dp),
-            )
         }
     }
 }
