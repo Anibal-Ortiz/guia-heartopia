@@ -14,6 +14,7 @@ import android.view.WindowManager
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.setViewTreeLifecycleOwner
 import com.guiaheartopia.app.MainActivity
 import com.guiaheartopia.app.R
 import com.guiaheartopia.app.data.CounterType
@@ -37,6 +38,7 @@ import kotlinx.coroutines.flow.collect
 class FloatingOverlayService : Service() {
 
     private val scope = CoroutineScope(Job() + Dispatchers.Main.immediate)
+    private val lifecycleOwner = ServiceLifecycleOwner()
 
     private lateinit var windowManager: WindowManager
     private lateinit var composeView: ComposeView
@@ -88,12 +90,17 @@ class FloatingOverlayService : Service() {
 
     override fun onDestroy() {
         removeOverlay()
+        lifecycleOwner.destroy()
         scope.coroutineContext[Job]?.cancel()
         super.onDestroy()
     }
 
     private fun buildComposeView() {
         composeView = ComposeView(this)
+        // ComposeView en un Service no tiene ViewTreeLifecycleOwner por defecto.
+        // Sin esto, `setContent` lanza IllegalStateException: ViewTreeLifecycleOwner not found.
+        composeView.setViewTreeLifecycleOwner(lifecycleOwner)
+        lifecycleOwner.resume()
     }
 
     private fun recomposeOverlay() {
