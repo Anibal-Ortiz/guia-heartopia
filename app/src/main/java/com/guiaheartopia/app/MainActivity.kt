@@ -100,8 +100,9 @@ import com.guiaheartopia.app.data.ContentCheckStore
 import com.guiaheartopia.app.data.ContentSignals
 import com.guiaheartopia.app.data.ThemeMode
 import com.guiaheartopia.app.data.ThemeModeStore
-import com.guiaheartopia.app.data.TutorialStore
+import com.guiaheartopia.app.data.UpdateNotesStore
 import com.guiaheartopia.app.domain.ContentDownloadProgress
+import com.guiaheartopia.app.BuildConfig
 import com.guiaheartopia.app.domain.ContentSyncMessages
 import com.guiaheartopia.app.domain.ContentSyncResult
 import com.guiaheartopia.app.domain.ContentUpdatePolicy
@@ -126,7 +127,6 @@ import com.guiaheartopia.app.ui.components.NavItem
 import com.guiaheartopia.app.ui.components.PixelNavBar
 import com.guiaheartopia.app.ui.tutorial.LocalTutorialRegistry
 import com.guiaheartopia.app.ui.tutorial.TutorialAnchor
-import com.guiaheartopia.app.ui.tutorial.TutorialOverlay
 import com.guiaheartopia.app.ui.tutorial.TutorialRegistry
 import com.guiaheartopia.app.ui.tutorial.tutorialTarget
 import com.guiaheartopia.app.ui.feedback.FeedbackMenu
@@ -143,6 +143,8 @@ import com.guiaheartopia.app.ui.updates.UpdateAvailableDialog
 import com.guiaheartopia.app.ui.updates.PlayUpdateResult
 import com.guiaheartopia.app.ui.updates.checkPlayUpdate
 import com.guiaheartopia.app.ui.updates.openPlayStore
+import com.guiaheartopia.app.ui.updates.UpdateNotesDialog
+import com.guiaheartopia.app.ui.updates.updateNotesFor
 import com.guiaheartopia.app.ui.theme.Cream
 import com.guiaheartopia.app.ui.theme.Green
 import com.guiaheartopia.app.ui.theme.GreenSoft
@@ -301,13 +303,21 @@ class MainActivity : ComponentActivity() {
                 adRewards.adFreeUntilMillis > adFreeClock ||
                 licenseState.isPro
             val adFreeActive = adRewards.loaded && adRewards.adFreeUntilMillis > adFreeClock
-            val tutorialSeen by TutorialStore.observe(this@MainActivity)
+            val updateNotesSeen by UpdateNotesStore.observe(
+                this@MainActivity,
+                BuildConfig.VERSION_CODE,
+            )
                 .collectAsStateWithLifecycle(initialValue = true)
             val tutorialRegistry = remember { TutorialRegistry() }
-            val tutorialActive = !tutorialSeen
+            val updateNotesActive = !updateNotesSeen
             val tutorialAdSteps = !licenseState.isPro && adRewards.loaded
-            fun setTutorialSeen(seen: Boolean) {
-                lifecycleScope.launch { TutorialStore.setSeen(this@MainActivity, seen) }
+            fun setUpdateNotesSeen(versionCode: Int) {
+                lifecycleScope.launch { UpdateNotesStore.setSeen(this@MainActivity, versionCode) }
+            }
+
+            // Registrar la versión que está ejecutándose (fresca o actualizada).
+            LaunchedEffect(BuildConfig.VERSION_CODE) {
+                UpdateNotesStore.markRun(this@MainActivity, BuildConfig.VERSION_CODE)
             }
             LaunchedEffect(licenseState.isPro) {
                 ads.setPro(licenseState.isPro)
@@ -415,10 +425,10 @@ class MainActivity : ComponentActivity() {
                             onRetryUpdate = {
                                 checkContentUpdates(force = true)
                             },
-                            tutorialActive = tutorialActive,
+                            tutorialActive = updateNotesActive,
                             showTutorialAdSteps = tutorialAdSteps,
-                            onTutorialFinish = { setTutorialSeen(true) },
-                            onRepeatTutorial = { setTutorialSeen(false) },
+                            onTutorialFinish = { setUpdateNotesSeen(BuildConfig.VERSION_CODE) },
+                            onRepeatTutorial = { },
                             onTabBounds = { route, rect ->
                                 when (route) {
                                     "aficiones" -> tutorialRegistry.update(
@@ -435,7 +445,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                if (playResult == PlayUpdateResult.AVAILABLE && ui.ready && ui.profile.onboarded && tutorialSeen) {
+                if (playResult == PlayUpdateResult.AVAILABLE && ui.ready && ui.profile.onboarded && updateNotesSeen) {
                     UpdateAvailableDialog(
                         onDismiss = { playResult = null },
                         onUpdate = {
@@ -1146,12 +1156,10 @@ private fun AppScaffold(
         }
     }
         if (tutorialActive) {
-            TutorialOverlay(
-                registry = tutorialRegistry,
-                showAdSteps = showTutorialAdSteps,
-                onNavigate = { tutorialOpen(it) },
-                onFinish = { tutorialFinish() },
-                onSkip = { tutorialFinish() },
+            UpdateNotesDialog(
+                versionName = BuildConfig.VERSION_NAME,
+                notes = updateNotesFor(BuildConfig.VERSION_CODE),
+                onDismiss = { onTutorialFinish() },
             )
         }
     }

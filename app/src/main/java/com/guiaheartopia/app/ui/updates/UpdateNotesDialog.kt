@@ -1,0 +1,114 @@
+package com.guiaheartopia.app.ui.updates
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.guiaheartopia.app.R
+import com.guiaheartopia.app.ui.components.PixelButton
+import com.guiaheartopia.app.ui.components.PixelCard
+import com.guiaheartopia.app.ui.theme.GreenDark
+import com.guiaheartopia.app.ui.theme.Ink
+import com.guiaheartopia.app.ui.theme.Line
+import com.guiaheartopia.app.ui.theme.Muted
+import com.guiaheartopia.app.ui.theme.Paper
+
+/** Texto de las notas de la versión que muestra el diálogo de bienvenida a cada update. */
+fun updateNotesFor(versionCode: Int): String = when (versionCode) {
+    62 -> "Bienvenido a la versión 2.0.1 de WikiFan Heartopia: Inryukan te guía, la Comunidad " +
+        "comparte imágenes y los Códigos y el clima se envían como imagen lista para compartir."
+    else -> "Novedades de la versión $versionCode de WikiFan Heartopia."
+}
+
+/**
+ * Diálogo de notas de actualización: Inryukan saludando junto a la novedad de la versión recién
+ * instalada o actualizada, con un botón de cierre. Reemplaza al tutorial paso a paso: se muestra
+ * una sola vez por versión y solo cuando la app ya estaba instalada previamente (actualización,
+ * nunca en una instalación nueva).
+ */
+@Composable
+fun UpdateNotesDialog(
+    versionName: String,
+    notes: String,
+    onDismiss: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.45f)),
+    ) {
+        Column(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            PixelCard(
+                modifier = Modifier.fillMaxWidth(),
+                container = Paper,
+                shape = RoundedCornerShape(18.dp),
+                borderColor = Line,
+            ) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(8.dp).background(GreenDark, CircleShape))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = "Inryukan",
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+                            color = GreenDark,
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(text = "· guía", style = MaterialTheme.typography.labelSmall, color = Muted)
+                        Spacer(Modifier.weight(1f))
+                        Text(text = "v$versionName", style = MaterialTheme.typography.labelSmall, color = Muted)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Image(
+                        painter = painterResource(R.drawable.inryukan_celebra),
+                        contentDescription = null,
+                        modifier = Modifier.height(120.dp),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "¡Actualización $versionName!",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                        color = Ink,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = notes,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Ink,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    PixelButton(
+                        text = "Entendido",
+                        onClick = onDismiss,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+    }
+}
