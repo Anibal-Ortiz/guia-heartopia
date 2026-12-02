@@ -477,7 +477,12 @@ class MainActivity : ComponentActivity() {
                             tutorialActive = updateNotesActive,
                             showTutorialAdSteps = tutorialAdSteps,
                             onTutorialFinish = { setUpdateNotesSeen(BuildConfig.VERSION_CODE) },
-                            onRepeatTutorial = { },
+                            onRepeatTutorial = {
+                                // Resetear para volver a mostrar el diálogo de notas
+                                lifecycleScope.launch {
+                                    UpdateNotesStore.setSeen(this@MainActivity, 0)
+                                }
+                            },
                             onTabBounds = { route, rect ->
                                 when (route) {
                                     "aficiones" -> tutorialRegistry.update(
@@ -494,7 +499,8 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                if (playResult == PlayUpdateResult.AVAILABLE && ui.ready && ui.profile.onboarded && updateNotesSeen) {
+                // Play Store update dialog should show regardless of update notes seen state
+                if (playResult == PlayUpdateResult.AVAILABLE && ui.ready && ui.profile.onboarded) {
                     UpdateAvailableDialog(
                         onDismiss = { playResult = null },
                         onUpdate = {
