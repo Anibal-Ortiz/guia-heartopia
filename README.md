@@ -14,8 +14,8 @@ Cinco pestañas en la barra inferior, más **Ajustes** en la barra superior:
 | **Aficiones** | Pestaña inferior | Naturaleza (peces, aves, insectos), Huerto (siembras y flores) y Cocina (recetas e ingredientes), con filtros, marcas de conseguido o certificado y progreso. |
 | **Códigos** | Pestaña inferior | Códigos canjeables vigentes, qué regala cada uno y seguimiento local de canjeados. |
 | **Calendario** | Pestaña inferior | Clima del año, eventos, Fluorita y Liuliu, en la zona horaria que eliges. |
-| **Comunidad** | Pestaña inferior | Crea imágenes PNG (calendario, códigos, Fluorita/Liuliu) y las comparte con la hoja del sistema. Compartir puede pedir Premium o un vídeo de recompensa. |
-| **Ajustes** | Barra superior | Perfil, país, zona, anuncios y consentimiento, avisos, respaldo, código de acceso, privacidad y términos (se abren en la web). |
+| **Comunidad** | Pestaña inferior | Crea imágenes PNG (calendario, códigos, Fluorita/Liuliu) y las comparte con la hoja del sistema. Compartir puede pedir un vídeo de recompensa. |
+| **Ajustes** | Barra superior | Perfil, país, zona, anuncios y consentimiento, avisos, respaldo, privacidad y términos (se abren en la web). |
 | **Bienvenida** | Primer arranque | Nombre, lugar, franja habitual, país y zona; enlaza privacidad y términos. Tutorial de Inryukan y notas de actualización. |
 
 Otras funciones:
@@ -30,7 +30,6 @@ Otras funciones:
 ## Monetización
 
 - **AdMob:** banner adaptativo, intersticiales ocasionales y vídeos recompensados (quitar anuncios +3 h acumulables hasta 12 h, desbloquear el calendario, alarmas de siembra o compartir en Comunidad). Antes de pedir anuncios se consulta UMP. Si rechazas o falla el formulario, no se piden anuncios. El overlay no muestra publicidad.
-- **Código de acceso (Pro):** se verifica con Polar.sh; con el código activo no se solicitan anuncios. Puedes desvincular el dispositivo en Ajustes.
 
 ## Contenido remoto
 
@@ -82,7 +81,7 @@ Permisos declarados: `INTERNET`, `ACCESS_NETWORK_STATE`, `AD_ID`, `POST_NOTIFICA
 
 ## Copias de seguridad
 
-`android:allowBackup="true"` está acotado por `app/src/main/res/xml/backup_rules.xml` (API < 31) y `app/src/main/res/xml/data_extraction_rules.xml` (API 31+). Se excluyen de la nube y de la transferencia de dispositivo los DataStore de recompensas, perfil y acceso (`ad_rewards`, `guia_heartopia`, `content_checks`, `license`) y las SharedPreferences `guia-anuncios-nav`, `guia-avisos` y `content-sync`. El DataStore del overlay (`guia_overlay`) no está en esa lista de exclusión.
+`android:allowBackup="true"` está acotado por `app/src/main/res/xml/backup_rules.xml` (API < 31) y `app/src/main/res/xml/data_extraction_rules.xml` (API 31+). Se excluyen de la nube y de la transferencia de dispositivo los DataStore de recompensas y perfil (`ad_rewards`, `guia_heartopia`, `content_checks`) y las SharedPreferences `guia-anuncios-nav`, `guia-avisos` y `content-sync`. El DataStore del overlay (`guia_overlay`) no está en esa lista de exclusión.
 
 ## Firma de release
 
@@ -102,7 +101,7 @@ Si no hay secretos de firma, `bundleRelease`/`assembleRelease` **fallan**; solo 
 app/src/main/java/com/guiaheartopia/app
   MainActivity.kt          raíz Compose, navegación e inicio de anuncios
   ads/                     UMP, banners, intersticiales y recompensas
-  data/                    DataStore, repositorio, Polar.sh y descarga del manifiesto remoto
+  data/                    DataStore, repositorio y descarga del manifiesto remoto
   domain/                  perfil, catálogos, clima, búsqueda y reglas de avisos
   overlay/                 panel, pestaña y botones flotantes
   reminders/               receptores de arranque/cambio de hora y alarmas

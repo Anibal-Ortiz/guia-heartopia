@@ -24,10 +24,9 @@ Es una guía para consultar criaturas, peces, recetas, horarios, clima, aficione
 - **Progreso:** fichas marcadas, colección, anotaciones de criaturas, cultivos y recetas de las aficiones, códigos vistos y filtros de búsqueda.
 - **Recordatorios:** cultivos y franjas horarias marcados y preferencias de avisos. Son notificaciones locales; en Android 13 o superior se pide `POST_NOTIFICATIONS` solo al activarlos.
 - **Anuncios y recompensas:** cuándo termina el periodo sin anuncios obtenido por un vídeo, el desbloqueo del calendario y el de las alarmas de siembra.
-- **Código de acceso:** el código introducido, su identificador de activación y la fecha de la última comprobación se guardan en el almacenamiento interno de la app. Se eliminan al desvincular el dispositivo o al borrar los datos de la app. Tampoco se incluyen en copias de seguridad ni en la transferencia a otro teléfono.
 - **Comunidad:** el nombre opcional de tu comunidad y las posiciones o estilos que eliges al crear una imagen se guardan en el teléfono. Las imágenes PNG se generan en el dispositivo y, si las compartes, salen por la hoja de compartir de Android; la app no las sube a un servidor propio.
 - **Overlay flotante:** si lo activas, se guardan en el teléfono el estado de encendido, los temporizadores y contadores (nombre, tipo, tiempo o cifra) y la posición de la pestaña y de cada botón. No salen del dispositivo.
-- **Respaldo:** la exportación genera un archivo JSON con el perfil, la colección, las aficiones, los ajustes y el avatar, en la ubicación que eliges. Importar reemplaza los datos del teléfono previa confirmación. El archivo no se envía a ningún servidor: guárdalo con seguridad. El código de acceso no se incluye en ese respaldo.
+- **Respaldo:** la exportación genera un archivo JSON con el perfil, la colección, las aficiones, los ajustes y el avatar, en la ubicación que eliges. Importar reemplaza los datos del teléfono previa confirmación. El archivo no se envía a ningún servidor: guárdalo con seguridad.
 
 Borrar los datos de la app o desinstalarla sin respaldo elimina esa información del teléfono.
 
@@ -55,17 +54,9 @@ Si usas el menú «Comentarios y preguntas», la app envía por HTTPS el texto q
 
 Estos mensajes no se usan para publicidad, no se comparten con otros usuarios y no sirven para seguimiento entre apps. Puedes pedir la rectificación o el borrado de lo que enviaste escribiendo a ese mismo correo.
 
-## Códigos de acceso
-
-Si introduces un código de acceso, la app lo envía por HTTPS al servicio de verificación de **Polar.sh** para comprobarlo y registrar el dispositivo. Junto al código se envían el fabricante y el modelo del teléfono (como etiqueta del dispositivo) y un identificador de la activación. La dirección IP del dispositivo es visible para ese servicio como parte de la conexión.
-
-Mientras el acceso esté activo, la app consulta ese servicio cada 72 horas con el código y el identificador de la activación para confirmar que sigue vigente. Si usas «Desvincular este dispositivo», se envían esos mismos datos para liberar el registro y se borra la copia local. Con el acceso activo, la app no solicita anuncios.
-
-Estos datos se usan solo para verificar y gestionar el código de acceso. No se usan para publicidad, no se comparten con otras apps ni se envían a un servidor del desarrollador. No se recogen datos de contacto. Si no quieres enviarlos, no introduzcas un código: la guía sigue funcionando igual y mostrará anuncios según tu consentimiento. Puedes pedir la rectificación o el borrado de lo asociado al código escribiendo a anibalortiz.dev@gmail.com.
-
 ## Permisos
 
-- `INTERNET` y `ACCESS_NETWORK_STATE`: contenido público, anuncios, envío de comentarios, consulta de actualizaciones en Google Play y verificación de códigos de acceso.
+- `INTERNET` y `ACCESS_NETWORK_STATE`: contenido público, anuncios, envío de comentarios y consulta de actualizaciones en Google Play.
 - `POST_NOTIFICATIONS`: avisos locales, solo si los activas, y la notificación del overlay mientras está encendido.
 - `RECEIVE_BOOT_COMPLETED` y `WAKE_LOCK`: reprogramar avisos al reiniciar el móvil.
 - `SCHEDULE_EXACT_ALARM`: avisos a la hora exacta (Android 12+).
