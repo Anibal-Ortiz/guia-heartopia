@@ -2,9 +2,9 @@
 
 ## Stack y Arquitectura
 - **Plataforma:** Android nativo en **Kotlin** y **Jetpack Compose** (Material 3). La UI es 100% Compose: no existe `res/layout/activity_main.xml`.
-- **Monetización:** Google **AdMob** (banners adaptativos).
+- **Monetización:** Google **AdMob** (banners adaptativos, intersticiales y vídeos recompensados) y código de acceso Pro verificado con Polar.sh.
 - **Datos:** Catálogos e ítems cargados desde manifiesto JSON remoto alojado en GitHub Pages (`anibalortizdev.github.io`).
-- **CI/CD:** GitHub Actions compila el APK debug mediante Gradle.
+- **CI/CD:** GitHub Actions, en cada push a `main`, verifica el manifiesto, corre lint y tests, compila el APK debug y, si hay secretos de firma, el AAB firmado.
 
 ## Mapa de Archivos Clave (ir directo sin escanear el repo)
 - `app/src/main/java/com/guiaheartopia/app/MainActivity.kt`: Raíz Compose (`Scaffold`); el banner AdMob vive en su `bottomBar`, encima de `PixelNavBar`.
