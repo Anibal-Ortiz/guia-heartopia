@@ -28,7 +28,7 @@ private val Context.updateNotesStore by preferencesDataStore(name = "guia_update
  */
 object UpdateNotesStore {
     /** Código de versión para el que están preparadas las notas actuales. */
-    const val CURRENT_VERSION_CODE = 62
+    const val CURRENT_VERSION_CODE = 63
 
     private val KEY_LAST_RUN = intPreferencesKey("last_run_version_code")
     private val KEY_SEEN_VERSION = intPreferencesKey("seen_version_code")

@@ -41,6 +41,9 @@ fun updateNotesFor(versionCode: Int): String = when (versionCode) {
     62 -> "Bienvenido a la versión 2.0.2 de WikiFan Heartopia: llega el overlay flotante. Actívalo en Inicio, " +
         "toca la pestaña del borde izquierdo y crea temporizadores (regresivos o progresivos) y contadores de " +
         "clics que puedes mover por la pantalla mientras juegas."
+    63 -> "Bienvenido a la versión 2.0.3 de WikiFan Heartopia: llega el overlay flotante. Actívalo en Inicio, " +
+        "toca la pestaña del borde izquierdo y crea temporizadores (regresivos o progresivos) y contadores de " +
+        "clics que puedes mover por la pantalla mientras juegas."
     else -> "Novedades de la versión $versionCode de WikiFan Heartopia."
 }
 

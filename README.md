@@ -2,7 +2,7 @@
 
 Guía companion **no oficial** para Heartopia, de Inryukan (Chile). No está afiliada a los creadores ni a los editores del juego: no controla la partida, no lee la pantalla y no pulsa nada por ti. Los datos de la comunidad no son oficiales.
 
-Paquete: `com.guiaheartopia.app`. Versión **2.0.2** (`versionCode` 62). Aún no está publicada en Play; la ficha de la tienda puede seguir en una versión anterior.
+Paquete: `com.guiaheartopia.app`. Versión **2.0.3** (`versionCode` 63). Aún no está publicada en Play; la ficha de la tienda puede seguir en una versión anterior.
 
 ## Qué hay en esta versión
 
@@ -65,7 +65,7 @@ Comprobaciones locales que no necesitan secretos:
 ./gradlew :app:assembleDebug --console=plain
 ```
 
-Hay alrededor de **190 pruebas unitarias** (`app/src/test`) y pruebas de UI en `app/src/androidTest` (necesitan dispositivo o emulador). El APK debug queda en `app/build/outputs/apk/debug/` (por ejemplo `Guia-Heartopia-2.0.2-debug.apk`).
+Hay alrededor de **190 pruebas unitarias** (`app/src/test`) y pruebas de UI en `app/src/androidTest` (necesitan dispositivo o emulador). El APK debug queda en `app/build/outputs/apk/debug/` (por ejemplo `Guia-Heartopia-2.0.3-debug.apk`).
 
 `verifyReleaseManifest` genera el manifiesto de release en una tarea Gradle y comprueba que es XML válido, que declara `APPLICATION_ID` cuando los anuncios están activos y que elimina `MobileAdsInitProvider` cuando no los hay.
 
