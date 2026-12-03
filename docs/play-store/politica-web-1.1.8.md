@@ -12,9 +12,9 @@ Los textos finales están en este repositorio y corresponden a la versión 1.1.8
 ## Cambios de esta versión
 
 1. Política y términos alineados con la app v1.1.8 (23/11/2026).
-2. Política: se añade la comprobación de actualizaciones del contenido y se aclara que con un acceso activo no se solicitan anuncios.
-3. Términos: se añaden las secciones «Códigos de acceso» y «Actualizaciones», y se aclara que el respaldo depende del usuario.
-4. Ninguno de los dos textos incluye referencias a adquisiciones, importes ni servicios de pago; solo describen el canje de un código de acceso y su verificación.
+2. Política: se añade la comprobación de actualizaciones del contenido.
+3. Términos: se añade la sección «Actualizaciones» y se aclara que el respaldo depende del usuario.
+4. Ninguno de los dos textos incluye referencias a adquisiciones, importes ni servicios de pago.
 
 ## Publicación
 

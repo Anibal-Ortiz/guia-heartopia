@@ -13,14 +13,14 @@ Capa a pantalla completa **sobre la app real**. No sustituye la interfaz: la osc
 | 5 | Inicio | Pestaña Aficiones | Asoma y señala abajo | Inicio, Aficiones, Códigos, Calendario y Comunidad; Naturaleza, Huerto, Cocina y Niveles dentro de Aficiones. |
 | 6 | Naturaleza | Pestañas Peces/Pájaros/Insectos/Fauna | Explica | Bichos, peces, pájaros y fauna comparten ficha; Huerto y Cocina funcionan igual. |
 | 7 | Naturaleza | Buscador «Buscar por nombre...» | Apunta | Escribe el nombre (p. ej. «mariposa») y la lista se filtra al instante; «Filtros» afina por clima, lugar o nivel. |
-| 8 | Huerto | Campana de alarma del primer cultivo | Apunta | Programa un aviso para la recogida; requiere Premium · 3h o licencia Pro. |
+| 8 | Huerto | Campana de alarma del primer cultivo | Apunta | Programa un aviso para la recogida; requiere el chip Premium · 3h (vídeo recompensado). |
 | 9 | Códigos | Primer cupón dorado | Apunta | Código, recompensa y fecha; botón de copiar y check de canjeado. |
 | 10 | Comunidad | Selector Diario/Calendario/Códigos | Explica | Plantilla, nombre de comunidad y personalización del título. |
-| 11 | Comunidad | Botón `Compartir imagen en comunidad` | Apunta | Genera un PNG listo para WhatsApp o redes; requiere Premium o Pro. La pantalla se desplaza sola hasta el botón. |
+| 11 | Comunidad | Botón `Compartir imagen en comunidad` | Apunta | Genera un PNG listo para WhatsApp o redes; requiere el chip Premium (vídeo recompensado). La pantalla se desplaza sola hasta el botón. |
 | 12 | Inicio | Engranaje Ajustes | Pulgar arriba | País/zona, tema, avisos, respaldo, privacidad y repetir tutorial. |
 | 13 | Inicio | Ninguno (centrado) | Celebra | Cierre; recuerda Ajustes → Repetir tutorial. |
 
-Los pasos 3 y 4 se omiten mientras la licencia Pro esté activa o las recompensas aún no se hayan cargado (los chips no existen). Si un catálogo aún no tiene datos (Huerto o Códigos vacíos), el paso se muestra centrado y sin hueco.
+Los pasos 3 y 4 se omiten si esos chips no están visibles (por ejemplo, si las recompensas aún no se han cargado). Si un catálogo aún no tiene datos (Huerto o Códigos vacíos), el paso se muestra centrado y sin hueco.
 
 ## Comportamiento
 
