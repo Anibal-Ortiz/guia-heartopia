@@ -1,0 +1,209 @@
+{
+  "reviewedOn": "2026-12-18",
+  "source": "https://tidebell.com/oak-and-fluorite",
+  "cycleOrigin": "2026-01-01",
+  "cycleDays": 50,
+  "note": "Ciclo diario de 50 días de Liuliu (Roaming Oak) y fluorita (Fluorite Mine). Se mueven a las 6:00 y el ciclo se repite. Bosque = bosque de pinos espirituales; Ruinas = ruinas. La fluorita nunca para en la casa 10.",
+  "days": [
+    {
+      "liuliu": "Bosque",
+      "fluorita": "2"
+    },
+    {
+      "liuliu": "3",
+      "fluorita": "1"
+    },
+    {
+      "liuliu": "5",
+      "fluorita": "1"
+    },
+    {
+      "liuliu": "12",
+      "fluorita": "4"
+    },
+    {
+      "liuliu": "2",
+      "fluorita": "8"
+    },
+    {
+      "liuliu": "8",
+      "fluorita": "4"
+    },
+    {
+      "liuliu": "4",
+      "fluorita": "1"
+    },
+    {
+      "liuliu": "8",
+      "fluorita": "Ruinas"
+    },
+    {
+      "liuliu": "6",
+      "fluorita": "8"
+    },
+    {
+      "liuliu": "8",
+      "fluorita": "8"
+    },
+    {
+      "liuliu": "12",
+      "fluorita": "6"
+    },
+    {
+      "liuliu": "10",
+      "fluorita": "2"
+    },
+    {
+      "liuliu": "7",
+      "fluorita": "2"
+    },
+    {
+      "liuliu": "12",
+      "fluorita": "Ruinas"
+    },
+    {
+      "liuliu": "8",
+      "fluorita": "5"
+    },
+    {
+      "liuliu": "6",
+      "fluorita": "11"
+    },
+    {
+      "liuliu": "11",
+      "fluorita": "11"
+    },
+    {
+      "liuliu": "2",
+      "fluorita": "2"
+    },
+    {
+      "liuliu": "9",
+      "fluorita": "12"
+    },
+    {
+      "liuliu": "3",
+      "fluorita": "4"
+    },
+    {
+      "liuliu": "6",
+      "fluorita": "11"
+    },
+    {
+      "liuliu": "2",
+      "fluorita": "7"
+    },
+    {
+      "liuliu": "11",
+      "fluorita": "9"
+    },
+    {
+      "liuliu": "Bosque",
+      "fluorita": "4"
+    },
+    {
+      "liuliu": "Bosque",
+      "fluorita": "4"
+    },
+    {
+      "liuliu": "11",
+      "fluorita": "7"
+    },
+    {
+      "liuliu": "9",
+      "fluorita": "5"
+    },
+    {
+      "liuliu": "10",
+      "fluorita": "3"
+    },
+    {
+      "liuliu": "3",
+      "fluorita": "7"
+    },
+    {
+      "liuliu": "6",
+      "fluorita": "7"
+    },
+    {
+      "liuliu": "9",
+      "fluorita": "1"
+    },
+    {
+      "liuliu": "4",
+      "fluorita": "5"
+    },
+    {
+      "liuliu": "10",
+      "fluorita": "9"
+    },
+    {
+      "liuliu": "Bosque",
+      "fluorita": "11"
+    },
+    {
+      "liuliu": "7",
+      "fluorita": "6"
+    },
+    {
+      "liuliu": "6",
+      "fluorita": "2"
+    },
+    {
+      "liuliu": "11",
+      "fluorita": "2"
+    },
+    {
+      "liuliu": "2",
+      "fluorita": "3"
+    },
+    {
+      "liuliu": "12",
+      "fluorita": "12"
+    },
+    {
+      "liuliu": "4",
+      "fluorita": "11"
+    },
+    {
+      "liuliu": "12",
+      "fluorita": "Ruinas"
+    },
+    {
+      "liuliu": "Bosque",
+      "fluorita": "8"
+    },
+    {
+      "liuliu": "2",
+      "fluorita": "5"
+    },
+    {
+      "liuliu": "1",
+      "fluorita": "4"
+    },
+    {
+      "liuliu": "10",
+      "fluorita": "11"
+    },
+    {
+      "liuliu": "5",
+      "fluorita": "Ruinas"
+    },
+    {
+      "liuliu": "10",
+      "fluorita": "8"
+    },
+    {
+      "liuliu": "4",
+      "fluorita": "8"
+    },
+    {
+      "liuliu": "7",
+      "fluorita": "2"
+    },
+    {
+      "liuliu": "3",
+      "fluorita": "2"
+    }
+  ]
+}

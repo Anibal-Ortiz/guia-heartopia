@@ -19,74 +19,38 @@ data class ResourceDay(
     val sources: Int,
 )
 
-object ResourceCalendar {
-    /**
-     * Ciclo diario de 50 días publicado por Tidebell (índice 0 = 1 ene 2026).
-     * El par es Liuliu y luego fluorita; "Bosque" es el bosque de robles y
-     * "Ruinas" el lugar de la fluorita. El mismo ciclo se repite en adelante,
-     * así que sirve para cualquier mes, no solo noviembre.
-     */
-    private val cycle: List<Pair<String, String>> = listOf(
-        "Bosque" to "2",
-        "8" to "4",
-        "1" to "5",
-        "12" to "4",
-        "2" to "8",
-        "8" to "4",
-        "4" to "1",
-        "8" to "Ruinas",
-        "6" to "8",
-        "8" to "8",
-        "12" to "6",
-        "10" to "2",
-        "7" to "2",
-        "12" to "Ruinas",
-        "8" to "5",
-        "6" to "11",
-        "11" to "11",
-        "2" to "2",
-        "9" to "12",
-        "3" to "4",
-        "6" to "11",
-        "2" to "7",
-        "11" to "9",
-        "Bosque" to "4",
-        "Bosque" to "4",
-        "11" to "7",
-        "9" to "5",
-        "10" to "3",
-        "3" to "7",
-        "6" to "7",
-        "9" to "1",
-        "4" to "5",
-        "10" to "9",
-        "Bosque" to "11",
-        "7" to "6",
-        "6" to "2",
-        "11" to "2",
-        "2" to "3",
-        "12" to "12",
-        "4" to "11",
-        "12" to "Ruinas",
-        "Bosque" to "8",
-        "2" to "5",
-        "1" to "4",
-        "10" to "11",
-        "5" to "Ruinas",
-        "10" to "8",
-        "4" to "8",
-        "7" to "2",
-        "3" to "2",
-    )
+/** Etiqueta larga de una parcela o zona publicada. */
+fun resourceSpotLabel(raw: String?): String = when (raw) {
+    null -> "Sin datos"
+    "Bosque" -> "Bosque de robles"
+    "Ruinas" -> "Ruinas"
+    else -> "Parcela $raw"
+}
 
-    private val cycleOriginEpochDay = LocalDate.of(2026, 1, 1).toEpochDay()
+/**
+ * Ciclo publicado de Liuliu (roble) y fluorita: una lista de días que se repite
+ * desde [origin]. Se construye con el contenido descargado
+ * (`calendar/liuliu-fluorita.json`). Sin contenido queda [EMPTY] y la interfaz
+ * muestra «Sin datos»: la aplicación no lleva días incrustados.
+ */
+class ResourceCalendar(
+    origin: LocalDate,
+    private val spots: List<Pair<String, String>>,
+) {
+    private val originEpochDay = origin.toEpochDay()
 
-    /** Noviembre 2026: misma tabla de siempre, ahora derivada del ciclo. */
-    val novemberSpots: List<Pair<String, String>> =
-        (1..30).map { spotOn(LocalDate.of(2026, 11, it)) }
+    val isEmpty: Boolean get() = spots.isEmpty()
+
+    /** Par (Liuliu, fluorita) del día, o null si no hay contenido. */
+    fun spotOn(date: LocalDate): Pair<String, String>? {
+        if (spots.isEmpty()) return null
+        val index = Math.floorMod(date.toEpochDay() - originEpochDay, spots.size.toLong()).toInt()
+        return spots[index]
+    }
 
     fun on(date: LocalDate): ResourceDay {
         val (liuliu, flurita) = spotOn(date)
+            ?: return ResourceDay(null, null, DayCertainty.SIN_DATOS, 0)
         return ResourceDay(
             liuliu = liuliu,
             flurita = flurita,
@@ -95,15 +59,8 @@ object ResourceCalendar {
         )
     }
 
-    fun label(raw: String?): String = when (raw) {
-        null -> "Sin datos"
-        "Bosque" -> "Bosque de robles"
-        "Ruinas" -> "Ruinas"
-        else -> "Parcela $raw"
-    }
-
-    private fun spotOn(date: LocalDate): Pair<String, String> {
-        val index = Math.floorMod(date.toEpochDay() - cycleOriginEpochDay, cycle.size.toLong()).toInt()
-        return cycle[index]
+    companion object {
+        /** Sin contenido descargado: ningún día se muestra como publicado. */
+        val EMPTY: ResourceCalendar = ResourceCalendar(LocalDate.ofEpochDay(0), emptyList())
     }
 }

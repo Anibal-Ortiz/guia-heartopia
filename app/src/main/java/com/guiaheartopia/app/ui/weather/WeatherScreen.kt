@@ -47,6 +47,7 @@ import com.guiaheartopia.app.domain.SkyWeatherGameDay
 import com.guiaheartopia.app.data.SkyCatalog
 import com.guiaheartopia.app.domain.Countries
 import com.guiaheartopia.app.domain.ResourceCalendar
+import com.guiaheartopia.app.domain.resourceSpotLabel
 import com.guiaheartopia.app.domain.ReminderPlan
 import com.guiaheartopia.app.domain.dexEntryMatchesEvent
 import com.guiaheartopia.app.ui.components.PixelButton
@@ -115,6 +116,9 @@ fun WeatherScreen(
     val skyContext = androidx.compose.ui.platform.LocalContext.current
     val revision = com.guiaheartopia.app.ui.contentRevision()
     val sky = androidx.compose.runtime.remember(revision, safeZone) { SkyCatalog.load(skyContext, safeZone) }
+    val resources = androidx.compose.runtime.remember(revision) {
+        com.guiaheartopia.app.data.ResourceCatalog.load(skyContext)
+    }
     val month = YearMonth.parse(monthToken)
     val filter = WeatherFilter.valueOf(filterName)
     val now = ZonedDateTime.now(zone)
@@ -205,12 +209,13 @@ fun WeatherScreen(
             filter = filter,
             sky = sky,
             zone = zone,
+            resources = resources,
             eventDays = eventDays,
             onSelect = { selectedToken = it.toString() },
         )
         Legend()
         val day = selected ?: now.toLocalDate()
-        DayDetail(day, zone, sky)
+        DayDetail(day, zone, sky, resources)
         CalendarEvents(zone, onOpenCreatures = onOpenEventCreatures)
     }
 }
@@ -285,6 +290,7 @@ private fun MonthGrid(
     filter: WeatherFilter,
     sky: com.guiaheartopia.app.data.SkyTable,
     zone: ZoneId,
+    resources: ResourceCalendar,
     eventDays: Set<LocalDate> = emptySet(),
     onSelect: (LocalDate) -> Unit,
 ) {
@@ -292,7 +298,7 @@ private fun MonthGrid(
     // (recursos + colores) en cada recomposición. La paleta entra en las keys para que el
     // cambio de tema renueve los colores cacheados.
     val cellPalette = LocalAppPalette.current
-    val cells = remember(month, today, selected, eventDays, filter, cellPalette) {
+    val cells = remember(month, today, selected, eventDays, filter, cellPalette, resources) {
         val first = month.atDay(1)
         val lead = (first.dayOfWeek.value + 6) % 7
         val total = ((lead + month.lengthOfMonth() + 6) / 7) * 7
@@ -302,7 +308,7 @@ private fun MonthGrid(
                 CellData(null, 0, null, null, false, false, false, cellPalette.paper, 1.dp, cellPalette.line, cellPalette.ink, false)
             } else {
                 val date = month.atDay(dayNumber)
-                val data = ResourceCalendar.on(date)
+                val data = resources.on(date)
                 val isToday = date == today
                 val isSelected = selected == date
                 val hasEvent = date in eventDays
@@ -411,14 +417,19 @@ private fun shortSpot(raw: String): String = when (raw) {
 }
 
 @Composable
-private fun DayDetail(date: LocalDate, zone: ZoneId, sky: com.guiaheartopia.app.data.SkyTable) {
+private fun DayDetail(
+    date: LocalDate,
+    zone: ZoneId,
+    sky: com.guiaheartopia.app.data.SkyTable,
+    resources: ResourceCalendar,
+) {
     val title = date.format(DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale.forLanguageTag("es")))
-    val data = ResourceCalendar.on(date)
+    val data = resources.on(date)
     Text(title.replaceFirstChar { it.titlecase() }, style = MaterialTheme.typography.titleMedium)
     Text("Hora local de ${Countries.zoneLabel(zone.id)}", style = MaterialTheme.typography.bodySmall)
     PixelCard {
-        Text("Liuliu: ${ResourceCalendar.label(data.liuliu)}", color = Green, style = MaterialTheme.typography.titleSmall)
-        Text("Fluorita: ${ResourceCalendar.label(data.flurita)}", color = Orange, style = MaterialTheme.typography.titleSmall)
+        Text("Liuliu: ${resourceSpotLabel(data.liuliu)}", color = Green, style = MaterialTheme.typography.titleSmall)
+        Text("Fluorita: ${resourceSpotLabel(data.flurita)}", color = Orange, style = MaterialTheme.typography.titleSmall)
     }
     val lines = SkyWeatherGameDay.compactLinesForGameDay(sky, date, zone)
     PixelCard {

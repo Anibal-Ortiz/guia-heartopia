@@ -1,12 +1,12 @@
 {
-  "reviewedOn": "2026-11-24",
-  "patch": "",
+  "reviewedOn": "2026-12-18",
+  "patch": "2026-12-16",
   "serverZone": "America/UTC-05:00",
   "hourBasis": "server-local",
   "cycleDays": 366,
   "source": "https://tidebell.com/calendar",
   "contrast": "https://heartopia.lol/es/weather/",
-  "note": "Ciclo anual del clima (366 días, incluye 29 de febrero) leído el 24 de noviembre de 2026 en tidebell.com/calendar; heartopia.lol/es/weather coincide en los 366 días. Horas en hora local del servidor America (UTC-5), convertidas por la app a la zona IANA del perfil. Datos de la comunidad, no oficiales.",
+  "note": "Ciclo anual del clima (366 días, incluye 29 de febrero) verificado el 18 de diciembre de 2026 en tidebell.com/calendar, aplicando los cambios de clima del parche del 5 de diciembre de 2026 y del hotfix del 16 de diciembre de 2026. Horas en hora local del servidor America (UTC-5), convertidas por la app a la zona IANA del perfil. Datos de la comunidad, no oficiales.",
   "days": [
     {
       "monthDay": "01-01",
@@ -37,80 +37,24 @@
         },
         {
           "start": "06:00",
-          "end": "07:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "07:00",
-          "end": "10:00",
-          "kind": "soleado",
-          "status": "incluido",
-          "label": "Sol"
-        },
-        {
-          "start": "10:00",
-          "end": "11:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "11:00",
           "end": "12:00",
-          "kind": "soleado",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Sol"
+          "label": "Nieve"
         },
         {
           "start": "12:00",
-          "end": "13:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "13:00",
-          "end": "14:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve ligera"
-        },
-        {
-          "start": "14:00",
-          "end": "15:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "15:00",
-          "end": "16:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve fuerte"
-        },
-        {
-          "start": "16:00",
-          "end": "17:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "17:00",
           "end": "18:00",
-          "kind": "nieve",
+          "kind": "arcoiris",
           "status": "incluido",
-          "label": "Nieve ligera"
+          "label": "Arcoíris"
         },
         {
           "start": "18:00",
           "end": "24:00",
-          "kind": "arcoiris_luna",
+          "kind": "despejado",
           "status": "incluido",
-          "label": "Arcoíris de luna"
+          "label": "Despejado"
         }
       ]
     },
@@ -182,31 +126,10 @@
         },
         {
           "start": "18:00",
-          "end": "19:00",
-          "kind": "despejado",
-          "status": "incluido",
-          "label": "Despejado"
-        },
-        {
-          "start": "19:00",
-          "end": "20:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "20:00",
-          "end": "21:00",
-          "kind": "despejado",
-          "status": "incluido",
-          "label": "Despejado"
-        },
-        {
-          "start": "21:00",
           "end": "24:00",
-          "kind": "nublado",
+          "kind": "aurora",
           "status": "incluido",
-          "label": "Nublado"
+          "label": "Aurora"
         }
       ]
     },
@@ -292,27 +215,10 @@
         },
         {
           "start": "18:00",
-          "end": "19:00",
-          "kind": "meteoro",
-          "status": "incluido",
-          "place": "Montaña termal",
-          "label": "Meteoros en Montaña termal, variante 1"
-        },
-        {
-          "start": "19:00",
-          "end": "23:00",
-          "kind": "meteoro",
-          "status": "incluido",
-          "place": "Montaña termal",
-          "label": "Meteoros en Montaña termal, variante 3"
-        },
-        {
-          "start": "23:00",
           "end": "24:00",
-          "kind": "meteoro",
+          "kind": "despejado",
           "status": "incluido",
-          "place": "Montaña termal",
-          "label": "Meteoros en Montaña termal, variante 2"
+          "label": "Despejado"
         }
       ]
     },
@@ -385,9 +291,9 @@
         {
           "start": "18:00",
           "end": "24:00",
-          "kind": "despejado",
+          "kind": "aurora",
           "status": "incluido",
-          "label": "Despejado"
+          "label": "Aurora"
         }
       ]
     },
@@ -443,59 +349,17 @@
       "slots": [
         {
           "start": "00:00",
-          "end": "01:00",
-          "kind": "nieve",
+          "end": "06:00",
+          "kind": "despejado",
           "status": "incluido",
-          "label": "Nieve moderada"
+          "label": "Despejado"
         },
         {
-          "start": "01:00",
-          "end": "02:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve ligera"
-        },
-        {
-          "start": "02:00",
-          "end": "03:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "03:00",
-          "end": "04:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve fuerte"
-        },
-        {
-          "start": "04:00",
-          "end": "05:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "05:00",
-          "end": "08:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve ligera"
-        },
-        {
-          "start": "08:00",
-          "end": "09:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "09:00",
+          "start": "06:00",
           "end": "12:00",
-          "kind": "nieve",
+          "kind": "soleado",
           "status": "incluido",
-          "label": "Nieve ligera"
+          "label": "Sol"
         },
         {
           "start": "12:00",
@@ -520,27 +384,10 @@
         },
         {
           "start": "18:00",
-          "end": "20:00",
-          "kind": "meteoro",
-          "status": "incluido",
-          "place": "Montaña termal",
-          "label": "Meteoros en Montaña termal, variante 1"
-        },
-        {
-          "start": "20:00",
-          "end": "23:00",
-          "kind": "meteoro",
-          "status": "incluido",
-          "place": "Montaña termal",
-          "label": "Meteoros en Montaña termal, variante 2"
-        },
-        {
-          "start": "23:00",
           "end": "24:00",
-          "kind": "meteoro",
+          "kind": "despejado",
           "status": "incluido",
-          "place": "Montaña termal",
-          "label": "Meteoros en Montaña termal, variante 1"
+          "label": "Despejado"
         }
       ]
     },
@@ -687,38 +534,11 @@
         },
         {
           "start": "18:00",
-          "end": "19:00",
-          "kind": "despejado",
-          "status": "incluido",
-          "label": "Despejado"
-        },
-        {
-          "start": "19:00",
-          "end": "21:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "21:00",
-          "end": "22:00",
-          "kind": "despejado",
-          "status": "incluido",
-          "label": "Despejado"
-        },
-        {
-          "start": "22:00",
-          "end": "23:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "23:00",
           "end": "24:00",
-          "kind": "despejado",
+          "kind": "meteoro",
           "status": "incluido",
-          "label": "Despejado"
+          "place": "Montaña termal",
+          "label": "Meteoros en Montaña termal"
         }
       ]
     },
@@ -776,59 +596,24 @@
         },
         {
           "start": "11:00",
-          "end": "13:00",
+          "end": "12:00",
           "kind": "soleado",
           "status": "incluido",
           "label": "Sol"
         },
         {
-          "start": "13:00",
-          "end": "15:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "15:00",
-          "end": "16:00",
-          "kind": "soleado",
-          "status": "incluido",
-          "label": "Sol"
-        },
-        {
-          "start": "16:00",
-          "end": "17:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "17:00",
+          "start": "12:00",
           "end": "18:00",
-          "kind": "soleado",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Sol"
+          "label": "Nieve"
         },
         {
           "start": "18:00",
-          "end": "21:00",
-          "kind": "despejado",
-          "status": "incluido",
-          "label": "Despejado"
-        },
-        {
-          "start": "21:00",
-          "end": "22:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "22:00",
           "end": "24:00",
-          "kind": "despejado",
+          "kind": "aurora",
           "status": "incluido",
-          "label": "Despejado"
+          "label": "Aurora"
         }
       ]
     },
@@ -1031,24 +816,10 @@
         },
         {
           "start": "18:00",
-          "end": "21:00",
-          "kind": "despejado",
-          "status": "incluido",
-          "label": "Despejado"
-        },
-        {
-          "start": "21:00",
-          "end": "22:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "22:00",
           "end": "24:00",
-          "kind": "despejado",
+          "kind": "aurora",
           "status": "incluido",
-          "label": "Despejado"
+          "label": "Aurora"
         }
       ]
     },
@@ -1057,45 +828,10 @@
       "slots": [
         {
           "start": "00:00",
-          "end": "01:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "01:00",
-          "end": "02:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve ligera"
-        },
-        {
-          "start": "02:00",
-          "end": "03:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "03:00",
-          "end": "04:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve fuerte"
-        },
-        {
-          "start": "04:00",
-          "end": "05:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "05:00",
           "end": "06:00",
-          "kind": "nieve",
+          "kind": "despejado",
           "status": "incluido",
-          "label": "Nieve ligera"
+          "label": "Despejado"
         },
         {
           "start": "06:00",
@@ -1127,38 +863,17 @@
         },
         {
           "start": "10:00",
-          "end": "13:00",
+          "end": "12:00",
           "kind": "soleado",
           "status": "incluido",
           "label": "Sol"
         },
         {
-          "start": "13:00",
-          "end": "14:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "14:00",
-          "end": "15:00",
-          "kind": "soleado",
-          "status": "incluido",
-          "label": "Sol"
-        },
-        {
-          "start": "15:00",
-          "end": "16:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "16:00",
+          "start": "12:00",
           "end": "18:00",
-          "kind": "soleado",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Sol"
+          "label": "Nieve"
         },
         {
           "start": "18:00",
@@ -1202,87 +917,10 @@
         },
         {
           "start": "06:00",
-          "end": "07:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "07:00",
-          "end": "08:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve ligera"
-        },
-        {
-          "start": "08:00",
-          "end": "09:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "09:00",
-          "end": "10:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve fuerte"
-        },
-        {
-          "start": "10:00",
-          "end": "11:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "11:00",
-          "end": "12:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve ligera"
-        },
-        {
-          "start": "12:00",
-          "end": "13:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "13:00",
-          "end": "14:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve ligera"
-        },
-        {
-          "start": "14:00",
-          "end": "15:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "15:00",
-          "end": "16:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve fuerte"
-        },
-        {
-          "start": "16:00",
-          "end": "17:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "17:00",
           "end": "18:00",
-          "kind": "nieve",
+          "kind": "soleado",
           "status": "incluido",
-          "label": "Nieve ligera"
+          "label": "Sol"
         },
         {
           "start": "18:00",
@@ -1347,24 +985,11 @@
         },
         {
           "start": "18:00",
-          "end": "21:00",
-          "kind": "despejado",
-          "status": "incluido",
-          "label": "Despejado"
-        },
-        {
-          "start": "21:00",
-          "end": "23:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "23:00",
           "end": "24:00",
-          "kind": "despejado",
+          "kind": "meteoro",
           "status": "incluido",
-          "label": "Despejado"
+          "place": "Montaña termal",
+          "label": "Meteoros en Montaña termal"
         }
       ]
     },
@@ -1408,38 +1033,17 @@
         },
         {
           "start": "10:00",
-          "end": "13:00",
+          "end": "12:00",
           "kind": "soleado",
           "status": "incluido",
           "label": "Sol"
         },
         {
-          "start": "13:00",
-          "end": "14:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "14:00",
-          "end": "17:00",
-          "kind": "soleado",
-          "status": "incluido",
-          "label": "Sol"
-        },
-        {
-          "start": "17:00",
-          "end": "18:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "18:00",
+          "start": "12:00",
           "end": "24:00",
-          "kind": "despejado",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Despejado"
+          "label": "Nieve"
         }
       ]
     },
@@ -1512,9 +1116,9 @@
         {
           "start": "18:00",
           "end": "24:00",
-          "kind": "despejado",
+          "kind": "aurora",
           "status": "incluido",
-          "label": "Despejado"
+          "label": "Aurora"
         }
       ]
     },
@@ -1586,38 +1190,17 @@
         },
         {
           "start": "12:00",
-          "end": "13:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "13:00",
-          "end": "16:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve ligera"
-        },
-        {
-          "start": "16:00",
-          "end": "17:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "17:00",
           "end": "18:00",
-          "kind": "nieve",
+          "kind": "arcoiris",
           "status": "incluido",
-          "label": "Nieve fuerte"
+          "label": "Arcoíris"
         },
         {
           "start": "18:00",
           "end": "24:00",
-          "kind": "arcoiris_luna",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Arcoíris de luna"
+          "label": "Nieve"
         }
       ]
     },
@@ -1757,66 +1340,17 @@
         },
         {
           "start": "12:00",
-          "end": "14:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve ligera"
-        },
-        {
-          "start": "14:00",
-          "end": "15:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "15:00",
           "end": "18:00",
-          "kind": "nieve",
+          "kind": "soleado",
           "status": "incluido",
-          "label": "Nieve ligera"
+          "label": "Sol"
         },
         {
           "start": "18:00",
-          "end": "19:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "19:00",
-          "end": "20:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve ligera"
-        },
-        {
-          "start": "20:00",
-          "end": "21:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "21:00",
-          "end": "22:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve fuerte"
-        },
-        {
-          "start": "22:00",
-          "end": "23:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "23:00",
           "end": "24:00",
-          "kind": "nieve",
+          "kind": "aurora",
           "status": "incluido",
-          "label": "Nieve ligera"
+          "label": "Aurora"
         }
       ]
     },
@@ -1991,17 +1525,10 @@
         },
         {
           "start": "18:00",
-          "end": "22:00",
-          "kind": "despejado",
-          "status": "incluido",
-          "label": "Despejado"
-        },
-        {
-          "start": "22:00",
           "end": "24:00",
-          "kind": "nublado",
+          "kind": "aurora",
           "status": "incluido",
-          "label": "Nublado"
+          "label": "Aurora"
         }
       ]
     },
@@ -2080,17 +1607,11 @@
         },
         {
           "start": "18:00",
-          "end": "22:00",
-          "kind": "despejado",
-          "status": "incluido",
-          "label": "Despejado"
-        },
-        {
-          "start": "22:00",
           "end": "24:00",
-          "kind": "nublado",
+          "kind": "meteoro",
           "status": "incluido",
-          "label": "Nublado"
+          "place": "Montaña termal",
+          "label": "Meteoros en Montaña termal"
         }
       ]
     },
@@ -2155,38 +1676,17 @@
         },
         {
           "start": "10:00",
-          "end": "15:00",
+          "end": "12:00",
           "kind": "soleado",
           "status": "incluido",
           "label": "Sol"
         },
         {
-          "start": "15:00",
-          "end": "16:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "16:00",
-          "end": "18:00",
-          "kind": "soleado",
-          "status": "incluido",
-          "label": "Sol"
-        },
-        {
-          "start": "18:00",
-          "end": "22:00",
-          "kind": "despejado",
-          "status": "incluido",
-          "label": "Despejado"
-        },
-        {
-          "start": "22:00",
+          "start": "12:00",
           "end": "24:00",
-          "kind": "nublado",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Nublado"
+          "label": "Nieve"
         }
       ]
     },
@@ -2195,41 +1695,13 @@
       "slots": [
         {
           "start": "00:00",
-          "end": "01:00",
-          "kind": "nieve",
+          "end": "06:00",
+          "kind": "despejado",
           "status": "incluido",
-          "label": "Nieve moderada"
+          "label": "Despejado"
         },
         {
-          "start": "01:00",
-          "end": "02:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve ligera"
-        },
-        {
-          "start": "02:00",
-          "end": "03:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "03:00",
-          "end": "04:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve fuerte"
-        },
-        {
-          "start": "04:00",
-          "end": "05:00",
-          "kind": "nieve",
-          "status": "incluido",
-          "label": "Nieve moderada"
-        },
-        {
-          "start": "05:00",
+          "start": "06:00",
           "end": "08:00",
           "kind": "nieve",
           "status": "incluido",
@@ -2251,56 +1723,17 @@
         },
         {
           "start": "12:00",
-          "end": "15:00",
-          "kind": "soleado",
-          "status": "incluido",
-          "label": "Sol"
-        },
-        {
-          "start": "15:00",
-          "end": "16:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "16:00",
           "end": "18:00",
-          "kind": "soleado",
+          "kind": "arcoiris",
           "status": "incluido",
-          "label": "Sol"
+          "label": "Arcoíris"
         },
         {
           "start": "18:00",
-          "end": "19:00",
-          "kind": "meteoro",
-          "status": "incluido",
-          "place": "Montaña termal",
-          "label": "Meteoros en Montaña termal, variante 2"
-        },
-        {
-          "start": "19:00",
-          "end": "20:00",
-          "kind": "meteoro",
-          "status": "incluido",
-          "place": "Montaña termal",
-          "label": "Meteoros en Montaña termal, variante 1"
-        },
-        {
-          "start": "20:00",
-          "end": "23:00",
-          "kind": "meteoro",
-          "status": "incluido",
-          "place": "Montaña termal",
-          "label": "Meteoros en Montaña termal, variante 2"
-        },
-        {
-          "start": "23:00",
           "end": "24:00",
-          "kind": "meteoro",
+          "kind": "despejado",
           "status": "incluido",
-          "place": "Montaña termal",
-          "label": "Meteoros en Montaña termal, variante 1"
+          "label": "Despejado"
         }
       ]
     },
@@ -2309,24 +1742,10 @@
       "slots": [
         {
           "start": "00:00",
-          "end": "01:00",
-          "kind": "despejado",
-          "status": "incluido",
-          "label": "Despejado"
-        },
-        {
-          "start": "01:00",
-          "end": "02:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "02:00",
           "end": "06:00",
-          "kind": "despejado",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Despejado"
+          "label": "Nieve"
         },
         {
           "start": "06:00",
@@ -2366,9 +1785,9 @@
         {
           "start": "18:00",
           "end": "24:00",
-          "kind": "despejado",
+          "kind": "aurora",
           "status": "incluido",
-          "label": "Despejado"
+          "label": "Aurora"
         }
       ]
     },
@@ -2455,9 +1874,9 @@
         {
           "start": "12:00",
           "end": "18:00",
-          "kind": "arcoiris",
+          "kind": "soleado",
           "status": "incluido",
-          "label": "Arcoíris"
+          "label": "Sol"
         },
         {
           "start": "18:00",
@@ -30746,38 +30165,10 @@
         },
         {
           "start": "06:00",
-          "end": "07:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "07:00",
-          "end": "08:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "08:00",
-          "end": "10:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "10:00",
-          "end": "12:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "12:00",
           "end": "18:00",
-          "kind": "arcoiris",
+          "kind": "soleado",
           "status": "incluido",
-          "label": "Arcoíris"
+          "label": "Sol"
         },
         {
           "start": "18:00",
@@ -30995,73 +30386,10 @@
         },
         {
           "start": "06:00",
-          "end": "10:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "10:00",
-          "end": "11:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "11:00",
-          "end": "13:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia fuerte"
-        },
-        {
-          "start": "13:00",
-          "end": "15:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "15:00",
-          "end": "17:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "17:00",
-          "end": "18:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "18:00",
-          "end": "19:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia fuerte"
-        },
-        {
-          "start": "19:00",
-          "end": "21:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "21:00",
-          "end": "23:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "23:00",
           "end": "24:00",
-          "kind": "lluvia",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Lluvia moderada"
+          "label": "Nieve"
         }
       ]
     },
@@ -31070,31 +30398,10 @@
       "slots": [
         {
           "start": "00:00",
-          "end": "01:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "01:00",
-          "end": "02:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "02:00",
-          "end": "03:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "03:00",
           "end": "06:00",
-          "kind": "lluvia",
+          "kind": "despejado",
           "status": "incluido",
-          "label": "Lluvia ligera"
+          "label": "Despejado"
         },
         {
           "start": "06:00",
@@ -31154,45 +30461,10 @@
         },
         {
           "start": "18:00",
-          "end": "19:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "19:00",
-          "end": "20:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "20:00",
-          "end": "21:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "21:00",
-          "end": "22:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia fuerte"
-        },
-        {
-          "start": "22:00",
-          "end": "23:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "23:00",
           "end": "24:00",
-          "kind": "lluvia",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Lluvia ligera"
+          "label": "Nieve"
         }
       ]
     },
@@ -31283,45 +30555,10 @@
       "slots": [
         {
           "start": "00:00",
-          "end": "04:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "04:00",
-          "end": "05:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "05:00",
-          "end": "07:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia fuerte"
-        },
-        {
-          "start": "07:00",
-          "end": "09:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "09:00",
-          "end": "11:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "11:00",
           "end": "12:00",
-          "kind": "lluvia",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Lluvia moderada"
+          "label": "Nieve"
         },
         {
           "start": "12:00",
@@ -31407,38 +30644,17 @@
         },
         {
           "start": "06:00",
-          "end": "08:00",
-          "kind": "soleado",
+          "end": "12:00",
+          "kind": "lluvia",
           "status": "incluido",
-          "label": "Sol"
+          "label": "Lluvia"
         },
         {
-          "start": "08:00",
-          "end": "09:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "09:00",
-          "end": "16:00",
-          "kind": "soleado",
-          "status": "incluido",
-          "label": "Sol"
-        },
-        {
-          "start": "16:00",
-          "end": "17:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "17:00",
+          "start": "12:00",
           "end": "18:00",
-          "kind": "soleado",
+          "kind": "arcoiris",
           "status": "incluido",
-          "label": "Sol"
+          "label": "Arcoíris"
         },
         {
           "start": "18:00",
@@ -31489,80 +30705,10 @@
         },
         {
           "start": "06:00",
-          "end": "10:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "10:00",
-          "end": "12:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "12:00",
-          "end": "16:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "16:00",
-          "end": "17:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "17:00",
-          "end": "18:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia fuerte"
-        },
-        {
-          "start": "18:00",
-          "end": "19:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "19:00",
-          "end": "20:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "20:00",
-          "end": "21:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "21:00",
-          "end": "22:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia fuerte"
-        },
-        {
-          "start": "22:00",
-          "end": "23:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "23:00",
           "end": "24:00",
-          "kind": "lluvia",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Lluvia ligera"
+          "label": "Nieve"
         }
       ]
     },
@@ -31856,59 +31002,17 @@
         },
         {
           "start": "12:00",
-          "end": "13:00",
-          "kind": "soleado",
-          "status": "incluido",
-          "label": "Sol"
-        },
-        {
-          "start": "13:00",
-          "end": "14:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "14:00",
-          "end": "16:00",
-          "kind": "soleado",
-          "status": "incluido",
-          "label": "Sol"
-        },
-        {
-          "start": "16:00",
           "end": "18:00",
-          "kind": "nublado",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Nublado"
+          "label": "Nieve"
         },
         {
           "start": "18:00",
-          "end": "19:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia fuerte"
-        },
-        {
-          "start": "19:00",
-          "end": "21:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "21:00",
-          "end": "23:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "23:00",
           "end": "24:00",
-          "kind": "lluvia",
+          "kind": "aurora",
           "status": "incluido",
-          "label": "Lluvia moderada"
+          "label": "Aurora"
         }
       ]
     },
@@ -31917,38 +31021,10 @@
       "slots": [
         {
           "start": "00:00",
-          "end": "01:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "01:00",
-          "end": "02:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia de luna"
-        },
-        {
-          "start": "02:00",
-          "end": "03:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "03:00",
-          "end": "04:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "04:00",
           "end": "06:00",
-          "kind": "lluvia",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Lluvia ligera"
+          "label": "Nieve"
         },
         {
           "start": "06:00",
@@ -31980,52 +31056,10 @@
         },
         {
           "start": "12:00",
-          "end": "13:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "13:00",
-          "end": "15:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "15:00",
-          "end": "17:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Sol y lluvia"
-        },
-        {
-          "start": "17:00",
-          "end": "18:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "18:00",
-          "end": "22:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia de luna"
-        },
-        {
-          "start": "22:00",
-          "end": "23:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "23:00",
           "end": "24:00",
-          "kind": "lluvia",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Lluvia moderada"
+          "label": "Nieve"
         }
       ]
     },
@@ -32076,24 +31110,10 @@
         },
         {
           "start": "18:00",
-          "end": "21:00",
-          "kind": "despejado",
-          "status": "incluido",
-          "label": "Despejado"
-        },
-        {
-          "start": "21:00",
-          "end": "22:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "22:00",
           "end": "24:00",
-          "kind": "despejado",
+          "kind": "aurora",
           "status": "incluido",
-          "label": "Despejado"
+          "label": "Aurora"
         }
       ]
     },
@@ -32130,45 +31150,17 @@
         },
         {
           "start": "06:00",
-          "end": "09:00",
-          "kind": "soleado",
+          "end": "12:00",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Sol"
+          "label": "Nieve"
         },
         {
-          "start": "09:00",
-          "end": "11:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "11:00",
-          "end": "13:00",
-          "kind": "soleado",
-          "status": "incluido",
-          "label": "Sol"
-        },
-        {
-          "start": "13:00",
-          "end": "14:00",
-          "kind": "nublado",
-          "status": "incluido",
-          "label": "Nublado"
-        },
-        {
-          "start": "14:00",
-          "end": "17:00",
-          "kind": "soleado",
-          "status": "incluido",
-          "label": "Sol"
-        },
-        {
-          "start": "17:00",
+          "start": "12:00",
           "end": "18:00",
-          "kind": "nublado",
+          "kind": "arcoiris",
           "status": "incluido",
-          "label": "Nublado"
+          "label": "Arcoíris"
         },
         {
           "start": "18:00",
@@ -32234,9 +31226,9 @@
         {
           "start": "18:00",
           "end": "24:00",
-          "kind": "arcoiris_luna",
+          "kind": "despejado",
           "status": "incluido",
-          "label": "Arcoíris de luna"
+          "label": "Despejado"
         }
       ]
     },
@@ -32409,45 +31401,10 @@
       "slots": [
         {
           "start": "00:00",
-          "end": "04:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia de luna"
-        },
-        {
-          "start": "04:00",
-          "end": "05:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "05:00",
-          "end": "07:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia moderada"
-        },
-        {
-          "start": "07:00",
-          "end": "09:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Lluvia ligera"
-        },
-        {
-          "start": "09:00",
-          "end": "11:00",
-          "kind": "lluvia",
-          "status": "incluido",
-          "label": "Sol y lluvia"
-        },
-        {
-          "start": "11:00",
           "end": "12:00",
-          "kind": "lluvia",
+          "kind": "nieve",
           "status": "incluido",
-          "label": "Lluvia ligera"
+          "label": "Nieve"
         },
         {
           "start": "12:00",

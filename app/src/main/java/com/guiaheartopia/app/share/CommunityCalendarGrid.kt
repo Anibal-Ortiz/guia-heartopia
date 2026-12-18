@@ -7,7 +7,7 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Construcción pura del mes. La fuente única sigue siendo [ResourceCalendar]. */
+/** Construcción pura del mes. La fuente única es [ResourceCalendar], cargada del contenido publicado. */
 object CommunityCalendarGrid {
     val WEEK_LABELS: List<String> = listOf("L", "M", "X", "J", "V", "S", "D")
     private val MONTH_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("LLLL yyyy", Locale.forLanguageTag("es"))
@@ -26,6 +26,7 @@ object CommunityCalendarGrid {
         month: YearMonth,
         today: LocalDate,
         selected: LocalDate,
+        resources: ResourceCalendar,
         eventDays: Set<LocalDate> = emptySet(),
     ): List<CommunityCalendarCell> {
         val first = month.atDay(1)
@@ -37,7 +38,7 @@ object CommunityCalendarGrid {
                 CommunityCalendarCell(null, 0, false, false, null, null, false, false)
             } else {
                 val date = month.atDay(dayNumber)
-                val data = ResourceCalendar.on(date)
+                val data = resources.on(date)
                 CommunityCalendarCell(
                     date = date,
                     dayNumber = dayNumber,

@@ -235,12 +235,12 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                "Liuliu y la fluorita siguen el ciclo diario de 50 días publicado por Tidebell para 2026. El ciclo se repite, así que aparecen en diciembre y en los meses siguientes.",
+                "Liuliu y la fluorita siguen el ciclo diario de 50 días publicado por Tidebell, que se descarga del repositorio de contenido. El ciclo se repite, así que sirve para cualquier mes.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                "Clima: un único ciclo anual de 366 días (incluido el 29 de febrero) publicado en el repositorio de contenido y leído " +
-                    "el 24 de noviembre de 2026 en tidebell.com/calendar; heartopia.lol/es/weather coincide en los 366 días. " +
+                "Clima: un único ciclo anual de 366 días (incluido el 29 de febrero) publicado en el repositorio de contenido y verificado " +
+                    "el 18 de diciembre de 2026 en tidebell.com/calendar, con los cambios de clima de los parches del 5 y del 16 de diciembre de 2026. " +
                     "Las horas son del servidor América (UTC−5) y la app las convierte a la zona IANA elegida en tu cuenta, " +
                     "la misma que usa la pantalla principal. El ciclo se repite todos los años. " +
                     "Sin contenido descargado no se muestra información de clima. Son datos de la comunidad, no oficiales.",

@@ -1,10 +1,12 @@
 package com.guiaheartopia.app
 
+import com.guiaheartopia.app.data.ResourceCatalog
 import com.guiaheartopia.app.data.SkyTable
 import com.guiaheartopia.app.domain.Countries
 import com.guiaheartopia.app.domain.SkyKind
 import com.guiaheartopia.app.share.CommunityCardFactory
 import com.guiaheartopia.app.share.CommunityImageKind
+import java.io.File
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -19,6 +21,9 @@ class CommunityCardFactoryTest {
     private val chosenZone = Countries.zone(country.id, "America/Santiago", "")
     private val zone: ZoneId = ZoneId.of(chosenZone.zoneId)
     private val now: ZonedDateTime = ZonedDateTime.now(zone)
+    private val resources = ResourceCatalog.fromJson(
+        File("src/test/resources/calendar/liuliu-fluorita.json").readText(),
+    )
 
     @Test
     fun calendarCardIsCalendarAndIncludesFluoritaAndLiuliu() {
@@ -30,6 +35,7 @@ class CommunityCardFactoryTest {
             today = LocalDate.of(2026, 11, 28),
             selected = LocalDate.of(2026, 11, 1),
             now = now,
+            resources = resources,
         )
         assertEquals(CommunityImageKind.CALENDAR, card.kind)
         assertEquals("Calendario Heartopia", card.title)
@@ -54,6 +60,7 @@ class CommunityCardFactoryTest {
             sky = sky,
             date = LocalDate.of(2026, 11, 28),
             now = now,
+            resources = resources,
         )
         assertEquals(CommunityImageKind.WEATHER, card.kind)
         assertEquals("Clima Heartopia", card.title)

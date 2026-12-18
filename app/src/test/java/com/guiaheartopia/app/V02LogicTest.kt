@@ -1,6 +1,6 @@
 package com.guiaheartopia.app
 
-import com.guiaheartopia.app.data.VerifiedCatalog
+import com.guiaheartopia.app.data.CreatureCatalog
 import com.guiaheartopia.app.domain.DexSchedule
 import com.guiaheartopia.app.domain.BackupCodec
 import com.guiaheartopia.app.domain.EventTime
@@ -100,12 +100,5 @@ class V02LogicTest {
         assertTrue(text.contains("\"category\": \"Insectos\""))
         assertTrue(text.contains("\"category\": \"Fauna\""))
         assertTrue(text.contains("\"source\": \"\""))
-    }
-
-    @Test
-    fun novemberSixthSpotsMatchTheTwoGuides() {
-        val spot = VerifiedCatalog.novemberSpot(LocalDate.of(2026, 11, 6))
-        assertEquals("8" to "8", spot)
-        assertEquals(null, VerifiedCatalog.novemberSpot(LocalDate.of(2026, 12, 1)))
     }
 }

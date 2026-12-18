@@ -52,3 +52,9 @@ El arcoíris de luna, los meteoros con su lugar, la nieve y la luna carmesí se 
 - Cualquier mes que no sea noviembre ni diciembre de 2026: sin datos de parcela.
 - El clima de otros meses: sin datos. Noviembre y diciembre de 2026 sí tienen los cuatro tramos.
 - El cierre de la noche de la adivinación sigue sin una sola fecha: hay quien cierra el 20 de noviembre y quien el 21. La ficha de la app deja el 21 y lo dice.
+
+## Actualización del 18 de diciembre de 2026
+
+- Clima: se aplicaron los cambios del parche del 5 de diciembre de 2026 (26 días) y del hotfix del 16 de diciembre de 2026 (7 días), leídos en https://tidebell.com/calendar . `calendar/clima.json` pasa a la versión de contenido 36.
+- Liuliu y fluorita: el ciclo de 50 días ya no va incrustado en la app. Se publica en `calendar/liuliu-fluorita.json` del repositorio de contenido (versión 36) y la app lo lee de ahí, igual que el clima. Se corrigieron dos días (índices 1 y 2) contra https://tidebell.com/oak-and-fluorite : el 18 de diciembre de 2026 queda en parcela 3 (Liuliu) y parcela 1 (fluorita).
+- Siguen pendientes las diferencias de criterio ya anotadas: Tidebell marca despejado donde la app conserva nublado (30 y 31 de octubre, 1 y 2 de noviembre, 11 de julio) y el 28 de noviembre la app mantiene lluvia en la madrugada.

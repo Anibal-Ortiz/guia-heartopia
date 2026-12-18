@@ -237,7 +237,10 @@ fun CommunityScreen(
         selected.format(formatter).replaceFirstChar { it.uppercase() }.let(::capitalizeSpanishMonths)
     }
 
-    val resource = remember(selected) { ResourceCalendar.on(selected) }
+    val resources = remember(revision) {
+        com.guiaheartopia.app.data.ResourceCatalog.load(context)
+    }
+    val resource = remember(selected, resources) { resources.on(selected) }
     val selectedWeather = remember(selected, safeZone, sky, zone) {
         weatherThemeFromSky(sky, selected, zone)
     }
@@ -1574,7 +1577,12 @@ private fun MonthlyCalendarCard(
     background: Painter,
 ) {
     val monthTitle = remember(yearMonth) { CommunityCalendarGridTitle(yearMonth) }
-    val dayInfo = remember(yearMonth) { buildMonthlySpecialDays(yearMonth) }
+    val monthContext = androidx.compose.ui.platform.LocalContext.current
+    val monthRevision = com.guiaheartopia.app.ui.contentRevision()
+    val monthResources = remember(monthRevision) {
+        com.guiaheartopia.app.data.ResourceCatalog.load(monthContext)
+    }
+    val dayInfo = remember(yearMonth, monthResources) { buildMonthlySpecialDays(yearMonth, monthResources) }
     val daysInMonth = yearMonth.lengthOfMonth()
     val firstDayOffset = yearMonth.atDay(1).dayOfWeek.value - 1
     val totalCells = ((firstDayOffset + daysInMonth + 6) / 7) * 7
@@ -1775,9 +1783,9 @@ private data class MonthlyDayInfo(
 )
 
 private fun resourceLabel(raw: String?): String = when {
-    raw == null -> ResourceCalendar.label(null)
+    raw == null -> com.guiaheartopia.app.domain.resourceSpotLabel(null)
     raw.toIntOrNull() != null -> "(Parcela ${raw.toInt().coerceIn(1, 12).toString().padStart(2, '0')})"
-    else -> "(${ResourceCalendar.label(raw)})"
+    else -> "(${com.guiaheartopia.app.domain.resourceSpotLabel(raw)})"
 }
 
 private fun shortCalendarPlot(raw: String?): String = when (raw) {
@@ -1807,9 +1815,10 @@ private fun weatherThemeFromSky(sky: com.guiaheartopia.app.data.SkyTable, date: 
 
 private fun buildMonthlySpecialDays(
     month: YearMonth,
+    resources: ResourceCalendar,
 ): Map<Int, MonthlyDayInfo> = buildMap {
     for (day in 1..month.lengthOfMonth()) {
-        val resource = ResourceCalendar.on(month.atDay(day))
+        val resource = resources.on(month.atDay(day))
         val liuliu = resource.liuliu?.let(::shortCalendarPlot)
         val flurita = resource.flurita?.let(::shortCalendarPlot)
         if (liuliu != null || flurita != null) {

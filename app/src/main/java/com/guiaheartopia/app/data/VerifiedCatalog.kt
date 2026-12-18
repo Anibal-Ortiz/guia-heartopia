@@ -1,8 +1,7 @@
 package com.guiaheartopia.app.data
 
 import com.guiaheartopia.app.domain.GameEvent
-import com.guiaheartopia.app.domain.ResourceCalendar
-import java.time.LocalDate
+import com.guiaheartopia.app.domain.resourceSpotLabel
 
 /**
  * Solo entra aquí lo que se puede citar. Si dos fuentes no coinciden, el campo queda pendiente.
@@ -25,22 +24,10 @@ object VerifiedCatalog {
 
     const val SPOT_SOURCES =
         "Liuliu y fluorita: Tidebell (tidebell.com/oak-and-fluorite), " +
-            "ciclo diario de 50 días publicado para 2026 y repetido en adelante. " +
-            "Consultado el 29 de noviembre de 2026."
+            "ciclo diario de 50 días publicado en el repositorio de contenido. " +
+            "Consultado el 18 de diciembre de 2026."
 
     val events: List<GameEvent> = emptyList()
 
-    /** Día de noviembre 2026 → parcela o zona del roble (Liuliu) y de la fluorita. Fuente única en domain. */
-    val novemberSpots: List<Pair<String, String>> get() = ResourceCalendar.novemberSpots
-
-    fun novemberSpot(date: LocalDate): Pair<String, String>? {
-        if (date.year != 2026 || date.monthValue != 11) return null
-        return novemberSpots.getOrNull(date.dayOfMonth - 1)
-    }
-
-    fun spotLabel(raw: String): String = when (raw) {
-        "Bosque" -> "Bosque de robles"
-        "Ruinas" -> "Ruinas"
-        else -> "Parcela $raw"
-    }
+    fun spotLabel(raw: String): String = resourceSpotLabel(raw)
 }

@@ -6,6 +6,7 @@ import com.guiaheartopia.app.domain.CountryZone
 import com.guiaheartopia.app.domain.Countries
 import com.guiaheartopia.app.domain.DayCertainty
 import com.guiaheartopia.app.domain.ResourceCalendar
+import com.guiaheartopia.app.domain.resourceSpotLabel
 import com.guiaheartopia.app.domain.SkyKind
 import com.guiaheartopia.app.domain.SkyWeatherGameDay
 import com.guiaheartopia.app.domain.climateDisplay
@@ -25,7 +26,7 @@ object CommunityCardFactory {
 
     const val FOOTER = "Datos de la comunidad, no oficiales"
     const val SOURCE =
-        "Fluorita y Liuliu: ciclo diario de 50 días (noviembre 2026); clima: ciclo anual. Sin datos fuera de lo publicado."
+        "Fluorita y Liuliu: ciclo diario de 50 días del contenido publicado; clima: ciclo anual. Sin datos fuera de lo publicado."
 
     val CALENDAR_LEGEND = listOf(
         "Número verde: Liuliu",
@@ -49,6 +50,7 @@ object CommunityCardFactory {
         today: LocalDate,
         selected: LocalDate,
         now: ZonedDateTime,
+        resources: ResourceCalendar,
         eventDays: Set<LocalDate> = emptySet(),
     ): CommunityCard {
         val zoneLabel = Countries.zoneLabel(zone.id).ifBlank { chosenZone.label }
@@ -61,10 +63,10 @@ object CommunityCardFactory {
             zoneLabel = zoneLabel,
             zoneId = zone.id,
             clockLabel = now.format(CLOCK),
-            selectedDay = day(selected, title = selected.format(DAY_TITLE).replaceFirstChar { it.titlecase() }),
+            selectedDay = day(selected, title = selected.format(DAY_TITLE).replaceFirstChar { it.titlecase() }, resources = resources),
             month = month,
             monthTitle = monthTitle,
-            cells = CommunityCalendarGrid.cells(month, today, selected, eventDays),
+            cells = CommunityCalendarGrid.cells(month, today, selected, resources, eventDays),
             legend = CALENDAR_LEGEND,
             footer = FOOTER,
             sourceLabel = SOURCE,
@@ -78,6 +80,7 @@ object CommunityCardFactory {
         sky: SkyTable,
         date: LocalDate,
         now: ZonedDateTime,
+        resources: ResourceCalendar,
     ): CommunityCard {
         val zoneLabel = Countries.zoneLabel(zone.id).ifBlank { chosenZone.label }
         val dayTitle = date.format(DAY_TITLE).replaceFirstChar { it.titlecase() }
@@ -112,7 +115,7 @@ object CommunityCardFactory {
             zoneLabel = zoneLabel,
             zoneId = zone.id,
             clockLabel = now.format(CLOCK),
-            selectedDay = day(date, title = dayTitle),
+            selectedDay = day(date, title = dayTitle, resources = resources),
             frames = frames,
             weatherSummary = summary,
             legend = WEATHER_LEGEND,
@@ -121,13 +124,13 @@ object CommunityCardFactory {
         )
     }
 
-    fun day(date: LocalDate, title: String): CommunityDay {
-        val data = ResourceCalendar.on(date)
+    fun day(date: LocalDate, title: String, resources: ResourceCalendar): CommunityDay {
+        val data = resources.on(date)
         return CommunityDay(
             date = date,
             title = title,
-            liuliuLabel = ResourceCalendar.label(data.liuliu),
-            fluritaLabel = ResourceCalendar.label(data.flurita),
+            liuliuLabel = resourceSpotLabel(data.liuliu),
+            fluritaLabel = resourceSpotLabel(data.flurita),
             certaintyLabel = data.certainty.label.ifBlank { DayCertainty.PUBLICADO.name },
             hasData = data.certainty == DayCertainty.PUBLICADO,
         )

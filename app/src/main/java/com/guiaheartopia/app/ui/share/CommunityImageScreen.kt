@@ -79,8 +79,9 @@ fun CommunityImageScreen(
     val now = ZonedDateTime.now(zone)
 
     val sky = remember(revision, safeZone) { SkyCatalog.load(context, safeZone) }
+    val resources = remember(revision) { com.guiaheartopia.app.data.ResourceCatalog.load(context) }
 
-    val card = remember(kind, country, chosenZone, safeZone, month, selected, today, sky) {
+    val card = remember(kind, country, chosenZone, safeZone, month, selected, today, sky, resources) {
         when (kind) {
             CommunityImageKind.CALENDAR -> CommunityCardFactory.calendarCard(
                 country = country,
@@ -90,6 +91,7 @@ fun CommunityImageScreen(
                 today = today,
                 selected = selected,
                 now = now,
+                resources = resources,
             )
             CommunityImageKind.WEATHER -> CommunityCardFactory.weatherCard(
                 country = country,
@@ -98,6 +100,7 @@ fun CommunityImageScreen(
                 sky = sky,
                 date = selected,
                 now = now,
+                resources = resources,
             )
         }
     }

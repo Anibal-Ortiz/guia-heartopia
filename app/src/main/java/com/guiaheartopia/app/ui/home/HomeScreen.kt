@@ -69,7 +69,7 @@ import com.guiaheartopia.app.ui.components.CertificadoMarkIcon
 import com.guiaheartopia.app.ui.components.ConseguidoMarkIcon
 import com.guiaheartopia.app.ui.components.remember5SecondTick
 import com.guiaheartopia.app.domain.DexSchedule
-import com.guiaheartopia.app.domain.ResourceCalendar
+import com.guiaheartopia.app.domain.resourceSpotLabel
 import com.guiaheartopia.app.domain.SkyWeather
 import com.guiaheartopia.app.domain.SkyWeatherGameDay
 import com.guiaheartopia.app.domain.SkyKind
@@ -161,7 +161,9 @@ fun HomeScreen(
     val climateLines = remember(sky, climateDay, zone) {
         SkyWeatherGameDay.compactLinesForGameDay(sky, climateDay, zone)
     }
-    val spot = remember(today) { ResourceCalendar.on(today) }
+    val spot = remember(today, revision) {
+        com.guiaheartopia.app.data.ResourceCatalog.load(context).on(today)
+    }
     val codesRaw = remember(revision) {
         com.guiaheartopia.app.data.AndroidContentLibrary(context)
             .effectiveBytes(RedeemCodes.PATH)
@@ -681,7 +683,7 @@ fun HomeScreen(
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        ResourceCalendar.label(spot.flurita),
+                        resourceSpotLabel(spot.flurita),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                         color = Ink,
                     )
@@ -702,7 +704,7 @@ fun HomeScreen(
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        ResourceCalendar.label(spot.liuliu),
+                        resourceSpotLabel(spot.liuliu),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                         color = Ink,
                     )
