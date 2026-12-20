@@ -47,6 +47,8 @@ import com.guiaheartopia.app.domain.CocinaIngredienteLine
 import com.guiaheartopia.app.domain.CocinaIngredienteRef
 import com.guiaheartopia.app.domain.CocinaIngredients
 import com.guiaheartopia.app.domain.DexSchedule
+import com.guiaheartopia.app.domain.EventMode
+import com.guiaheartopia.app.domain.EventSeason
 import com.guiaheartopia.app.domain.ImageZoom
 import com.guiaheartopia.app.domain.RecetaEntry
 import com.guiaheartopia.app.domain.ReminderPlan
@@ -84,10 +86,16 @@ fun CocinaScreen(
     onOpenReceta: (String) -> Unit,
     onToggleFound: (String) -> Unit,
     onToggleCertified: (String, Boolean) -> Unit,
+    eventMode: Boolean = false,
+    eventSeason: EventSeason? = null,
 ) {
     val context = LocalContext.current
     val revision = contentRevision()
     val bundle = remember(revision) { AficionesCatalog.load(context) }
+    val eventActive = eventMode && eventSeason != null
+    val baseRecetas = remember(bundle.recetas, eventActive, eventSeason) {
+        if (eventActive) EventMode.recetas(bundle.recetas, eventSeason) else bundle.recetas
+    }
     if (!bundle.cocinaReady) {
         ProntoScreen("Cocina", "Recetas", onBack)
         return
@@ -120,18 +128,20 @@ fun CocinaScreen(
             .map { it.name }
             .toSet()
     }
-    val ingredientCatalog = remember(bundle, pecesNombres) {
+    val ingredientCatalog = remember(bundle, pecesNombres, baseRecetas) {
         CocinaIngredients.catalogUnique(
-            recetas = bundle.recetas,
+            recetas = baseRecetas,
             siembras = bundle.siembras,
             flores = bundle.flores,
             pecesNombres = pecesNombres,
+            allRecetas = bundle.recetas,
         )
     }
 
-    val filteredRecetas = bundle.recetas.filter { entry ->
+    val filteredRecetas = baseRecetas.filter { entry ->
         val searchOk = query.isBlank() || TextMatch.contains(entry.nombre, query)
-        val seasonOk = SeasonTags.isPast(entry.evento, activeSeasonKeys) == showPastSeasons
+        val seasonOk = eventActive ||
+            SeasonTags.isPast(entry.evento, activeSeasonKeys) == showPastSeasons
         val markOk = when (onlyConseguidas) {
             true -> entry.id in ui.recetaFound
             false -> entry.id !in ui.recetaFound
@@ -159,13 +169,15 @@ fun CocinaScreen(
     val filteredIng = if (selectedIngredientRef == null) {
         ingredientCatalog.filter { ref ->
             (ingQuery.isBlank() || TextMatch.contains(ref.displayName, ingQuery)) &&
-                ((ref.key in pastIngredientKeys) == showPastSeasons)
+                (eventActive || ((ref.key in pastIngredientKeys) == showPastSeasons))
         }
     } else {
         emptyList()
     }
+    val baseRecetaIds = remember(baseRecetas) { baseRecetas.map { it.id }.toSet() }
     val recetasDelIngrediente = if (selectedIngredientRef != null) {
         CocinaIngredients.recetasConIngrediente(bundle.recetas, bundle.siembras, selectedIngredientRef.key)
+            .filter { it.id in baseRecetaIds }
             .sortedBy { it.nombre }
     } else {
         emptyList()
@@ -176,7 +188,11 @@ fun CocinaScreen(
         SectionBanner(
             image = com.guiaheartopia.app.R.drawable.header_cocina,
             title = "Cocina",
-            subtitle = "${bundle.recetas.size} recetas",
+            subtitle = if (eventActive && eventSeason != null) {
+                "${baseRecetas.size} recetas · ${eventSeason.name}"
+            } else {
+                "${bundle.recetas.size} recetas"
+            },
             onBack = onBack,
             imageOffsetY = 110.dp,
             imageScale = 2.2f,
@@ -207,29 +223,31 @@ fun CocinaScreen(
             }
             item(key = "header") {
                 AficionesListHeader(
-                    found = ui.recetaFound.size,
-                    total = bundle.recetas.size,
+                    found = baseRecetas.count { it.id in ui.recetaFound },
+                    total = baseRecetas.size,
                     onlyConseguidas = onlyConseguidas,
                     onConseguidas = { onlyConseguidas = it },
                     onlyCertificadas = onlyCertificadas,
                     onCertificadas = { onlyCertificadas = it },
                     extraChips = {
-                        FilterChip(
-                            selected = showPastSeasons,
-                            onClick = { showPastSeasons = !showPastSeasons },
-                            label = {
-                            Text(
-                                "Temporadas pasadas",
-                                maxLines = 1,
-                                overflow = TextOverflow.Clip,
-                                style = MaterialTheme.typography.labelMedium,
+                        if (!eventActive) {
+                            FilterChip(
+                                selected = showPastSeasons,
+                                onClick = { showPastSeasons = !showPastSeasons },
+                                label = {
+                                Text(
+                                    "Temporadas pasadas",
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Clip,
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = HoneySoft,
+                                    selectedLabelColor = Ink,
+                                ),
                             )
-                        },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = HoneySoft,
-                                selectedLabelColor = Ink,
-                            ),
-                        )
+                        }
                     },
                 )
             }
@@ -295,23 +313,25 @@ fun CocinaScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                item(key = "ing-season") {
-                    FilterChip(
-                        selected = showPastSeasons,
-                        onClick = { showPastSeasons = !showPastSeasons },
-                        label = {
-                            Text(
-                                "Temporadas pasadas",
-                                maxLines = 1,
-                                overflow = TextOverflow.Clip,
-                                style = MaterialTheme.typography.labelMedium,
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = HoneySoft,
-                            selectedLabelColor = Ink,
-                        ),
-                    )
+                if (!eventActive) {
+                    item(key = "ing-season") {
+                        FilterChip(
+                            selected = showPastSeasons,
+                            onClick = { showPastSeasons = !showPastSeasons },
+                            label = {
+                                Text(
+                                    "Temporadas pasadas",
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Clip,
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = HoneySoft,
+                                selectedLabelColor = Ink,
+                            ),
+                        )
+                    }
                 }
                 items(filteredIng, key = { it.key }) { ref ->
                     IngredientListRow(ref, bundle.siembras, bundle.recetas) {

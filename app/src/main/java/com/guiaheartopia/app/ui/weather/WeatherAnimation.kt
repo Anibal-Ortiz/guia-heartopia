@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.guiaheartopia.app.domain.SkyKind
-import com.guiaheartopia.app.ui.theme.DarkPalette
 import com.guiaheartopia.app.ui.theme.LocalAppPalette
 import kotlin.math.cos
 import kotlin.math.floor
@@ -148,7 +147,7 @@ private fun paletteFor(kind: SkyKind, dark: Boolean): WeatherPalette = when (kin
 /** Fondo animado que ocupa toda la tarjeta del clima, sin añadir altura. */
 @Composable
 fun WeatherAmbientBackground(kind: SkyKind, modifier: Modifier = Modifier) {
-    val dark = LocalAppPalette.current === DarkPalette
+    val dark = LocalAppPalette.current.isDarkTheme
     val palette = paletteFor(kind, dark)
     val p = rememberWeatherProgress("weatherAmbient", LOOP_MS)
     Canvas(modifier) {
@@ -319,7 +318,7 @@ private fun DrawScope.drawCalm(p: Float, palette: WeatherPalette) {
 /** Icono animado que va junto al título "Clima de hoy", dentro de la fila existente. */
 @Composable
 fun WeatherGlyphAnimated(kind: SkyKind, modifier: Modifier = Modifier) {
-    val dark = LocalAppPalette.current === DarkPalette
+    val dark = LocalAppPalette.current.isDarkTheme
     val palette = paletteFor(kind, dark)
     val p = rememberWeatherProgress("weatherGlyph", 2200)
     Canvas(modifier) {
@@ -404,7 +403,7 @@ fun WeatherGlyphAnimated(kind: SkyKind, modifier: Modifier = Modifier) {
 /** Reflejo que recorre la barra de franjas sin cambiar su altura. */
 @Composable
 fun WeatherBarShimmer(modifier: Modifier = Modifier) {
-    val dark = LocalAppPalette.current === DarkPalette
+    val dark = LocalAppPalette.current.isDarkTheme
     val p = rememberWeatherProgress("weatherShimmer", 2800)
     Canvas(modifier) {
         val band = size.width * 0.35f

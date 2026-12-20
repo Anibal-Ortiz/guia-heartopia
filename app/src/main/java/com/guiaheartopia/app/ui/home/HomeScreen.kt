@@ -7,6 +7,8 @@ import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -61,12 +63,19 @@ import com.guiaheartopia.app.domain.ActiveCrop
 import com.guiaheartopia.app.domain.AficionesContent
 import com.guiaheartopia.app.domain.CatalogLabels
 import com.guiaheartopia.app.domain.CatalogMarks
+import com.guiaheartopia.app.domain.EventMode
+import com.guiaheartopia.app.domain.EventSeason
 import com.guiaheartopia.app.domain.RedeemCodes
 import com.guiaheartopia.app.domain.ReminderPlan
 import com.guiaheartopia.app.domain.SiembraEntry
 import com.guiaheartopia.app.ui.components.AficionesImage
 import com.guiaheartopia.app.ui.components.CertificadoMarkIcon
 import com.guiaheartopia.app.ui.components.ConseguidoMarkIcon
+import com.guiaheartopia.app.ui.components.EventAlarmPanel
+import com.guiaheartopia.app.ui.components.EventBannerOverlay
+import com.guiaheartopia.app.ui.components.EventModeEntryButton
+import com.guiaheartopia.app.ui.components.EventModeHomeAccesses
+import com.guiaheartopia.app.ui.components.EventSeasonSummaryCard
 import com.guiaheartopia.app.ui.components.remember5SecondTick
 import com.guiaheartopia.app.domain.DexSchedule
 import com.guiaheartopia.app.domain.resourceSpotLabel
@@ -116,6 +125,9 @@ import com.guiaheartopia.app.ui.theme.Sky
 import com.guiaheartopia.app.ui.theme.SkyBlue
 import com.guiaheartopia.app.ui.theme.SkyTint
 import com.guiaheartopia.app.ui.theme.Yellow
+import com.guiaheartopia.app.ui.tutorial.LocalTutorialRegistry
+import com.guiaheartopia.app.ui.tutorial.TutorialAnchor
+import com.guiaheartopia.app.ui.tutorial.tutorialTarget
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -141,6 +153,9 @@ fun HomeScreen(
     onPickAvatar: (Uri) -> Unit = {},
     onClearAvatar: () -> Unit = {},
     onCancelCrop: (String) -> Unit = {},
+    eventMode: Boolean = false,
+    eventSeason: EventSeason? = null,
+    onToggleEventMode: () -> Unit = {},
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val revision = com.guiaheartopia.app.ui.contentRevision()
@@ -149,6 +164,7 @@ fun HomeScreen(
     val sky = remember(revision) { com.guiaheartopia.app.data.SkyCatalog.load(context, ui.profile.zoneId) }
     val zone = DexSchedule.zoneOf(ui.profile.zoneId)
     val nowInstant = rememberMinuteTick()
+    val eventActive = eventMode && eventSeason != null
     val available = remember(catalog, sky, zone, nowInstant) {
         catalog.count { SkyWeather.availableNow(it.schedule, it.weather, nowInstant, sky, zone) }
     }
@@ -200,6 +216,14 @@ fun HomeScreen(
     var avatarMenu by remember { mutableStateOf(false) }
     val pickAvatar = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
         if (uri != null) onPickAvatar(uri)
+    }
+    // El tutorial trae el botón de modo evento a la vista cuando lo explica.
+    val tutorialRegistry = LocalTutorialRegistry.current
+    val eventEntryBringIntoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(tutorialRegistry?.requested) {
+        if (tutorialRegistry?.requested == TutorialAnchor.EventModeEntry) {
+            eventEntryBringIntoView.bringIntoView()
+        }
     }
 
     Column(
@@ -261,6 +285,25 @@ fun HomeScreen(
                 },
             )
         }
+        val season = eventSeason?.takeIf { eventActive }
+        if (season != null) {
+            EventSeasonSummaryCard(season = season, onExit = onToggleEventMode)
+            EventAlarmPanel(
+                season = season,
+                zoneId = ui.profile.zoneId,
+                prefs = ui.profile.reminders,
+                activeCrops = ui.activeCrops,
+                creatureAlarms = ui.creatureWindowAlarms,
+                onOpenReminders = { onOpen("settings/recordatorios") },
+            )
+            EventModeHomeAccesses(
+                creaturesCount = EventMode.creatures(catalog, season).size,
+                siembrasCount = EventMode.siembras(aficiones.siembras, season).size,
+                floresCount = EventMode.flores(aficiones.flores, season).size,
+                recetasCount = EventMode.recetas(aficiones.recetas, season).size,
+                onOpen = onOpen,
+            )
+        } else {
         if (activeSeasons.isNotEmpty() || upcomingSeasons.isNotEmpty()) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -340,6 +383,16 @@ fun HomeScreen(
                 }
             }
         }
+
+        EventModeEntryButton(
+            season = eventSeason,
+            active = false,
+            onToggle = onToggleEventMode,
+            modifier = Modifier
+                .fillMaxWidth()
+                .bringIntoViewRequester(eventEntryBringIntoView)
+                .tutorialTarget(TutorialAnchor.EventModeEntry),
+        )
 
         if (unredeemedCodes.isNotEmpty()) {
             NotebookCard(modifier = Modifier.clickable { onOpen("codigos") }) {
@@ -735,6 +788,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        }
 
         Spacer(Modifier.height(8.dp))
     }
@@ -763,6 +817,7 @@ private fun GreetingHeroBanner(
             alignment = Alignment.BottomCenter,
             modifier = Modifier.fillMaxSize(),
         )
+        EventBannerOverlay(Modifier.matchParentSize())
         Row(
             Modifier
                 .align(Alignment.TopStart)

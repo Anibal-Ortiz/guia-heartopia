@@ -41,6 +41,7 @@ data class FlorEntry(
     val tiempoCrecimientoMinutos: Int? = null,
     val precioSemilla: Int? = null,
     val categoria: String? = null,
+    val evento: String? = null,
 )
 
 @Serializable

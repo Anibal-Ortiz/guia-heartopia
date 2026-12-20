@@ -90,6 +90,8 @@ import com.guiaheartopia.app.domain.LevelFilter
 import com.guiaheartopia.app.domain.CreatureAppearing
 import com.guiaheartopia.app.domain.DexCategoryFilters
 import com.guiaheartopia.app.domain.DexSchedule
+import com.guiaheartopia.app.domain.EventMode
+import com.guiaheartopia.app.domain.EventSeason
 import com.guiaheartopia.app.domain.GuideLaunch
 import com.guiaheartopia.app.domain.ReminderPlan
 import com.guiaheartopia.app.domain.SkyWeather
@@ -218,6 +220,8 @@ fun GuideScreen(
     initialTab: Int = 0,
     guideLaunch: GuideLaunch = GuideLaunch(),
     onSaveDexFilters: (String, DexCategoryFilters) -> Unit = { _, _ -> },
+    eventMode: Boolean = false,
+    eventSeason: EventSeason? = null,
 ) {
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     androidx.compose.runtime.LaunchedEffect(initialTab, guideLaunch.eventFocus) {
@@ -254,6 +258,8 @@ fun GuideScreen(
             onToggleCertified = onToggleCertified,
             guideLaunch = guideLaunch,
             onSaveDexFilters = onSaveDexFilters,
+            eventMode = eventMode,
+            eventSeason = eventSeason,
             modifier = Modifier.weight(1f),
         )
     }
@@ -517,11 +523,21 @@ private fun DexTab(
     onToggleCertified: (String, String) -> Unit,
     guideLaunch: GuideLaunch = GuideLaunch(),
     onSaveDexFilters: (String, DexCategoryFilters) -> Unit = { _, _ -> },
+    eventMode: Boolean = false,
+    eventSeason: EventSeason? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val revision = com.guiaheartopia.app.ui.contentRevision()
     val all = remember(revision) { com.guiaheartopia.app.data.CreatureCatalog.load(context) }
+    val eventActive = eventMode && eventSeason != null
+    val eventPool = remember(all, eventActive, eventSeason) {
+        if (eventActive && eventSeason != null) {
+            EventMode.creatures(all, eventSeason)
+        } else {
+            all
+        }
+    }
     val sky = remember(revision) { SkyCatalog.load(context, ui.profile.zoneId) }
     val zone = DexSchedule.zoneOf(ui.profile.zoneId)
     val instant = rememberMinuteTick()
@@ -549,15 +565,15 @@ private fun DexTab(
         mutableStateOf(SearchDrafts.read("dex:$category:place") ?: filters.place)
     }
     val canCertify = CatalogMarks.certifiable(category)
-    val catalogMax = remember(all, category) {
-        LevelFilter.maximum(all.filter { it.category == category }.map { it.level })
+    val catalogMax = remember(eventPool, category) {
+        LevelFilter.maximum(eventPool.filter { it.category == category }.map { it.level })
     }
     val levelCap = if (catalogMax == null || filters.chosenLevel < 0) {
         null
     } else {
         filters.chosenLevel.coerceAtMost(catalogMax)
     }
-    val categoryAll = remember(all, category) { all.filter { it.category == category } }
+    val categoryAll = remember(eventPool, category) { eventPool.filter { it.category == category } }
     val capturedCount = categoryAll.count { it.id in ui.found }
 
     var filtrosExpandidos by rememberSaveable(category) { mutableStateOf(false) }
@@ -565,8 +581,8 @@ private fun DexTab(
     var placeResetToken by remember(category) { mutableIntStateOf(0) }
 
     // La leyenda del diálogo incluye siempre los tres climas canónicos.
-    val weatherKeys = remember(all, category) {
-        (all.filter { it.category == category }.flatMap { it.weather } +
+    val weatherKeys = remember(eventPool, category) {
+        (eventPool.filter { it.category == category }.flatMap { it.weather } +
             listOf("Sunny", "Rainy", "Rainbow")).distinct()
     }
 
@@ -611,8 +627,8 @@ private fun DexTab(
                 certified = "todos",
                 sortByLevel = false,
                 chosenLevel = -1,
-                eventFocus = "",
-                onlyPastSeasons = false,
+                eventFocus = if (eventActive) stored.eventFocus else "",
+                onlyPastSeasons = if (eventActive) stored.onlyPastSeasons else false,
             ),
         )
     }
@@ -624,7 +640,7 @@ private fun DexTab(
     val registeredActive = filters.registered != "todos"
     val certifiedActive = filters.certified != "todos"
     val levelActive = filters.chosenLevel >= 0
-    val pastSeasonsActive = filters.onlyPastSeasons
+    val pastSeasonsActive = !eventActive && filters.onlyPastSeasons
     val activeFilterCount = listOf(
         placeActive, weatherActive, nowActive, sortActive,
         registeredActive, certifiedActive, levelActive, pastSeasonsActive,
@@ -634,22 +650,32 @@ private fun DexTab(
         activeSeasons.any { season -> dexEntryMatchesEvent(entry, season.id, season.name) }
 
     fun eventFocusOk(entry: DexEntry): Boolean {
-        if (filters.eventFocus.isBlank()) return true
+        // En modo evento se ignoran filtros persistidos de eventos/otras temporadas para
+        // mostrar toda la temporada vigente; al salir, los filtros guardados siguen intactos.
+        val focus = if (eventActive) guideLaunch.eventFocus else filters.eventFocus
         val focusEvent = eventsDoc?.eventos.orEmpty().firstOrNull {
-            it.id.equals(filters.eventFocus, true) || it.nombre.equals(filters.eventFocus, true)
+            it.id.equals(focus, true) || it.nombre.equals(focus, true)
         }
-        val id = focusEvent?.id?.ifBlank { focusEvent.nombre }.orEmpty().ifBlank { filters.eventFocus }
-        val name = focusEvent?.nombre.orEmpty().ifBlank { filters.eventFocus }
+        val id = focusEvent?.id?.ifBlank { focusEvent.nombre }.orEmpty().ifBlank { focus }
+        val name = focusEvent?.nombre.orEmpty().ifBlank { focus }
+        if (focus.isBlank()) return true
         return dexEntryMatchesEvent(entry, id, name)
     }
 
-    val items = all.filter { entry ->
+    fun eventSeasonOk(entry: DexEntry): Boolean {
+        if (!eventActive || eventSeason == null) return true
+        return dexEntryMatchesEvent(entry, eventSeason.id, eventSeason.name)
+    }
+
+    val items = eventPool.filter { entry ->
         val timeOk = SkyWeather.availableNow(entry.schedule, entry.weather, instant, sky, zone)
         val focusMatch = eventFocusOk(entry)
         // Si venimos de un evento del calendario, sus criaturas deben verse aunque la
         // etiqueta no pertenezca a una temporada en curso (o aparezca como pasada).
-        val seasonOk = focusMatch || (SeasonTags.isPast(entry.event, seasonKeys) == filters.onlyPastSeasons)
+        val seasonOk = focusMatch || eventActive ||
+            (SeasonTags.isPast(entry.event, seasonKeys) == filters.onlyPastSeasons)
         entry.category == category &&
+            eventSeasonOk(entry) &&
             focusMatch &&
             seasonOk &&
             (nameQuery.isBlank() || TextMatch.contains(entry.name, nameQuery)) &&
@@ -881,16 +907,18 @@ private fun DexTab(
                             ),
                         )
                     }
-                    item {
-                        FilterChip(
-                            selected = filters.onlyPastSeasons,
-                            onClick = { onSaveDexFilters(category, stored.copy(onlyPastSeasons = !filters.onlyPastSeasons)) },
-                            label = { Text("Temporadas pasadas") },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = HoneySoft,
-                                selectedLabelColor = Ink,
-                            ),
-                        )
+                    if (!eventActive) {
+                        item {
+                            FilterChip(
+                                selected = filters.onlyPastSeasons,
+                                onClick = { onSaveDexFilters(category, stored.copy(onlyPastSeasons = !filters.onlyPastSeasons)) },
+                                label = { Text("Temporadas pasadas") },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = HoneySoft,
+                                    selectedLabelColor = Ink,
+                                ),
+                            )
+                        }
                     }
                     item {
                         FilterChip(
@@ -988,11 +1016,17 @@ private fun DexTab(
         if (items.isEmpty()) {
             item(key = "vacio") {
                 EmptyStateCard(
-                    title = if (categoryAll.isEmpty()) "Sin datos todavía" else "Sin coincidencias",
-                    message = if (categoryAll.isEmpty()) {
-                        "Esta categoría se completará cuando se publique el catálogo."
-                    } else {
-                        "No se encontraron criaturas con estos filtros."
+                    title = when {
+                        categoryAll.isEmpty() && eventActive -> "Sin criaturas del evento"
+                        categoryAll.isEmpty() -> "Sin datos todavía"
+                        else -> "Sin coincidencias"
+                    },
+                    message = when {
+                        categoryAll.isEmpty() && eventActive ->
+                            "No hay criaturas de ${eventSeason?.name.orEmpty()} en esta categoría."
+                        categoryAll.isEmpty() ->
+                            "Esta categoría se completará cuando se publique el catálogo."
+                        else -> "No se encontraron criaturas con estos filtros."
                     },
                     icon = if (categoryAll.isEmpty()) "🌱" else "🔍",
                 )

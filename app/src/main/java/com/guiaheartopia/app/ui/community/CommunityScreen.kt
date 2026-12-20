@@ -100,6 +100,7 @@ import com.guiaheartopia.app.domain.SkyKind
 import com.guiaheartopia.app.domain.SkyWeatherGameDay
 import com.guiaheartopia.app.domain.climateDisplay
 import com.guiaheartopia.app.ui.components.SectionBanner
+import com.guiaheartopia.app.ui.components.headerForTheme
 import com.guiaheartopia.app.ui.components.rememberPremiumFlash
 import com.guiaheartopia.app.data.AndroidContentStore
 import com.guiaheartopia.app.ui.contentRevision
@@ -107,7 +108,6 @@ import coil3.compose.rememberAsyncImagePainter
 import com.guiaheartopia.app.ui.tutorial.LocalTutorialRegistry
 import com.guiaheartopia.app.ui.tutorial.TutorialAnchor
 import com.guiaheartopia.app.ui.tutorial.tutorialTarget
-import com.guiaheartopia.app.ui.theme.DarkPalette
 import com.guiaheartopia.app.ui.theme.Green
 import com.guiaheartopia.app.ui.theme.Honey
 import com.guiaheartopia.app.ui.theme.HoneySoft
@@ -147,8 +147,10 @@ fun CommunityScreen(
 
     // Cabecera leída del repositorio compartido (overlay local) vía Coil; si no existe,
     // se cae al drawable local.
-    val headerPath = CommunityImagePaths.headerFor(LocalAppPalette.current === DarkPalette)
-    val headerPainter: Painter? = if (CommunityImagePaths.exists(context, headerPath)) {
+    val communityPalette = LocalAppPalette.current
+    val headerPath = CommunityImagePaths.headerFor(communityPalette.isDarkTheme)
+    // En modo evento manda la cabecera temática local, no la del repositorio compartido.
+    val headerPainter: Painter? = if (!communityPalette.isEvent && CommunityImagePaths.exists(context, headerPath)) {
         rememberAsyncImagePainter(model = AndroidContentStore.overlayFile(context, headerPath))
     } else {
         null
@@ -289,7 +291,7 @@ fun CommunityScreen(
         ) {
             Box(modifier = Modifier.graphicsLayer { clip = false }) {
                 SectionBanner(
-                    painter = headerPainter ?: painterResource(R.drawable.header_comunidad),
+                    painter = headerPainter ?: painterResource(headerForTheme(R.drawable.header_comunidad)),
                     title = "Comunidad",
                     subtitle = "Crea y comparte imágenes para tu comunidad",
                     imageOffsetY = 96.dp,

@@ -132,7 +132,7 @@ class GuideViewModel(
     private fun migrateEventsMaster(snap: com.guiaheartopia.app.domain.GuideSnapshot): com.guiaheartopia.app.domain.GuideSnapshot {
         val reminders = snap.profile.reminders
         val anySubtype = reminders.pescaEnabled || reminders.avesEnabled ||
-            reminders.insectosEnabled || reminders.temporadaEnabled
+            reminders.insectosEnabled || reminders.showEnabled
         if (reminders.eventsMasterTouched || reminders.eventsEnabled || !anySubtype) return snap
         return snap.copy(
             profile = snap.profile.copy(

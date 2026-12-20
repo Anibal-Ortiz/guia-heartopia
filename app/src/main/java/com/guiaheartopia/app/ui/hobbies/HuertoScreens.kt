@@ -64,6 +64,8 @@ import com.guiaheartopia.app.domain.ActiveCrop
 import com.guiaheartopia.app.domain.AficionesContent
 import com.guiaheartopia.app.domain.AficionesMarks
 import com.guiaheartopia.app.domain.DexSchedule
+import com.guiaheartopia.app.domain.EventMode
+import com.guiaheartopia.app.domain.EventSeason
 import com.guiaheartopia.app.domain.FlorEntry
 import com.guiaheartopia.app.domain.RecetaEntry
 import com.guiaheartopia.app.domain.ReminderPlan
@@ -122,6 +124,8 @@ fun HuertoScreen(
     onWatchAlarmAd: () -> Unit = {},
     onPremiumHint: () -> Unit = {},
     initialTab: Int = 0,
+    eventMode: Boolean = false,
+    eventSeason: EventSeason? = null,
 ) {
     val context = LocalContext.current
     val revision = contentRevision()
@@ -134,12 +138,25 @@ fun HuertoScreen(
     val activeSeasonKeys = remember(eventsDoc, zone) {
         SeasonTags.activeKeys(eventsDoc, zone, ZonedDateTime.now(zone))
     }
+    val eventActive = eventMode && eventSeason != null
     var showPastSeasons by rememberSaveable { mutableStateOf(false) }
-    val visibleSiembras = remember(bundle.siembras, activeSeasonKeys, showPastSeasons) {
-        bundle.siembras.filter { SeasonTags.isPast(it.evento, activeSeasonKeys) == showPastSeasons }
+    val visibleSiembras = remember(bundle.siembras, activeSeasonKeys, showPastSeasons, eventActive, eventSeason) {
+        if (eventActive) {
+            EventMode.siembras(bundle.siembras, eventSeason)
+        } else {
+            bundle.siembras.filter { SeasonTags.isPast(it.evento, activeSeasonKeys) == showPastSeasons }
+        }
     }
-    // Las flores no traen etiqueta de temporada en el catálogo publicado.
-    val visibleFlores = if (showPastSeasons) emptyList() else bundle.flores
+    val visibleFlores = remember(bundle.flores, showPastSeasons, eventActive, eventSeason) {
+        when {
+            eventActive -> EventMode.flores(bundle.flores, eventSeason)
+            showPastSeasons -> emptyList()
+            else -> bundle.flores
+        }
+    }
+    val visibleActiveCrops = remember(ui.activeCrops, bundle.siembras, eventActive, eventSeason) {
+        if (eventActive) EventMode.activeCrops(ui.activeCrops, bundle.siembras, eventSeason) else ui.activeCrops
+    }
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     if (!bundle.huertoReady) {
         ProntoScreen("Huerto", "Siembras y flores", onBack)
@@ -211,9 +228,9 @@ fun HuertoScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (ui.activeCrops.isNotEmpty()) {
+                if (visibleActiveCrops.isNotEmpty()) {
                     ActiveCropsPanel(
-                        crops = ui.activeCrops,
+                        crops = visibleActiveCrops,
                         siembras = bundle.siembras,
                         onCropClick = onCropClick,
                     )
@@ -226,21 +243,23 @@ fun HuertoScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             PillTabs(HuertoTabs, tab, fillWidth = false, modifier = Modifier.weight(1f)) { tab = it }
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(if (showPastSeasons) Green else Paper)
-                    .border(1.dp, if (showPastSeasons) Green else Line, RoundedCornerShape(999.dp))
-                    .clickable { showPastSeasons = !showPastSeasons }
-                    .semantics { contentDescription = "Filtrar temporadas pasadas" },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    "Pasadas",
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = if (showPastSeasons) Color.White else Ink,
-                )
+            if (!eventActive) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (showPastSeasons) Green else Paper)
+                        .border(1.dp, if (showPastSeasons) Green else Line, RoundedCornerShape(999.dp))
+                        .clickable { showPastSeasons = !showPastSeasons }
+                        .semantics { contentDescription = "Filtrar temporadas pasadas" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        "Pasadas",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = if (showPastSeasons) Color.White else Ink,
+                    )
+                }
             }
         }
         when (tab) {
@@ -248,7 +267,7 @@ fun HuertoScreen(
                 siembras = visibleSiembras,
                 found = ui.huertoFound,
                 certified = ui.huertoCertified,
-                activeCrops = ui.activeCrops,
+                activeCrops = visibleActiveCrops,
                 listState = siembrasListState,
                 query = query,
                 onQueryChange = { query = it },
@@ -266,7 +285,8 @@ fun HuertoScreen(
                     ).show()
                     onPremiumHint()
                 },
-                pastOnly = showPastSeasons,
+                pastOnly = if (eventActive) false else showPastSeasons,
+                eventSeasonName = if (eventActive) eventSeason?.name else null,
                 modifier = Modifier.weight(1f),
             )
             else -> FloresTab(
@@ -278,7 +298,8 @@ fun HuertoScreen(
                 onOpen = onOpenFlor,
                 onToggleFound = onToggleFlorFound,
                 onToggleCertified = onToggleFlorCertified,
-                pastOnly = showPastSeasons,
+                pastOnly = if (eventActive) false else showPastSeasons,
+                eventSeasonName = if (eventActive) eventSeason?.name else null,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -372,6 +393,7 @@ private fun SiembrasTab(
     cropAlarmUnlocked: Boolean,
     onAlarmLocked: () -> Unit,
     pastOnly: Boolean = false,
+    eventSeasonName: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val nameSuggestions = remember(siembras) { siembras.map { it.nombre }.distinct().sorted() }
@@ -415,11 +437,14 @@ private fun SiembrasTab(
             item(key = "vacio") {
                 EmptyStateCard(
                     title = when {
+                        eventSeasonName != null && siembras.isEmpty() -> "Sin siembras del evento"
                         pastOnly -> "Sin temporadas pasadas"
                         siembras.isEmpty() -> "Sin datos todavía"
                         else -> "Sin coincidencias"
                     },
                     message = when {
+                        eventSeasonName != null && siembras.isEmpty() ->
+                            "No hay siembras de $eventSeasonName en el catálogo."
                         pastOnly -> "No hay siembras de temporadas ya finalizadas."
                         siembras.isEmpty() -> "Las siembras aparecerán cuando se publique el catálogo."
                         else -> "Ninguna siembra coincide con la búsqueda."
@@ -465,6 +490,7 @@ private fun FloresTab(
     onToggleFound: (String) -> Unit,
     onToggleCertified: (String, Boolean) -> Unit,
     pastOnly: Boolean = false,
+    eventSeasonName: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val nameSuggestions = remember(flores) { flores.map { it.nombre }.distinct().sorted() }
@@ -494,11 +520,14 @@ private fun FloresTab(
             item(key = "vacio") {
                 EmptyStateCard(
                     title = when {
+                        eventSeasonName != null && flores.isEmpty() -> "Sin flores del evento"
                         pastOnly -> "Sin temporadas pasadas"
                         flores.isEmpty() -> "Sin datos todavía"
                         else -> "Sin coincidencias"
                     },
                     message = when {
+                        eventSeasonName != null && flores.isEmpty() ->
+                            "No hay flores de $eventSeasonName en el catálogo."
                         pastOnly -> "Las flores no tienen temporada asignada en el catálogo."
                         flores.isEmpty() -> "Las flores aparecerán cuando se publique el catálogo."
                         else -> "Ninguna flor coincide con la búsqueda."

@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -92,6 +94,9 @@ import com.guiaheartopia.app.ui.components.AdFreeRewardCard
 import com.guiaheartopia.app.ui.components.PickerField
 import com.guiaheartopia.app.ui.components.PixelButton
 import com.guiaheartopia.app.ui.components.PixelCard
+import com.guiaheartopia.app.ui.tutorial.LocalTutorialRegistry
+import com.guiaheartopia.app.ui.tutorial.TutorialAnchor
+import com.guiaheartopia.app.ui.tutorial.tutorialTarget
 @Composable
 fun SettingsScreen(
     profile: PlayerProfile,
@@ -536,7 +541,7 @@ private fun ReminderBlock(profile: PlayerProfile, onChange: (ReminderPrefs) -> U
             (next.pescaEnabled && !current.pescaEnabled) ||
             (next.avesEnabled && !current.avesEnabled) ||
             (next.insectosEnabled && !current.insectosEnabled) ||
-            (next.temporadaEnabled && !current.temporadaEnabled) ||
+            (next.showEnabled && !current.showEnabled) ||
             (next.eventsEnabled && !current.eventsEnabled)
     fun update(next: ReminderPrefs) {
         val needsPermission = Build.VERSION.SDK_INT >= 33 &&
@@ -569,13 +574,21 @@ private fun ReminderBlock(profile: PlayerProfile, onChange: (ReminderPrefs) -> U
         if (exactOk) ReminderScheduler.sync(context, profile)
         nextAlarm = ReminderScheduler.nextAlarmMillis(context)
     }
+    // El tutorial trae el interruptor de Shows a la vista cuando explica las alarmas nuevas.
+    val tutorialRegistry = LocalTutorialRegistry.current
+    val showsBringIntoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(tutorialRegistry?.requested) {
+        if (tutorialRegistry?.requested == TutorialAnchor.ReminderShows) {
+            showsBringIntoView.bringIntoView()
+        }
+    }
 
     PixelCard(modifier = Modifier.testTag("recordatorios")) {
         Text("Recordatorios", style = MaterialTheme.typography.titleMedium)
         Text(
             "El clima avisa 30 min antes de lluvia, arcoíris o meteoritos. " +
-                "Pesca, aves e insectos avisan antes de cada hora del archivo de eventos. " +
-                "La temporada avisa al empezar y un día antes de terminar.",
+                "Pesca, aves, insectos y shows avisan antes de cada hora del archivo de eventos, " +
+                "incluidas las actividades especiales de la temporada.",
             style = MaterialTheme.typography.bodySmall,
         )
         Text(
@@ -608,18 +621,34 @@ private fun ReminderBlock(profile: PlayerProfile, onChange: (ReminderPrefs) -> U
         ToggleRow("Pesca", current.pescaEnabled) { update(current.copy(pescaEnabled = it)) }
         ToggleRow("Aves", current.avesEnabled) { update(current.copy(avesEnabled = it)) }
         ToggleRow("Insectos", current.insectosEnabled) { update(current.copy(insectosEnabled = it)) }
-        ToggleRow("Eventos de temporada", current.temporadaEnabled) { update(current.copy(temporadaEnabled = it)) }
+        ToggleRow(
+            "Shows",
+            current.showEnabled,
+            modifier = Modifier
+                .bringIntoViewRequester(showsBringIntoView)
+                .tutorialTarget(TutorialAnchor.ReminderShows),
+        ) { update(current.copy(showEnabled = it)) }
     }
 }
 
 @Composable
-private fun ToggleRow(label: String, checked: Boolean, onChecked: (Boolean) -> Unit) {
-    RowLine(label) { Switch(checked, onChecked) }
+private fun ToggleRow(
+    label: String,
+    checked: Boolean,
+    modifier: Modifier = Modifier,
+    onChecked: (Boolean) -> Unit,
+) {
+    RowLine(label, modifier) { Switch(checked, onChecked) }
 }
 
 @Composable
-private fun RowLine(label: String, trailing: @Composable () -> Unit) {
+private fun RowLine(
+    label: String,
+    modifier: Modifier = Modifier,
+    trailing: @Composable () -> Unit,
+) {
     androidx.compose.foundation.layout.Row(
+        modifier = modifier,
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {
         Text(label, modifier = androidx.compose.ui.Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)

@@ -104,7 +104,7 @@ class ReminderPlanTest {
     }
 
     @Test
-    fun seasonWarnsOneDayBeforeTheEnd() {
+    fun seasonsNeverScheduleStartOrEndNotices() {
         val raw = """
             {"zonaFuente":"Etc/GMT+5","eventos":[
               {"id":"halloween-noche-grimkin","tipo":"temporada","categoria":"temporada",
@@ -114,17 +114,89 @@ class ReminderPlanTest {
         val doc = ReminderPlan.parseEvents(raw)
         val end = ReminderPlan.serverToUser(LocalDateTime.of(2026, 11, 16, 5, 59), server, santiago)
         val now = end.minusHours(30)
-        val notices = ReminderPlan.eventNotices(
-            doc,
-            ReminderPrefs(temporadaEnabled = true, eventsEnabled = true),
-            santiago,
-            now,
+        val prefs = ReminderPrefs(
+            eventsEnabled = true,
+            pescaEnabled = true,
+            avesEnabled = true,
+            insectosEnabled = true,
+            showEnabled = true,
         )
-        val day = notices.single { it.body == "Queda 1 día" }
-        assertEquals(end.minusHours(24).toInstant(), day.fireAt.toInstant())
+        assertTrue(ReminderPlan.eventNotices(doc, prefs, santiago, now).isEmpty())
         val active = ReminderPlan.activeSeasons(doc, santiago, now)
         assertEquals("Noche grimkin", active.single().name)
         assertEquals("Quedan 1 día y 6 h", active.single().remaining)
+    }
+
+    @Test
+    fun seasonalShowUsesCustomTextsAndShowToggle() {
+        val raw = """
+            {"zonaFuente":"Etc/GMT+5","eventos":[
+              {"id":"gestion-fantastica","tipo":"temporada","nombre":"Temporada de Gestión Fantástica",
+               "inicio":"2026-12-19T06:00","fin":"2027-01-30T05:59"},
+              {"id":"show-fin-de-semana","tipo":"aficion","temporadaId":"gestion-fantastica","categoria":"show",
+               "nombre":"Concierto de fin de semana","repeticion":"semanal","dias":["sab","dom"],
+               "horas":["19:10"],"duracionMin":50,"avisoMinAntes":15,
+               "inicio":"2026-12-26T06:00","fin":"2027-01-25T06:00",
+               "tituloAviso":"Show de Atara","textoAviso":"En {min} min: concierto de fin de semana"}
+            ]}
+        """.trimIndent()
+        val doc = ReminderPlan.parseEvents(raw)
+        val now = ZonedDateTime.of(2026, 12, 26, 12, 0, 0, 0, server)
+        val prefs = ReminderPrefs(eventsEnabled = true, showEnabled = true)
+        val notices = ReminderPlan.eventNotices(doc, prefs, server, now)
+        assertEquals(2, notices.size)
+        assertEquals("Show de Atara", notices[0].title)
+        assertEquals("En 15 min: concierto de fin de semana", notices[0].body)
+        assertEquals("show", notices[0].category)
+        assertEquals(
+            ZonedDateTime.of(2026, 12, 26, 18, 55, 0, 0, server).toInstant(),
+            notices[0].fireAt.toInstant(),
+        )
+        assertEquals(
+            ZonedDateTime.of(2026, 12, 27, 18, 55, 0, 0, server).toInstant(),
+            notices[1].fireAt.toInstant(),
+        )
+        assertTrue(ReminderPlan.eventNotices(doc, prefs.copy(showEnabled = false), server, now).isEmpty())
+        // Antes de que empiece la ventana del fin de semana no suena.
+        val before = ZonedDateTime.of(2026, 12, 24, 12, 0, 0, 0, server)
+        assertTrue(ReminderPlan.eventNotices(doc, prefs, server, before).isEmpty())
+    }
+
+    @Test
+    fun seasonalActivityOnlyFiresInsideItsSeasonAndOwnWindow() {
+        fun fixture(seasonId: String = "gestion-fantastica"): String = """
+            {"zonaFuente":"Etc/GMT+5","eventos":[
+              {"id":"gestion-fantastica","tipo":"temporada","nombre":"Temporada de Gestión Fantástica",
+               "inicio":"2026-12-19T06:00","fin":"2026-12-28T06:00"},
+              {"id":"peces-multicolores","tipo":"aficion","temporadaId":"$seasonId","categoria":"pesca",
+               "nombre":"Evento de peces multicolores","repeticion":"diaria","horas":["18:00"],
+               "duracionMin":30,"avisoMinAntes":15,
+               "inicio":"2026-12-26T06:00","fin":"2027-01-30T05:00"}
+            ]}
+        """.trimIndent()
+
+        val doc = ReminderPlan.parseEvents(fixture())
+        val prefs = ReminderPrefs(eventsEnabled = true, pescaEnabled = true)
+        val now = ZonedDateTime.of(2026, 12, 26, 17, 0, 0, 0, server)
+        val notices = ReminderPlan.eventNotices(doc, prefs, server, now)
+        assertEquals(2, notices.size)
+        assertEquals("Evento de peces multicolores", notices[0].title)
+        assertEquals("En 15 min: Evento de peces multicolores", notices[0].body)
+        assertEquals("pesca", notices[0].category)
+        assertEquals(
+            ZonedDateTime.of(2026, 12, 26, 17, 45, 0, 0, server).toInstant(),
+            notices[0].fireAt.toInstant(),
+        )
+        assertTrue(ReminderPlan.eventNotices(doc, prefs.copy(pescaEnabled = false), server, now).isEmpty())
+        // Antes de la ventana propia (26 dic 06:00) todavía no hay aviso.
+        val beforeWindow = ZonedDateTime.of(2026, 12, 24, 12, 0, 0, 0, server)
+        assertTrue(ReminderPlan.eventNotices(doc, prefs, server, beforeWindow).isEmpty())
+        // La temporada acaba antes que la actividad: no se programa nada después.
+        val afterSeason = ZonedDateTime.of(2026, 12, 28, 17, 0, 0, 0, server)
+        assertTrue(ReminderPlan.eventNotices(doc, prefs, server, afterSeason).isEmpty())
+        // Una referencia a una temporada inexistente no programa nada.
+        val missingSeason = ReminderPlan.parseEvents(fixture(seasonId = "no-existe"))
+        assertTrue(ReminderPlan.eventNotices(missingSeason, prefs, server, now).isEmpty())
     }
 
     @Test
@@ -150,7 +222,7 @@ class ReminderPlanTest {
     @Test
     fun missingOrBrokenEventsFileSchedulesNothing() {
         val now = ZonedDateTime.of(2026, 6, 2, 8, 0, 0, 0, santiago)
-        val prefs = ReminderPrefs(pescaEnabled = true, temporadaEnabled = true)
+        val prefs = ReminderPrefs(pescaEnabled = true, showEnabled = true)
         assertNull(ReminderPlan.parseEvents(null))
         assertNull(ReminderPlan.parseEvents("{"))
         assertTrue(ReminderPlan.eventNotices(null, prefs, santiago, now).isEmpty())

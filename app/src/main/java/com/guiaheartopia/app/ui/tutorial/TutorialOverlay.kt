@@ -106,6 +106,8 @@ enum class TutorialAnchor {
     CommunityModes,
     CommunityShare,
     OverlayCard,
+    EventModeEntry,
+    ReminderShows,
 }
 
 /**
@@ -308,6 +310,7 @@ private fun tutorialSteps(showAdSteps: Boolean): List<TutorialStep> = buildList 
         ),
     )
     addAll(overlayTutorialSteps())
+    addAll(eventTutorialSteps())
     add(
         TutorialStep(
             anchor = null,
@@ -321,8 +324,8 @@ private fun tutorialSteps(showAdSteps: Boolean): List<TutorialStep> = buildList 
 }
 
 /**
- * Pasos que explican el overlay flotante. Se usan al final del tutorial principal y,
- * solos, tras las notas de actualización (ver [overlayTutorialSteps] y `overlayOnly`).
+ * Pasos que explican el overlay flotante. Se usan al final del tutorial principal
+ * (junto con los pasos de las novedades, ver [eventTutorialSteps]).
  */
 private fun overlayTutorialSteps(): List<TutorialStep> = listOf(
     TutorialStep(
@@ -370,8 +373,47 @@ private fun overlayTutorialSteps(): List<TutorialStep> = listOf(
     ),
 )
 
-/** Cierre del tutorial corto del overlay, el que sigue a las notas de actualización. */
-private fun overlayOnlySteps(): List<TutorialStep> = overlayTutorialSteps() + TutorialStep(
+/**
+ * Pasos que explican las novedades de esta versión: modo evento, alarmas de temporada
+ * y shows, y cabeceras oscuras. Se usan al final del tutorial principal y, solos, tras
+ * las notas de actualización (ver [newsOnlySteps] y `newsOnly`).
+ */
+private fun eventTutorialSteps(): List<TutorialStep> = listOf(
+    TutorialStep(
+        anchor = TutorialAnchor.EventModeEntry,
+        pose = InryukanPose.Apunta,
+        title = "Modo evento",
+        message = "Cuando hay una temporada vigente, este botón de Inicio activa el modo evento: " +
+            "la app se centra en lo de esa temporada, muestra sus alarmas y accesos directos y cambia " +
+            "el tema. Tócalo de nuevo o pulsa «← Salir» para volver al modo normal.",
+        cta = "Siguiente",
+        interactive = false,
+    ),
+    TutorialStep(
+        anchor = TutorialAnchor.ReminderShows,
+        route = "settings/recordatorios",
+        pose = InryukanPose.Apunta,
+        title = "Alarmas de temporada y shows",
+        message = "En Ajustes → Recordatorios eliges Pesca, Aves, Insectos y Shows, además de Clima " +
+            "y Avisos de eventos. Las actividades especiales de la temporada y los shows —como el Show " +
+            "de Atara a las 19:10, con aviso 15 min antes— llegan del archivo de eventos; las alarmas " +
+            "de siempre siguen todo el año.",
+        cta = "Siguiente",
+        interactive = false,
+    ),
+    TutorialStep(
+        anchor = null,
+        pose = InryukanPose.Sorpresa,
+        title = "Cabeceras oscuras",
+        message = "Si usas tema oscuro, en modo evento las diez secciones estrenan su propia " +
+            "ilustración nocturna: Inicio, Aficiones, Guía, Huerto, Cocina, Clima, Ajustes, Códigos, " +
+            "Comunidad y Niveles. El botón de tema de arriba alterna claro, oscuro y sistema.",
+        cta = "Siguiente",
+    ),
+)
+
+/** Cierre del tutorial corto de novedades, el que sigue a las notas de actualización. */
+private fun newsOnlySteps(): List<TutorialStep> = eventTutorialSteps() + TutorialStep(
     anchor = null,
     pose = InryukanPose.Celebra,
     title = "¡A jugar!",
@@ -391,8 +433,8 @@ fun TutorialOverlay(
     onFinish: () -> Unit,
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Solo los pasos del overlay (secuencia posterior a las notas de actualización). */
-    overlayOnly: Boolean = false,
+    /** Solo los pasos de las novedades (secuencia posterior a las notas de actualización). */
+    newsOnly: Boolean = false,
 ) {
     val context = LocalContext.current
     val reduceMotion = remember(context) {
@@ -402,8 +444,8 @@ fun TutorialOverlay(
             1f,
         ) == 0f
     }
-    val steps = remember(showAdSteps, overlayOnly) {
-        if (overlayOnly) overlayOnlySteps() else tutorialSteps(showAdSteps)
+    val steps = remember(showAdSteps, newsOnly) {
+        if (newsOnly) newsOnlySteps() else tutorialSteps(showAdSteps)
     }
     var index by rememberSaveable { mutableIntStateOf(0) }
     val safeIndex = index.coerceIn(0, steps.lastIndex)

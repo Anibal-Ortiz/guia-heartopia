@@ -17,7 +17,7 @@ private val Context.tutorialStore by preferencesDataStore(name = "guia_tutorial"
  */
 object TutorialStore {
     /** Versión del tutorial que se muestra al instalar o actualizar. */
-    const val CURRENT_VERSION = 2
+    const val CURRENT_VERSION = 3
 
     private val KEY_VERSION = intPreferencesKey("version")
 

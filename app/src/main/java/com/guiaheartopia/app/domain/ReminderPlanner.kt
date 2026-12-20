@@ -17,11 +17,11 @@ data class ReminderPrefs(
     val pescaEnabled: Boolean = false,
     val avesEnabled: Boolean = false,
     val insectosEnabled: Boolean = false,
-    val temporadaEnabled: Boolean = false,
+    val showEnabled: Boolean = false,
     val promptDismissed: Boolean = false,
 ) {
     fun anyAlertOn(): Boolean =
-        weatherEnabled || eventsEnabled || pescaEnabled || avesEnabled || insectosEnabled || temporadaEnabled
+        weatherEnabled || eventsEnabled || pescaEnabled || avesEnabled || insectosEnabled || showEnabled
 }
 
 /** Próximo aviso en la zona del reloj que se pasa. No usa alarma exacta. */

@@ -44,6 +44,11 @@ fun updateNotesFor(versionCode: Int): String = when (versionCode) {
     63 -> "Bienvenido a la versión 2.0.3 de WikiFan Heartopia: llega el overlay flotante. Actívalo en Inicio, " +
         "toca la pestaña del borde izquierdo y crea temporizadores (regresivos o progresivos) y contadores de " +
         "clics que puedes mover por la pantalla mientras juegas."
+    65 -> "Bienvenido a la versión 2.0.5 de WikiFan Heartopia: llega el modo evento. Actívalo en Inicio " +
+        "cuando haya una temporada vigente para ver solo lo de esa temporada, con sus alarmas y accesos " +
+        "directos; en tema oscuro las diez cabeceras estrenan ilustraciones nocturnas. En Ajustes → " +
+        "Recordatorios ahora eliges Pesca, Aves, Insectos y Shows: las actividades especiales y los shows " +
+        "—como el Show de Atara a las 19:10, con aviso 15 min antes— se actualizan desde el contenido publicado."
     else -> "Novedades de la versión $versionCode de WikiFan Heartopia."
 }
 

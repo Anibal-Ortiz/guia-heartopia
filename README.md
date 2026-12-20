@@ -2,7 +2,7 @@
 
 Guía companion **no oficial** para Heartopia, de Inryukan (Chile). No está afiliada a los creadores ni a los editores del juego: no controla la partida, no lee la pantalla y no pulsa nada por ti. Los datos de la comunidad no son oficiales.
 
-Paquete: `com.guiaheartopia.app`. Versión **2.0.3** (`versionCode` 63). Aún no está publicada en Play; la ficha de la tienda puede seguir en una versión anterior.
+Paquete: `com.guiaheartopia.app`. Versión **2.0.5** (`versionCode` 65). Aún no está publicada en Play; la ficha de la tienda puede seguir en una versión anterior.
 
 ## Qué hay en esta versión
 
@@ -10,7 +10,7 @@ Cinco pestañas en la barra inferior, más **Ajustes** en la barra superior:
 
 | Pantalla | Cómo se abre | Qué hace |
 | --- | --- | --- |
-| **Inicio** | Pestaña inferior | Saludo, clima del día, cápsulas de temporada, progreso, tarjeta para **mostrar u ocultar el overlay flotante** (arriba de «Tu colección») y accesos. |
+| **Inicio** | Pestaña inferior | Saludo, clima del día, cápsulas de temporada, botón de **modo evento** (cuando hay temporada vigente), progreso, tarjeta para **mostrar u ocultar el overlay flotante** (arriba de «Tu colección») y accesos. |
 | **Aficiones** | Pestaña inferior | Naturaleza (peces, aves, insectos), Huerto (siembras y flores) y Cocina (recetas e ingredientes), con filtros, marcas de conseguido o certificado y progreso. |
 | **Códigos** | Pestaña inferior | Códigos canjeables vigentes, qué regala cada uno y seguimiento local de canjeados. |
 | **Calendario** | Pestaña inferior | Clima del año, eventos, Fluorita y Liuliu, en la zona horaria que eliges. |
@@ -23,7 +23,8 @@ Otras funciones:
 - **Overlay flotante (Ayuda de tiempo):** si lo enciendes en Inicio y concedes el permiso del sistema «Mostrar sobre otras apps», aparece una pestaña en el borde izquierdo. Desde ahí configuras temporizadores (cuenta regresiva o progresiva) y contadores de clics, que puedes mover, agregar o quitar. Cada botón se arrastra por separado. Un servicio en primer plano deja una notificación persistente con la acción «Apagar». Al llegar a cero, el temporizador puede vibrar. Toda la configuración se guarda en DataStore, solo en el dispositivo. No lee la pantalla de otras apps ni captura toques fuera de sus controles.
 - Menú de **comentarios y preguntas** en la barra superior: envía el mensaje desde la app a un formulario de Google Forms del desarrollador.
 - Aviso de **actualización disponible en Google Play** con botón que abre la ficha de la app.
-- **Alertas locales** de clima y de siembra (estas últimas pueden desbloquearse con un vídeo).
+- **Modo evento:** con una temporada vigente, Inicio permite activarlo para filtrar criaturas, siembras, flores y recetas de la temporada, ver el panel de alarmas del evento (actividades de temporada, shows y alarmas personales) y cambiar el tema. Tiene cabeceras propias, también en versión oscura.
+- **Alertas locales** de clima, actividades de temporada, shows y de siembra (estas últimas pueden desbloquearse con un vídeo). Los horarios, textos y avisos de las actividades y shows se actualizan desde el contenido publicado.
 - Catálogos, clima, eventos, códigos e imágenes se cargan desde el manifiesto remoto publicado en `https://anibalortizdev.github.io/guia-heartopia-contenido/`. No se copiaron imágenes del juego; las ilustraciones son propias.
 - Perfil, rutina, avisos, colección, comunidad y overlay se guardan solo en el dispositivo.
 
@@ -65,7 +66,7 @@ Comprobaciones locales que no necesitan secretos:
 ./gradlew :app:assembleDebug --console=plain
 ```
 
-Hay alrededor de **190 pruebas unitarias** (`app/src/test`) y pruebas de UI en `app/src/androidTest` (necesitan dispositivo o emulador). El APK debug queda en `app/build/outputs/apk/debug/` (por ejemplo `Guia-Heartopia-2.0.3-debug.apk`).
+Hay alrededor de **200 pruebas unitarias** (`app/src/test`) y pruebas de UI en `app/src/androidTest` (necesitan dispositivo o emulador). El APK debug queda en `app/build/outputs/apk/debug/` (por ejemplo `Guia-Heartopia-2.0.5-debug.apk`).
 
 `verifyReleaseManifest` genera el manifiesto de release en una tarea Gradle y comprueba que es XML válido, que declara `APPLICATION_ID` cuando los anuncios están activos y que elimina `MobileAdsInitProvider` cuando no los hay.
 

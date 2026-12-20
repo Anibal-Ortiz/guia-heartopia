@@ -14,10 +14,6 @@ object ReminderIds {
     fun hobby(eventId: String, startEpochMilli: Long): String =
         "aficion-${slug(eventId)}-$startEpochMilli"
 
-    fun seasonStart(eventId: String): String = "temporada-inicio-${slug(eventId)}"
-
-    fun seasonDay(eventId: String): String = "temporada-dia-${slug(eventId)}"
-
     fun crop(siembraId: String, plantedAtEpochMilli: Long): String =
         "cultivo-${slug(siembraId)}-$plantedAtEpochMilli"
 

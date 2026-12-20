@@ -44,12 +44,22 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.guiaheartopia.app.domain.SkyWeatherGameDay
+import com.guiaheartopia.app.data.AficionesCatalog
+import com.guiaheartopia.app.data.CreatureCatalog
 import com.guiaheartopia.app.data.SkyCatalog
+import com.guiaheartopia.app.domain.ActiveCrop
 import com.guiaheartopia.app.domain.Countries
+import com.guiaheartopia.app.domain.CreatureWindowAlarm
+import com.guiaheartopia.app.domain.EventMode
+import com.guiaheartopia.app.domain.EventSeason
 import com.guiaheartopia.app.domain.ResourceCalendar
+import com.guiaheartopia.app.domain.ReminderPrefs
 import com.guiaheartopia.app.domain.resourceSpotLabel
 import com.guiaheartopia.app.domain.ReminderPlan
 import com.guiaheartopia.app.domain.dexEntryMatchesEvent
+import com.guiaheartopia.app.ui.components.EventAlarmPanel
+import com.guiaheartopia.app.ui.components.EventModeHomeAccesses
+import com.guiaheartopia.app.ui.components.EventSeasonSummaryCard
 import com.guiaheartopia.app.ui.components.PixelButton
 import com.guiaheartopia.app.domain.SkyKind
 import com.guiaheartopia.app.domain.climateDisplay
@@ -105,6 +115,14 @@ fun WeatherScreen(
     regionKey: String = "",
     onRegion: (String, String, String) -> Unit,
     onOpenEventCreatures: (String) -> Unit = {},
+    eventMode: Boolean = false,
+    eventSeason: EventSeason? = null,
+    onOpenReminders: () -> Unit = {},
+    reminders: ReminderPrefs = ReminderPrefs(),
+    activeCrops: List<ActiveCrop> = emptyList(),
+    creatureAlarms: List<CreatureWindowAlarm> = emptyList(),
+    onOpenAccess: ((String) -> Unit)? = null,
+    onExitEventMode: () -> Unit = {},
 ) {
     val country = Countries.byId(countryId)
     val chosenZone = Countries.zone(country.id, zoneId, regionKey)
@@ -134,6 +152,7 @@ fun WeatherScreen(
         ReminderPlan.eventCalendarDays(eventsDoc, zone)
     }
     val todayDate = now.toLocalDate()
+    val activeSeason = eventSeason?.takeIf { eventMode }
 
     Column(
         Modifier
@@ -145,11 +164,36 @@ fun WeatherScreen(
         com.guiaheartopia.app.ui.components.SectionBanner(
             image = com.guiaheartopia.app.R.drawable.header_clima,
             title = "Calendario",
-            subtitle = "El clima del mes, arriba del detalle",
+            subtitle = if (activeSeason != null) {
+                "Solo eventos de ${activeSeason.name}"
+            } else {
+                "El clima del mes, arriba del detalle"
+            },
             // Misma técnica que las otras cabeceras: se baja la imagen escalada
             // ×2,6 para que el corte caiga sobre el fondo y no sobre el dibujo.
             imageOffsetY = 120.dp,
         )
+        if (activeSeason != null) {
+            EventSeasonSummaryCard(season = activeSeason, onExit = onExitEventMode)
+            EventAlarmPanel(
+                season = activeSeason,
+                zoneId = safeZone,
+                prefs = reminders,
+                activeCrops = activeCrops,
+                creatureAlarms = creatureAlarms,
+                onOpenReminders = onOpenReminders,
+            )
+            EventActiveAccesses(
+                season = activeSeason,
+                onOpen = { dest -> onOpenAccess?.invoke(dest) },
+            )
+            CalendarEvents(
+                zone = zone,
+                onOpenCreatures = onOpenEventCreatures,
+                eventSeason = activeSeason,
+            )
+            return@Column
+        }
         val zoneLabel = Countries.zoneLabel(zone.id)
         PickerField(
             label = "País",
@@ -221,9 +265,32 @@ fun WeatherScreen(
 }
 
 @Composable
+private fun EventActiveAccesses(
+    season: EventSeason,
+    onOpen: (String) -> Unit,
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val revision = com.guiaheartopia.app.ui.contentRevision()
+    val creatures = androidx.compose.runtime.remember(revision) {
+        CreatureCatalog.load(context)
+    }
+    val bundle = androidx.compose.runtime.remember(revision) {
+        AficionesCatalog.load(context)
+    }
+    EventModeHomeAccesses(
+        creaturesCount = EventMode.creatures(creatures, season).size,
+        siembrasCount = EventMode.siembras(bundle.siembras, season).size,
+        floresCount = EventMode.flores(bundle.flores, season).size,
+        recetasCount = EventMode.recetas(bundle.recetas, season).size,
+        onOpen = onOpen,
+    )
+}
+
+@Composable
 fun CalendarEvents(
     zone: ZoneId,
     onOpenCreatures: ((String) -> Unit)? = null,
+    eventSeason: EventSeason? = null,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val revision = com.guiaheartopia.app.ui.contentRevision()
@@ -237,8 +304,17 @@ fun CalendarEvents(
         com.guiaheartopia.app.data.CreatureCatalog.load(context)
     }
     val now = java.time.ZonedDateTime.now(zone)
-    val rows = androidx.compose.runtime.remember(doc, zone) {
-        ReminderPlan.calendarRows(doc, zone, now)
+    val rows = androidx.compose.runtime.remember(doc, zone, eventSeason) {
+        val all = ReminderPlan.calendarRows(doc, zone, now)
+        if (eventSeason == null) {
+            all
+        } else {
+            val allowed = doc?.eventos.orEmpty()
+                .filter { EventMode.eventBelongsToSeason(it, eventSeason) }
+                .map { it.id.ifBlank { it.nombre } }
+                .toSet()
+            all.filter { it.id in allowed }
+        }
     }
     if (rows.isEmpty()) return
     Text("Eventos", style = MaterialTheme.typography.titleMedium)

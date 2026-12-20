@@ -98,6 +98,7 @@ import com.guiaheartopia.app.data.LicenseState
 import com.guiaheartopia.app.data.PolarLicenseRepository
 import kotlinx.coroutines.launch
 import com.guiaheartopia.app.data.GuideRepository
+import com.guiaheartopia.app.data.AndroidContentLibrary
 import com.guiaheartopia.app.data.AndroidContentStore
 import com.guiaheartopia.app.data.ContentCheckStore
 import com.guiaheartopia.app.data.ContentSignals
@@ -112,6 +113,9 @@ import com.guiaheartopia.app.BuildConfig
 import com.guiaheartopia.app.domain.ContentSyncMessages
 import com.guiaheartopia.app.domain.ContentSyncResult
 import com.guiaheartopia.app.domain.ContentUpdatePolicy
+import com.guiaheartopia.app.domain.EventMode
+import com.guiaheartopia.app.domain.EventSeason
+import com.guiaheartopia.app.domain.ReminderPlan
 import com.guiaheartopia.app.domain.checkOk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -125,7 +129,10 @@ import com.guiaheartopia.app.ui.components.AndroidRobotIcon
 import com.guiaheartopia.app.ui.components.CozyMoonIcon
 import com.guiaheartopia.app.ui.components.CozySettingsIcon
 import com.guiaheartopia.app.ui.components.CozySunIcon
+import com.guiaheartopia.app.ui.components.EventModeBackdrop
+import com.guiaheartopia.app.ui.components.EventModeStrip
 import com.guiaheartopia.app.ui.components.UpdateHeaderState
+import com.guiaheartopia.app.ui.components.rememberMinuteTick
 import com.guiaheartopia.app.ui.components.UpdateStatusIcon
 import com.guiaheartopia.app.ui.components.WikiFanAppIcon
 import com.guiaheartopia.app.R
@@ -155,6 +162,7 @@ import com.guiaheartopia.app.ui.updates.updateNotesFor
 import com.guiaheartopia.app.ui.theme.Cream
 import com.guiaheartopia.app.ui.theme.Green
 import com.guiaheartopia.app.ui.theme.GreenSoft
+import com.guiaheartopia.app.ui.theme.EventThemeScope
 import com.guiaheartopia.app.ui.theme.GuiaTheme
 import com.guiaheartopia.app.ui.theme.Ink
 import com.guiaheartopia.app.ui.theme.Line
@@ -556,9 +564,9 @@ private fun AppScaffold(
     val tutorialRegistry = LocalTutorialRegistry.current ?: remember { TutorialRegistry() }
     val scope = rememberCoroutineScope()
     val nav = rememberNavController()
-    // Tutorial corto del overlay: sigue a las notas de actualización, en modo chat con Inryukan.
-    var overlayTutorialActive by rememberSaveable { mutableStateOf(false) }
-    val showBanner = !tutorialActive && !overlayTutorialActive && ads.state.canShowBanner(suppressAds)
+    // Tutorial corto de novedades: sigue a las notas de actualización, en modo chat con Inryukan.
+    var newsTutorialActive by rememberSaveable { mutableStateOf(false) }
+    val showBanner = !tutorialActive && !newsTutorialActive && ads.state.canShowBanner(suppressAds)
     var themeFlash by remember { mutableStateOf(false) }
     LaunchedEffect(themeFlash) {
         if (themeFlash) {
@@ -646,6 +654,33 @@ private fun AppScaffold(
     val route = backStack?.destination?.route
     val tabs = AppNavigation.BottomNavTabs
     val tab = AppNavigation.tabForRoute(route)
+
+    // Modo solo de evento: estado de sesión. La temporada vigente se recalcula con el
+    // contenido y el reloj; si deja de haber temporada, el modo se apaga solo.
+    val eventRevision = com.guiaheartopia.app.ui.contentRevision()
+    val eventZone = com.guiaheartopia.app.domain.DexSchedule.zoneOf(ui.profile.zoneId)
+    val eventNow = rememberMinuteTick()
+    val eventDoc = remember(eventRevision) {
+        val raw = AndroidContentLibrary(context).effectiveBytes("calendar/eventos.json")?.decodeToString()
+        ReminderPlan.parseEvents(raw)
+    }
+    val eventSeason = remember(eventDoc, eventZone, eventNow) {
+        EventMode.currentSeason(eventDoc, eventZone, eventNow.atZone(eventZone))
+    }
+    var eventMode by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(eventSeason?.id, eventMode) {
+        if (eventMode && eventSeason == null) eventMode = false
+    }
+    val eventActive = eventMode && eventSeason != null
+    val toggleEventMode: () -> Unit = {
+        if (eventActive) {
+            eventMode = false
+        } else if (eventSeason != null) {
+            eventMode = true
+        } else {
+            toast("Sin temporada vigente")
+        }
+    }
 
     // Navegación del tutorial: cada paso abre su pantalla y deja Inicio como raíz,
     // así al terminar o saltar siempre se vuelve a la portada.
@@ -735,7 +770,11 @@ private fun AppScaffold(
         )
     }
 
+    EventThemeScope(active = eventActive) {
     Box(Modifier.fillMaxSize()) {
+        if (eventActive) {
+            EventModeBackdrop(Modifier.matchParentSize())
+        }
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -804,6 +843,13 @@ private fun AppScaffold(
                         onOpenSettings = { nav.navigate("settings") },
                     )
                 }
+                val activeSeason = eventSeason?.takeIf { eventActive }
+                if (activeSeason != null) {
+                    EventModeStrip(
+                        seasonName = activeSeason.name,
+                        onExit = { eventMode = false },
+                    )
+                }
                 AnimatedVisibility(
                     visible = adRewards.loaded && (tutorialActive || adFreeBarVisible.value) && !isPro,
                     enter = expandVertically() + fadeIn(),
@@ -860,10 +906,19 @@ private fun AppScaffold(
                     onPickAvatar = vm::saveAvatar,
                     onClearAvatar = vm::clearAvatar,
                     onCancelCrop = vm::cancelCrop,
+                    eventMode = eventActive,
+                    eventSeason = eventSeason,
+                    onToggleEventMode = toggleEventMode,
                 )
             }
             composable("aficiones") {
-                com.guiaheartopia.app.ui.hobbies.HobbyHubScreen { dest -> nav.navigate(dest) }
+                com.guiaheartopia.app.ui.hobbies.HobbyHubScreen(
+                    onOpen = { dest -> nav.navigate(dest) },
+                    ui = ui,
+                    eventMode = eventActive,
+                    eventSeason = eventSeason,
+                    onToggleEventMode = toggleEventMode,
+                )
             }
             composable("codigos") {
                 com.guiaheartopia.app.ui.codes.CodesScreen(
@@ -891,6 +946,8 @@ private fun AppScaffold(
                     onWatchAlarmAd = watchAlarmAd,
                     proActive = isPro,
                     onPremiumHint = { premiumFlash = true },
+                    eventMode = eventActive,
+                    eventSeason = eventSeason,
                 )
             }
             composable("huerto/flores") {
@@ -911,6 +968,8 @@ private fun AppScaffold(
                     proActive = isPro,
                     onPremiumHint = { premiumFlash = true },
                     initialTab = 1,
+                    eventMode = eventActive,
+                    eventSeason = eventSeason,
                 )
             }
             composable("cocina") {
@@ -920,11 +979,15 @@ private fun AppScaffold(
                     onOpenReceta = { nav.navigate("cocina/receta/$it") },
                     onToggleFound = vm::toggleRecetaFound,
                     onToggleCertified = vm::toggleRecetaCertified,
+                    eventMode = eventActive,
+                    eventSeason = eventSeason,
                 )
             }
             composable("guide") {
                 GuideScreen(
                     ui = ui,
+                    eventMode = eventActive,
+                    eventSeason = eventSeason,
                     onOpenAnimal = { nav.navigate("animal/$it") },
                     onOpenDex = { nav.navigate("dex/$it") },
                     onToggleFound = vm::toggleFound,
@@ -937,6 +1000,8 @@ private fun AppScaffold(
             composable("guide/disponibles-ahora") {
                 GuideScreen(
                     ui = ui,
+                    eventMode = eventActive,
+                    eventSeason = eventSeason,
                     onOpenAnimal = { nav.navigate("animal/$it") },
                     onOpenDex = { nav.navigate("dex/$it") },
                     onToggleFound = vm::toggleFound,
@@ -950,6 +1015,8 @@ private fun AppScaffold(
             composable("guide/pendientes") {
                 GuideScreen(
                     ui = ui,
+                    eventMode = eventActive,
+                    eventSeason = eventSeason,
                     onOpenAnimal = { nav.navigate("animal/$it") },
                     onOpenDex = { nav.navigate("dex/$it") },
                     onToggleFound = vm::toggleFound,
@@ -971,6 +1038,8 @@ private fun AppScaffold(
                 }
                 GuideScreen(
                     ui = ui,
+                    eventMode = eventActive,
+                    eventSeason = eventSeason,
                     onOpenAnimal = { nav.navigate("animal/$it") },
                     onOpenDex = { nav.navigate("dex/$it") },
                     onToggleFound = vm::toggleFound,
@@ -992,6 +1061,8 @@ private fun AppScaffold(
                     .coerceAtLeast(0)
                 GuideScreen(
                     ui = ui,
+                    eventMode = eventActive,
+                    eventSeason = eventSeason,
                     onOpenAnimal = { nav.navigate("animal/$it") },
                     onOpenDex = { nav.navigate("dex/$it") },
                     onToggleFound = vm::toggleFound,
@@ -1011,6 +1082,14 @@ private fun AppScaffold(
                         vm.updateRegion(country, zone, regionKey = region)
                     },
                     onOpenEventCreatures = { eventId -> nav.navigate("guide/evento/$eventId") },
+                    eventMode = eventActive,
+                    eventSeason = eventSeason,
+                    onOpenReminders = { nav.navigate("settings/recordatorios") },
+                    reminders = ui.profile.reminders,
+                    activeCrops = ui.activeCrops,
+                    creatureAlarms = ui.creatureWindowAlarms,
+                    onOpenAccess = { dest -> nav.navigate(dest) },
+                    onExitEventMode = toggleEventMode,
                 )
             }
             composable("comunidad") {
@@ -1242,20 +1321,21 @@ private fun AppScaffold(
                 notes = updateNotesFor(BuildConfig.VERSION_CODE),
                 onDismiss = {
                     onUpdateNotesDismiss()
-                    if (!tutorialActive) overlayTutorialActive = true
+                    if (!tutorialActive) newsTutorialActive = true
                 },
             )
         }
-        if (overlayTutorialActive && !tutorialActive && !updateNotesActive) {
+        if (newsTutorialActive && !tutorialActive && !updateNotesActive) {
             TutorialOverlay(
                 registry = tutorialRegistry,
                 showAdSteps = false,
-                overlayOnly = true,
+                newsOnly = true,
                 onNavigate = { tutorialOpen(it) },
-                onFinish = { overlayTutorialActive = false },
-                onSkip = { overlayTutorialActive = false },
+                onFinish = { newsTutorialActive = false },
+                onSkip = { newsTutorialActive = false },
             )
         }
+    }
     }
 }
 

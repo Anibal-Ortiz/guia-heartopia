@@ -6,6 +6,7 @@ import com.guiaheartopia.app.domain.ImportResult
 import com.guiaheartopia.app.domain.PlayerProfile
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -22,7 +23,7 @@ class DataMigrationTest {
                 "name": "Ana",
                 "countryId": "CL",
                 "zoneId": "America/Santiago",
-                "reminders": {"weatherEnabled": true, "pescaEnabled": true, "promptDismissed": true}
+                "reminders": {"weatherEnabled": true, "pescaEnabled": true, "temporadaEnabled": true, "promptDismissed": true}
               },
               "foundIds": ["pez-1"],
               "certifiedIds": ["pez-1"],
@@ -36,6 +37,7 @@ class DataMigrationTest {
         assertEquals("CL", loaded.profile.countryId)
         assertTrue(loaded.profile.reminders.weatherEnabled)
         assertTrue(loaded.profile.reminders.pescaEnabled)
+        assertFalse(loaded.profile.reminders.showEnabled)
         assertEquals(listOf("pez-1"), loaded.foundIds)
         assertEquals(listOf("pez-1"), loaded.certifiedIds)
         assertEquals(listOf("fauna-1"), loaded.sightedIds)

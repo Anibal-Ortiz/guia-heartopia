@@ -69,6 +69,10 @@ data class AppPalette(
     val cardLine: Color,
     val alertRed: Color,
     val alertSoft: Color,
+    /** Paleta oscura (sirve para elegir cabeceras y animaciones aunque sea una paleta de evento). */
+    val isDarkTheme: Boolean = false,
+    /** Paleta especial de la temporada vigente en modo evento. */
+    val isEvent: Boolean = false,
 )
 
 val LocalAppPalette = staticCompositionLocalOf { LightPalette }
@@ -159,6 +163,98 @@ val DarkPalette = AppPalette(
     cardLine = Color(0xFF6E5B48),
     alertRed = Color(0xFFE53935),
     alertSoft = Color(0xFF4A2020),
+    isDarkTheme = true,
+)
+
+/**
+ * Tema especial de la temporada vigente («Temporada de Gestión Fantástica»):
+ * resort de fantasía en tonos violeta mágico, lavanda y oro sobre el mismo papel
+ * cálido de cuaderno. Se activa solo mientras el modo evento está encendido.
+ */
+val EventPalette = LightPalette.copy(
+    ink = Color(0xFF33265C),
+    inkSubtle = Color(0xFF4A3A78),
+    muted = Color(0xFF6A5C8F),
+    cream = Color(0xFFF6EFE2),
+    paper = Color(0xFFFFF9F1),
+    paperSubtle = Color(0xFFEFE6D8),
+    line = Color(0xFFD8C7E6),
+    bannerSubtitle = Color(0xFF3A2C63),
+    green = Color(0xFF7C4DDB),
+    greenDark = Color(0xFF4B2C93),
+    greenSoft = Color(0xFFEDE4FF),
+    greenTint = Color(0xFFD5C2FA),
+    mint = Color(0xFFF1E9FF),
+    ochre = Color(0xFFD9A441),
+    ochreDark = Color(0xFF8C6520),
+    moss = Color(0xFF7E6FB0),
+    yellow = Color(0xFFF2B84B),
+    honey = Color(0xFFE9A93C),
+    honeySoft = Color(0xFFFFF1D6),
+    honeyTint = Color(0xFFFFDE9E),
+    orange = Color(0xFFD96A9A),
+    peach = Color(0xFFFBE7F1),
+    coral = Color(0xFFD9558B),
+    sky = Color(0xFFE9F2FF),
+    skyBlue = Color(0xFF5B7BE0),
+    skyTint = Color(0xFFCFE0FF),
+    lilac = Color(0xFFF0E8FF),
+    purple = Color(0xFF7C4DDB),
+    purpleTint = Color(0xFFDDD0F8),
+    pinkSoft = Color(0xFFFCE9F4),
+    rose = Color(0xFFD94F8C),
+    beige = Color(0xFFEFE4D2),
+    dark = Color(0xFF241B3F),
+    darkCard = Color(0xFF32274F),
+    cardPaper = Color(0xFFFFF8EC),
+    cardLine = Color(0xFFDCC9A0),
+    alertRed = Color(0xFFC62828),
+    alertSoft = Color(0xFFFFEBEE),
+    isEvent = true,
+)
+
+/** Variante nocturna del tema de evento: cielo de medianoche con violeta y oro. */
+val EventDarkPalette = DarkPalette.copy(
+    ink = Color(0xFFF7F2FF),
+    inkSubtle = Color(0xFFEDE4FF),
+    muted = Color(0xFFC9BCE6),
+    cream = Color(0xFF1E1736),
+    paper = Color(0xFF2B2147),
+    paperSubtle = Color(0xFF3B2E5E),
+    line = Color(0xFF5A4A85),
+    bannerSubtitle = Color(0xFFEDE4FF),
+    green = Color(0xFF7C5CE0),
+    greenDark = Color(0xFFC9B4FF),
+    greenSoft = Color(0xFF35285A),
+    greenTint = Color(0xFF4A3A78),
+    mint = Color(0xFF2A2147),
+    ochre = Color(0xFFD9A441),
+    ochreDark = Color(0xFFF0CD85),
+    moss = Color(0xFF8E82C4),
+    yellow = Color(0xFFFFD166),
+    honey = Color(0xFFF2C14E),
+    honeySoft = Color(0xFF42331C),
+    honeyTint = Color(0xFF6B5226),
+    orange = Color(0xFFE07A9B),
+    peach = Color(0xFF43264A),
+    coral = Color(0xFFF08AAE),
+    sky = Color(0xFF1C2B4A),
+    skyBlue = Color(0xFF7D9BFF),
+    skyTint = Color(0xFF2A4270),
+    lilac = Color(0xFF2F2452),
+    purple = Color(0xFFB39DFF),
+    purpleTint = Color(0xFF4A3A78),
+    pinkSoft = Color(0xFF42233B),
+    rose = Color(0xFFF08BB8),
+    beige = Color(0xFF2E2548),
+    dark = Color(0xFF17112B),
+    darkCard = Color(0xFF2A2147),
+    cardPaper = Color(0xFF2E2548),
+    cardLine = Color(0xFF6B5A99),
+    alertRed = Color(0xFFE53935),
+    alertSoft = Color(0xFF4A2020),
+    isDarkTheme = true,
+    isEvent = true,
 )
 
 /** Texto sobre imágenes claras fijas (header_inicio): no cambia con el tema claro. */
@@ -175,7 +271,7 @@ fun artworkColorFilter(): ColorFilter? = null
 /** Texto sobre el arte: oscuro sobre el papel claro, claro cuando el arte se vuelve noche. */
 @get:Composable
 val OnArtworkText: Color
-    get() = if (LocalAppPalette.current === DarkPalette) LocalAppPalette.current.ink else OnImageText
+    get() = if (LocalAppPalette.current.isDarkTheme) LocalAppPalette.current.ink else OnImageText
 
 // Alias públicos: mismos nombres de siempre, ahora resueltos desde la paleta activa.
 @get:Composable val Ink: Color get() = LocalAppPalette.current.ink
@@ -297,6 +393,50 @@ private val DarkColors = darkColorScheme(
     outline = DarkPalette.muted,
 )
 
+private val EventLightColors = lightColorScheme(
+    primary = EventPalette.green,
+    onPrimary = Color.White,
+    primaryContainer = EventPalette.greenSoft,
+    onPrimaryContainer = EventPalette.greenDark,
+    secondary = EventPalette.honey,
+    onSecondary = EventPalette.ink,
+    secondaryContainer = EventPalette.honeySoft,
+    onSecondaryContainer = EventPalette.ink,
+    tertiary = EventPalette.rose,
+    onTertiary = Color.White,
+    tertiaryContainer = EventPalette.pinkSoft,
+    onTertiaryContainer = EventPalette.ink,
+    background = EventPalette.cream,
+    onBackground = EventPalette.ink,
+    surface = EventPalette.paper,
+    onSurface = EventPalette.ink,
+    surfaceVariant = EventPalette.paperSubtle,
+    onSurfaceVariant = EventPalette.muted,
+    outline = EventPalette.line,
+)
+
+private val EventDarkColors = darkColorScheme(
+    primary = EventDarkPalette.green,
+    onPrimary = EventDarkPalette.dark,
+    primaryContainer = EventDarkPalette.greenSoft,
+    onPrimaryContainer = EventDarkPalette.ink,
+    secondary = EventDarkPalette.honey,
+    onSecondary = EventDarkPalette.dark,
+    secondaryContainer = EventDarkPalette.honeySoft,
+    onSecondaryContainer = EventDarkPalette.ink,
+    tertiary = EventDarkPalette.rose,
+    onTertiary = EventDarkPalette.dark,
+    tertiaryContainer = EventDarkPalette.pinkSoft,
+    onTertiaryContainer = EventDarkPalette.ink,
+    background = EventDarkPalette.cream,
+    onBackground = EventDarkPalette.ink,
+    surface = EventDarkPalette.paper,
+    onSurface = EventDarkPalette.ink,
+    surfaceVariant = EventDarkPalette.paperSubtle,
+    onSurfaceVariant = EventDarkPalette.muted,
+    outline = EventDarkPalette.line,
+)
+
 /**
  * La tipografía NO fija colores: Material3 aplica `LocalContentColor` (derivado del
  * `colorScheme`) en cada `Text`. Así el mismo estilo sirve al tema claro y al oscuro.
@@ -338,6 +478,33 @@ fun GuiaTheme(darkTheme: Boolean? = null, content: @Composable () -> Unit) {
             colorScheme = if (dark) DarkColors else LightColors,
             typography = AppTypography,
             shapes = AppShapes,
+            content = content,
+        )
+    }
+}
+
+/**
+ * Cambia toda la app a la paleta especial de la temporada vigente mientras el modo
+ * evento está activo. Como las constantes de color (`Ink`, `Paper`, `Green`, `Honey`…)
+ * leen de [LocalAppPalette], botones, paneles, pestañas, navegación y textos cambian
+ * sin tocar cada pantalla; al salir del modo vuelve la paleta normal sin perder estado.
+ */
+@Composable
+fun EventThemeScope(active: Boolean, content: @Composable () -> Unit) {
+    if (!active) {
+        content()
+        return
+    }
+    val dark = LocalAppPalette.current.isDarkTheme
+    val palette = if (dark) EventDarkPalette else EventPalette
+    CompositionLocalProvider(
+        LocalAppPalette provides palette,
+        LocalContentColor provides palette.ink,
+    ) {
+        MaterialTheme(
+            colorScheme = if (dark) EventDarkColors else EventLightColors,
+            typography = MaterialTheme.typography,
+            shapes = MaterialTheme.shapes,
             content = content,
         )
     }

@@ -58,8 +58,9 @@ object CocinaIngredients {
         siembras: List<SiembraEntry>,
         flores: List<FlorEntry> = emptyList(),
         pecesNombres: Set<String> = emptySet(),
+        allRecetas: List<RecetaEntry> = recetas,
     ): List<CocinaIngredienteRef> {
-        val nombresExcluidos = (recetas.map { it.nombre } +
+        val nombresExcluidos = (allRecetas.map { it.nombre } +
             siembras.map { it.nombre } +
             flores.flatMap { flor -> listOf(flor.nombre) + flor.variantes.mapNotNull { it.nombre } } +
             pecesNombres +
@@ -70,7 +71,7 @@ object CocinaIngredients {
 
         val map = LinkedHashMap<String, CocinaIngredienteRef>()
         recetas.forEach { receta ->
-            linesForReceta(receta, siembras, recetas).forEach { line ->
+            linesForReceta(receta, siembras, allRecetas).forEach { line ->
                 val ref = line.ref
                 if (ref.idReceta != null || ref.idSiembra != null) return@forEach
                 if (ref.displayName.trim().lowercase() in nombresExcluidos) return@forEach

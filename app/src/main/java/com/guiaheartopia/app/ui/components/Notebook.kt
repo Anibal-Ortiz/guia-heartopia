@@ -40,7 +40,6 @@ import com.guiaheartopia.app.ui.theme.BannerSubtitle
 import com.guiaheartopia.app.ui.theme.CardLine
 import com.guiaheartopia.app.ui.theme.CardPaper
 import com.guiaheartopia.app.ui.theme.Cream
-import com.guiaheartopia.app.ui.theme.DarkPalette
 import com.guiaheartopia.app.ui.theme.Ink
 import com.guiaheartopia.app.ui.theme.LocalAppPalette
 import com.guiaheartopia.app.ui.theme.artworkColorFilter
@@ -146,6 +145,7 @@ fun SectionBanner(
                 alignment = Alignment.BottomEnd,
             )
         }
+        EventBannerOverlay(Modifier.matchParentSize())
         Column(
             Modifier
                 .align(Alignment.TopStart)
@@ -228,6 +228,7 @@ fun SectionBanner(
                 alignment = Alignment.BottomEnd,
             )
         }
+        EventBannerOverlay(Modifier.matchParentSize())
         Column(
             Modifier
                 .align(Alignment.TopStart)
@@ -273,14 +274,50 @@ fun SectionBanner(
     }
 }
 
+/** Cabecera ilustrada del modo evento equivalente a una cabecera normal, o null si no tiene. */
+fun eventHeaderFor(light: Int): Int? = when (light) {
+    R.drawable.header_inicio -> R.drawable.header_evento_inicio
+    R.drawable.header_aficiones -> R.drawable.header_evento_aficiones
+    R.drawable.header_clima -> R.drawable.header_evento_clima
+    R.drawable.header_guia -> R.drawable.header_evento_guia
+    R.drawable.header_ajustes -> R.drawable.header_evento_ajustes
+    R.drawable.header_cocina -> R.drawable.header_evento_cocina
+    R.drawable.header_codigos -> R.drawable.header_evento_codigos
+    R.drawable.header_comunidad -> R.drawable.header_evento_comunidad
+    R.drawable.header_huerto -> R.drawable.header_evento_huerto
+    R.drawable.header_niveles -> R.drawable.header_evento_niveles
+    else -> null
+}
+
+/** Variante nocturna de la cabecera del modo evento, para tema oscuro. */
+fun eventDarkHeaderFor(light: Int): Int? = when (light) {
+    R.drawable.header_inicio -> R.drawable.header_evento_inicio_dark
+    R.drawable.header_aficiones -> R.drawable.header_evento_aficiones_dark
+    R.drawable.header_clima -> R.drawable.header_evento_clima_dark
+    R.drawable.header_guia -> R.drawable.header_evento_guia_dark
+    R.drawable.header_ajustes -> R.drawable.header_evento_ajustes_dark
+    R.drawable.header_cocina -> R.drawable.header_evento_cocina_dark
+    R.drawable.header_codigos -> R.drawable.header_evento_codigos_dark
+    R.drawable.header_comunidad -> R.drawable.header_evento_comunidad_dark
+    R.drawable.header_huerto -> R.drawable.header_evento_huerto_dark
+    R.drawable.header_niveles -> R.drawable.header_evento_niveles_dark
+    else -> null
+}
+
 /**
- * En modo oscuro las cabeceras usan una versión con el papel recortado (transparente),
- * para que el dibujo se apoye directamente sobre el fondo oscuro en vez de arrastrar
- * su rectángulo crema original.
+ * En modo evento usa las ilustraciones de la temporada, con su versión nocturna
+ * propia cuando el tema es oscuro. En modo oscuro normal usa las cabeceras con
+ * el papel recortado (transparente), para que el dibujo se apoye directamente
+ * sobre el fondo oscuro en vez de arrastrar su rectángulo crema original.
  */
 @Composable
 fun headerForTheme(light: Int): Int {
-    if (LocalAppPalette.current !== DarkPalette) return light
+    val palette = LocalAppPalette.current
+    if (palette.isEvent) {
+        val event = eventHeaderFor(light) ?: return light
+        return if (palette.isDarkTheme) eventDarkHeaderFor(light) ?: event else event
+    }
+    if (!palette.isDarkTheme) return light
     return when (light) {
         R.drawable.header_inicio -> R.drawable.header_inicio_dark
         R.drawable.header_aficiones -> R.drawable.header_aficiones_dark
@@ -298,6 +335,10 @@ fun headerForTheme(light: Int): Int {
 
 @Composable
 fun TwigDivider(index: Int, modifier: Modifier = Modifier) {
+    if (LocalAppPalette.current.isEvent) {
+        EventDivider(modifier)
+        return
+    }
     Image(
         painter = painterResource(if (index % 2 == 0) R.drawable.ramita_1 else R.drawable.ramita_2),
         contentDescription = "Separador",

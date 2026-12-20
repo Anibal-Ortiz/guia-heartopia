@@ -19,12 +19,17 @@ data class PlannedNotice(
     val fireAt: ZonedDateTime,
     val title: String,
     val body: String,
+    /** Categoría de la actividad que originó el aviso (pesca, aves, insectos, show…). */
+    val category: String = "",
 )
 
 data class ActiveSeason(
     val id: String,
     val name: String,
     val remaining: String?,
+    /** Inicio y fin ya convertidos a la zona del jugador. */
+    val startedAt: ZonedDateTime? = null,
+    val endsAt: ZonedDateTime? = null,
 )
 
 /** Temporada que aún no empieza: se muestra como «Próximamente», sin programar avisos. */
@@ -62,6 +67,9 @@ data class RemoteEvent(
     val fin: String? = null,
     val duracionMin: Int? = null,
     val avisoMinAntes: Int? = null,
+    /** Textos opcionales por actividad. Aceptan `{min}` y `{nombre}`. */
+    val tituloAviso: String? = null,
+    val textoAviso: String? = null,
 )
 
 /**
@@ -171,13 +179,9 @@ object ReminderPlan {
         for (event in events) {
             if (event.id.isBlank() || event.nombre.isBlank()) continue
             if (isExpired(event, source, user, now)) continue
-            when (event.tipo) {
-                "aficion" -> if (hobbyEnabled(event.categoria, prefs)) {
-                    out += hobbyNotices(event, source, user, now, until)
-                }
-                "temporada" -> if (prefs.temporadaEnabled) {
-                    out += seasonNotices(event, source, user, now, until)
-                }
+            if (event.tipo == "aficion" && hobbyEnabled(event.categoria, prefs)) {
+                val window = activityWindow(event, document, source) ?: continue
+                out += hobbyNotices(event, source, user, now, until, window)
             }
         }
         return out
@@ -197,6 +201,8 @@ object ReminderPlan {
                 id = event.id.ifBlank { event.nombre },
                 name = event.nombre,
                 remaining = end?.let { remaining(now, it) },
+                startedAt = start,
+                endsAt = end,
             )
         }
     }
@@ -295,19 +301,53 @@ object ReminderPlan {
         return "Quedan ${parts.joinToString(" y ")}"
     }
 
+    private data class ActivityWindow(val start: ZonedDateTime?, val end: ZonedDateTime?)
+
+    /**
+     * Ventana efectiva de una actividad. Si referencia una temporada (`temporadaId`),
+     * el aviso solo puede existir dentro de las fechas de esa temporada y de las suyas
+     * propias (`inicio`/`fin`). Sin temporada válida no se programa nada.
+     */
+    private fun activityWindow(
+        event: RemoteEvent,
+        document: EventosDocument?,
+        source: ZoneId,
+    ): ActivityWindow? {
+        val start = parseStamp(event.inicio, source)?.atZone(source)
+        val end = parseStamp(event.fin, source)?.atZone(source)
+        val seasonTag = TextMatch.fold(event.temporadaId?.trim().orEmpty())
+        if (seasonTag.isEmpty()) return ActivityWindow(start, end)
+        val season = document?.eventos.orEmpty().firstOrNull { candidate ->
+            candidate.tipo == "temporada" && (
+                TextMatch.fold(candidate.id.trim()) == seasonTag ||
+                    TextMatch.fold(candidate.nombre.trim()) == seasonTag
+                )
+        } ?: return null
+        val seasonStart = parseStamp(season.inicio, source)?.atZone(source)
+        val seasonEnd = parseStamp(season.fin, source)?.atZone(source)
+        if (seasonStart == null && seasonEnd == null) return null
+        val windowStart = listOfNotNull(start, seasonStart).maxByOrNull { it.toInstant() }
+        val windowEnd = listOfNotNull(end, seasonEnd).minByOrNull { it.toInstant() }
+        if (windowStart != null && windowEnd != null &&
+            !windowEnd.toInstant().isAfter(windowStart.toInstant())
+        ) {
+            return null
+        }
+        return ActivityWindow(windowStart, windowEnd)
+    }
+
     private fun hobbyNotices(
         event: RemoteEvent,
         source: ZoneId,
         user: ZoneId,
         now: ZonedDateTime,
         until: ZonedDateTime,
+        window: ActivityWindow,
     ): List<PlannedNotice> {
         val lead = (event.avisoMinAntes ?: 15).coerceAtLeast(0)
         val weekly = event.repeticion.equals("semanal", ignoreCase = true)
         val allowed = event.dias.mapNotNull { weekdays[it.lowercase(Locale.ROOT)] }.toSet()
         if (weekly && allowed.isEmpty()) return emptyList()
-        val windowStart = parseStamp(event.inicio, source)?.atZone(source)
-        val windowEnd = parseStamp(event.fin, source)?.atZone(source)
         val from = now.withZoneSameInstant(source).toLocalDate().minusDays(1)
         val last = until.withZoneSameInstant(source).toLocalDate().plusDays(1)
         val out = ArrayList<PlannedNotice>()
@@ -317,8 +357,8 @@ object ReminderPlan {
                 for (hour in event.horas) {
                     val time = parseClock(hour) ?: continue
                     val at = ZonedDateTime.of(date, time, source)
-                    if (windowStart != null && at.toInstant().isBefore(windowStart.toInstant())) continue
-                    if (windowEnd != null && at.toInstant().isAfter(windowEnd.toInstant())) continue
+                    if (window.start != null && at.toInstant().isBefore(window.start.toInstant())) continue
+                    if (window.end != null && at.toInstant().isAfter(window.end.toInstant())) continue
                     val local = at.withZoneSameInstant(user)
                     val fire = local.minusMinutes(lead.toLong())
                     if (!local.toInstant().isAfter(now.toInstant())) continue
@@ -326,8 +366,14 @@ object ReminderPlan {
                     out += PlannedNotice(
                         id = ReminderIds.hobby(event.id, at.toInstant().toEpochMilli()),
                         fireAt = fire,
-                        title = event.nombre,
-                        body = "En $lead min: ${event.nombre}",
+                        title = renderNoticeText(event.tituloAviso, event.nombre, lead, event.nombre),
+                        body = renderNoticeText(
+                            event.textoAviso,
+                            "En $lead min: ${event.nombre}",
+                            lead,
+                            event.nombre,
+                        ),
+                        category = event.categoria.trim(),
                     )
                 }
             }
@@ -336,40 +382,16 @@ object ReminderPlan {
         return out
     }
 
-    private fun seasonNotices(
-        event: RemoteEvent,
-        source: ZoneId,
-        user: ZoneId,
-        now: ZonedDateTime,
-        until: ZonedDateTime,
-    ): List<PlannedNotice> {
-        val out = ArrayList<PlannedNotice>()
-        val start = parseStamp(event.inicio, source)?.atZone(source)?.withZoneSameInstant(user)
-        val end = parseStamp(event.fin, source)?.atZone(source)?.withZoneSameInstant(user)
-        if (start != null && inWindow(start, now, until)) {
-            out += PlannedNotice(
-                id = ReminderIds.seasonStart(event.id),
-                fireAt = start,
-                title = event.nombre,
-                body = "Empieza: ${event.nombre}",
-            )
-        }
-        if (end != null) {
-            val warn = end.minusHours(24)
-            if (inWindow(warn, now, until)) {
-                out += PlannedNotice(
-                    id = ReminderIds.seasonDay(event.id),
-                    fireAt = warn,
-                    title = event.nombre,
-                    body = "Queda 1 día",
-                )
-            }
-        }
-        return out
+    private fun renderNoticeText(
+        template: String?,
+        fallback: String,
+        lead: Int,
+        name: String,
+    ): String {
+        val raw = template?.trim().orEmpty()
+        if (raw.isEmpty()) return fallback
+        return raw.replace("{min}", lead.toString()).replace("{nombre}", name)
     }
-
-    private fun inWindow(moment: ZonedDateTime, now: ZonedDateTime, until: ZonedDateTime): Boolean =
-        moment.toInstant().isAfter(now.toInstant()) && !moment.toInstant().isAfter(until.toInstant())
 
     private fun hobbyEnabled(categoria: String, prefs: ReminderPrefs): Boolean =
         categoria.lowercase(Locale.ROOT)
@@ -379,7 +401,8 @@ object ReminderPlan {
                 when (part) {
                     "pesca" -> prefs.pescaEnabled
                     "aves" -> prefs.avesEnabled
-                    "insectos" -> prefs.insectosEnabled
+                    "insectos", "bichos" -> prefs.insectosEnabled
+                    "show", "shows" -> prefs.showEnabled
                     else -> false
                 }
             }
