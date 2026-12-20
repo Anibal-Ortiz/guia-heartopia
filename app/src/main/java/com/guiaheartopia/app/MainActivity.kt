@@ -105,6 +105,7 @@ import com.guiaheartopia.app.data.ContentSignals
 import com.guiaheartopia.app.data.ThemeMode
 import com.guiaheartopia.app.data.ThemeModeStore
 import com.guiaheartopia.app.data.UpdateNotesStore
+import com.guiaheartopia.app.data.TutorialStart
 import com.guiaheartopia.app.data.TutorialStore
 import com.guiaheartopia.app.data.OverlayStore
 import com.guiaheartopia.app.service.FloatingOverlayService
@@ -323,17 +324,21 @@ class MainActivity : ComponentActivity() {
             // porque `markRun` escribe `lastRun = currentVersionCode` y rompería
             // la condición `lastRun < currentVersionCode`.
             var updateNotesActive by remember { mutableStateOf(false) }
+            var updateNotesDecided by remember { mutableStateOf(false) }
             val updateNotesSeen by UpdateNotesStore.observeSeen(
                 this@MainActivity,
                 BuildConfig.VERSION_CODE,
             )
                 .collectAsStateWithLifecycle(initialValue = true)
             // TUTORIAL real (interactivo) es INDEPENDIENTE de las notas de actualización.
-            // `tutorialSeen` viene de TutorialStore; `tutorialManual` permite "Repetir tutorial".
-            val tutorialSeen by TutorialStore.observe(this@MainActivity)
-                .collectAsStateWithLifecycle(initialValue = true)
+            // `tutorialStart` viene de TutorialStore: instalación nueva => tutorial completo
+            // (Full); actualización con una versión anterior ya vista => mini tutorial solo
+            // de novedades (News). `tutorialManual` permite "Repetir tutorial" (completo).
+            val tutorialStart by TutorialStore.observeStart(this@MainActivity)
+                .collectAsStateWithLifecycle(initialValue = TutorialStart.None)
             var tutorialManual by remember { mutableStateOf(false) }
-            val tutorialActive = !tutorialSeen || tutorialManual
+            val tutorialActive = tutorialManual || tutorialStart == TutorialStart.Full
+            val newsTutorialPending = tutorialStart == TutorialStart.News
             val tutorialRegistry = remember { TutorialRegistry() }
             val tutorialAdSteps = !licenseState.isPro && adRewards.loaded
             fun setUpdateNotesSeen(versionCode: Int) {
@@ -349,6 +354,7 @@ class MainActivity : ComponentActivity() {
                 )
                 updateNotesActive = shouldShow
                 UpdateNotesStore.markRun(this@MainActivity, BuildConfig.VERSION_CODE)
+                updateNotesDecided = true
             }
 
             // ---------- Overlay flotante persistente ----------
@@ -490,6 +496,8 @@ class MainActivity : ComponentActivity() {
                             },
                             // NOTAS DE ACTUALIZACIÓN (Inryukan) independientes
                             updateNotesActive = updateNotesActive,
+                            updateNotesDecided = updateNotesDecided,
+                            newsTutorialPending = newsTutorialPending,
                             onUpdateNotesDismiss = {
                                 setUpdateNotesSeen(BuildConfig.VERSION_CODE)
                                 updateNotesActive = false
@@ -557,6 +565,8 @@ private fun AppScaffold(
     onRepeatTutorial: () -> Unit = {},
     // Notas de actualización (Inryukan) independientes del tutorial
     updateNotesActive: Boolean = false,
+    updateNotesDecided: Boolean = true,
+    newsTutorialPending: Boolean = false,
     onUpdateNotesDismiss: () -> Unit = {},
     onRepeatUpdateNotes: () -> Unit = {},
 ) {
@@ -566,6 +576,13 @@ private fun AppScaffold(
     val nav = rememberNavController()
     // Tutorial corto de novedades: sigue a las notas de actualización, en modo chat con Inryukan.
     var newsTutorialActive by rememberSaveable { mutableStateOf(false) }
+    // Actualización con el tutorial ya visto: si las notas no se muestran (o ya se cerraron),
+    // se lanza el mini tutorial de novedades sin volver a mostrar el tutorial completo.
+    LaunchedEffect(newsTutorialPending, updateNotesDecided, updateNotesActive, tutorialActive) {
+        if (newsTutorialPending && updateNotesDecided && !updateNotesActive && !tutorialActive) {
+            newsTutorialActive = true
+        }
+    }
     val showBanner = !tutorialActive && !newsTutorialActive && ads.state.canShowBanner(suppressAds)
     var themeFlash by remember { mutableStateOf(false) }
     LaunchedEffect(themeFlash) {
@@ -1331,8 +1348,14 @@ private fun AppScaffold(
                 showAdSteps = false,
                 newsOnly = true,
                 onNavigate = { tutorialOpen(it) },
-                onFinish = { newsTutorialActive = false },
-                onSkip = { newsTutorialActive = false },
+                onFinish = {
+                    newsTutorialActive = false
+                    tutorialFinish()
+                },
+                onSkip = {
+                    newsTutorialActive = false
+                    tutorialFinish()
+                },
             )
         }
     }

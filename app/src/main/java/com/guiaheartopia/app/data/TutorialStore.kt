@@ -10,10 +10,25 @@ import kotlinx.coroutines.flow.map
 private val Context.tutorialStore by preferencesDataStore(name = "guia_tutorial")
 
 /**
+ * Cómo debe abrirse el tutorial al arrancar la app.
+ */
+enum class TutorialStart {
+    /** El tutorial de esta versión ya se vio: no hay que mostrar nada. */
+    None,
+
+    /** Instalación nueva (nunca vio el tutorial): se muestra el tutorial completo. */
+    Full,
+
+    /** Ya había visto una versión anterior: mini tutorial solo con lo nuevo. */
+    News,
+}
+
+/**
  * Estado del tutorial interactivo; no contiene datos de perfil.
  *
  * Se guarda la versión vista y no un simple booleano: al estrenar un tutorial
- * nuevo basta con subir [CURRENT_VERSION] para que todos lo vean una vez.
+ * nuevo, quien ya tenía la app instalada ve solo el mini tutorial de novedades,
+ * mientras que una instalación nueva ve el tutorial completo.
  */
 object TutorialStore {
     /** Versión del tutorial que se muestra al instalar o actualizar. */
@@ -21,9 +36,16 @@ object TutorialStore {
 
     private val KEY_VERSION = intPreferencesKey("version")
 
-    fun observe(context: Context): Flow<Boolean> =
+    /** Decide cómo abrir el tutorial según la versión ya vista (0 = nunca vista). */
+    fun startFor(versionSeen: Int): TutorialStart = when {
+        versionSeen <= 0 -> TutorialStart.Full
+        versionSeen < CURRENT_VERSION -> TutorialStart.News
+        else -> TutorialStart.None
+    }
+
+    fun observeStart(context: Context): Flow<TutorialStart> =
         context.applicationContext.tutorialStore.data.map { prefs ->
-            (prefs[KEY_VERSION] ?: 0) >= CURRENT_VERSION
+            startFor(prefs[KEY_VERSION] ?: 0)
         }
 
     suspend fun setSeen(context: Context, seen: Boolean) {
