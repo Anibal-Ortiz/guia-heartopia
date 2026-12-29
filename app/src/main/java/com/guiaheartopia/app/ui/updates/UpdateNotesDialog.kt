@@ -49,6 +49,9 @@ fun updateNotesFor(versionCode: Int): String = when (versionCode) {
         "directos; en tema oscuro las diez cabeceras estrenan ilustraciones nocturnas. En Ajustes → " +
         "Recordatorios ahora eliges Pesca, Aves, Insectos y Shows: las actividades especiales y los shows " +
         "—como el Show de Atara a las 19:10, con aviso 15 min antes— se actualizan desde el contenido publicado."
+    67 -> "Bienvenido a la versión 2.0.7 de WikiFan Heartopia: llega la actualización de contenido del 24 de " +
+        "diciembre (nuevas criaturas, cultivos, flores y recetas) y vuelve a funcionar el filtro de " +
+        "«Temporadas pasadas» en la guía de criaturas."
     else -> "Novedades de la versión $versionCode de WikiFan Heartopia."
 }
 
