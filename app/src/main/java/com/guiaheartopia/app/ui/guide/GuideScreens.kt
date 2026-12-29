@@ -551,8 +551,8 @@ private fun DexTab(
     val activeSeasons = remember(eventsDoc, zone) {
         ReminderPlan.activeSeasons(eventsDoc, zone, java.time.ZonedDateTime.now(zone))
     }
-    val seasonKeys = remember(activeSeasons) {
-        activeSeasons.flatMap { listOf(it.id, it.name) }.map { it.trim().lowercase() }.toSet()
+    val seasonKeys = remember(eventsDoc, zone) {
+        SeasonTags.activeKeys(eventsDoc, zone, java.time.ZonedDateTime.now(zone))
     }
     val stored = ui.dexFilters[category] ?: DexCategoryFilters()
     val filters = mergeGuideLaunch(stored, guideLaunch)
@@ -649,16 +649,19 @@ private fun DexTab(
     fun eventBoost(entry: DexEntry): Boolean =
         activeSeasons.any { season -> dexEntryMatchesEvent(entry, season.id, season.name) }
 
+    val eventFocus = if (eventActive) guideLaunch.eventFocus else filters.eventFocus
+    val hasEventFocus = eventFocus.isNotBlank()
+
     fun eventFocusOk(entry: DexEntry): Boolean {
         // En modo evento se ignoran filtros persistidos de eventos/otras temporadas para
         // mostrar toda la temporada vigente; al salir, los filtros guardados siguen intactos.
-        val focus = if (eventActive) guideLaunch.eventFocus else filters.eventFocus
+        if (!hasEventFocus) return true
+        val focus = eventFocus
         val focusEvent = eventsDoc?.eventos.orEmpty().firstOrNull {
             it.id.equals(focus, true) || it.nombre.equals(focus, true)
         }
         val id = focusEvent?.id?.ifBlank { focusEvent.nombre }.orEmpty().ifBlank { focus }
         val name = focusEvent?.nombre.orEmpty().ifBlank { focus }
-        if (focus.isBlank()) return true
         return dexEntryMatchesEvent(entry, id, name)
     }
 
@@ -672,7 +675,9 @@ private fun DexTab(
         val focusMatch = eventFocusOk(entry)
         // Si venimos de un evento del calendario, sus criaturas deben verse aunque la
         // etiqueta no pertenezca a una temporada en curso (o aparezca como pasada).
-        val seasonOk = focusMatch || eventActive ||
+        // Sin evento enfocado manda el filtro de temporadas pasadas; usar focusMatch aquí
+        // lo anulaba, porque eventFocusOk devuelve true para todos cuando no hay foco.
+        val seasonOk = eventActive || hasEventFocus ||
             (SeasonTags.isPast(entry.event, seasonKeys) == filters.onlyPastSeasons)
         entry.category == category &&
             eventSeasonOk(entry) &&
