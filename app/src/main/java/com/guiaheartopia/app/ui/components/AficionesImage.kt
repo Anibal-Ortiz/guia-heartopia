@@ -99,7 +99,13 @@ fun AficionesImage(
                     modifier = Modifier.fillMaxSize().clip(shape),
                 )
             } else {
-                if (sectionLabel == "Ingrediente") {
+                if (sectionLabel == "Ingrediente" && contentDescription.isNotBlank()) {
+                    Text(
+                        text = contentDescription,
+                        modifier = Modifier.fillMaxSize().padding(4.dp),
+                        color = Ink,
+                    )
+                } else if (sectionLabel == "Ingrediente") {
                     Image(
                         painter = painterResource(com.guiaheartopia.app.R.drawable.ic_aficion_cocina),
                         contentDescription = null,
