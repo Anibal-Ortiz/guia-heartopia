@@ -33,7 +33,7 @@ Campos por ficha:
 |-------|------|-------------|
 | `id` | string | sí |
 | `nombre` | string | sí |
-| `nivelSiembra` | entero 0–13 | sí |
+| `nivelSiembra` | entero 0–15 | sí |
 | `precioSemilla` | entero | no |
 | `fuenteSemilla` | string | no |
 | `tiempoCrecimientoMinutos` | entero | sí (para temporizador) |
@@ -61,7 +61,7 @@ Campos por ficha:
 | Campo | Tipo | Obligatorio |
 |-------|------|-------------|
 | `id`, `nombre` | string | sí |
-| `nivelCocina` | entero 0–13 | sí |
+| `nivelCocina` | entero 0–15 | sí |
 | `energiaEstrellas` | lista de 5 enteros | no |
 | `precioVentaEstrellas` | lista de 5 enteros | no |
 | `ingredientes` | lista | no |

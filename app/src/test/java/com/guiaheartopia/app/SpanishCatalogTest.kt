@@ -39,9 +39,9 @@ class SpanishCatalogTest {
         val counts = entries.groupingBy { it.category }.eachCount()
         val missing = entries.filter { it.name.isBlank() }.map { it.id }
         assertEquals(emptyList<String>(), missing)
-        assertEquals(130, counts["Peces"])
-        assertEquals(114, counts["Pájaros"])
-        assertEquals(106, counts["Insectos"])
+        assertEquals(140, counts["Peces"])
+        assertEquals(124, counts["Pájaros"])
+        assertEquals(116, counts["Insectos"])
         assertEquals(11, counts["Fauna"])
     }
 

@@ -5,13 +5,13 @@
   "files": [
     {
       "path": "catalog/creatures.json",
-      "size": 184944,
-      "sha256": "e7c939e5711f55b223f745244ef3077cdc707e4da5a67645dbad9c414f227ee4"
+      "size": 219028,
+      "sha256": "414fc6636b24a7ffe27319f13ac3c9899ee523106e42ef9fa91d9132de689d66"
     },
     {
       "path": "codes/codigos.json",
-      "size": 287,
-      "sha256": "05d2eac41c22c58e8292fcba5cd8661faa67ddb7c724947d457bf8a60cd4db49"
+      "size": 6484,
+      "sha256": "44ad32c1a6b874874848f67270a6a32d38c4354a91012362a05b85e78c02991a"
     }
   ]
 }

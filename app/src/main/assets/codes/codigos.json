@@ -1,9 +1,156 @@
 [
   {
+    "code": "FULLHOUSE",
+    "recompensa": "Cristal de luz de luna ×10",
+    "fechaInicio": "2026-12-22",
+    "fechaVencimiento": "2027-01-31",
+    "fuente": "Regalo de invierno D.G. / Baboo, 22 dic 2026. Caduca el 31 ene 2027 a las 10:59 (UTC-5)."
+  },
+  {
+    "code": "q2r6k9n4a8m5",
+    "recompensa": "Deseando estrella ×3, Kit de reparación ×3, Potenciador de crecimiento ×10",
+    "fechaInicio": "2026-12-21",
+    "fechaVencimiento": "2027-02-05",
+    "fuente": "Beneficio semanal D.G. / Baboo, 21 dic 2026. Caduca el 5 feb 2027 a las 10:59 (UTC-5)."
+  },
+  {
+    "code": "HAPPYHOUR",
+    "recompensa": "Cristal lunar ×50, Oro ×50.000, Perfume de sirena ×3, Atractor de peces sirena ×3, Kit de reparación ×5, Fertilizante de calidad ×10",
+    "fechaInicio": "2026-12-19",
+    "fechaVencimiento": "2027-01-31",
+    "fuente": "Regalo sorpresa de invierno, cuenta oficial @MyHeartopia, 19 dic 2026. Caduca el 31 ene 2027 a las 10:59 (UTC-5), 12:59 (Chile)."
+  },
+  {
+    "code": "n8a5q3m1r7k2",
+    "recompensa": "Deseando estrella ×3, Kit de reparación ×3, Potenciador de crecimiento ×10",
+    "fechaInicio": "2026-12-14",
+    "fechaVencimiento": "2027-02-05",
+    "fuente": "Beneficio semanal D.G., 14 dic 2026. Caduca el 5 feb 2027 a las 10:59 (UTC-5), 12:59 (Chile)."
+  },
+  {
+    "code": "k4m7a2r9q6n3",
+    "recompensa": "Deseando estrella ×3, Kit de reparación ×3, Potenciador de crecimiento ×10",
+    "fechaInicio": "2026-12-07",
+    "fechaVencimiento": "2027-02-05",
+    "fuente": "Beneficio semanal D.G. / Baboo, 7 dic 2026. Caduca el 5 feb 2027 a las 10:59 (UTC-5)."
+  },
+  {
+    "code": "WHIMSY12",
+    "recompensa": "Cristales Lunares ×300",
+    "fechaInicio": "2026-12-05",
+    "fechaVencimiento": "2027-01-03",
+    "fuente": "Código Heartopia WHIMSY12. Válido hasta 3 ene 2027 a las 16:59 (UTC-5) / 18:59 (Chile)."
+  },
+  {
+    "code": "MANAGE1205",
+    "recompensa": "Cristales Lunares ×100",
+    "fechaInicio": "2026-12-05",
+    "fechaVencimiento": "2027-01-03",
+    "fuente": "Código Heartopia MANAGE1205. Válido hasta 3 ene 2027 a las 16:59 (UTC-5) / 18:59 (Chile)."
+  },
+  {
+    "code": "HATOWINTER",
+    "recompensa": "Cristales Lunares ×100",
+    "fechaInicio": "2026-12-05",
+    "fechaVencimiento": "2027-01-03",
+    "fuente": "Código Heartopia HATOWINTER. Válido hasta 3 ene 2027 a las 16:59 (UTC-5) / 18:59 (Chile)."
+  },
+  {
+    "code": "BESTWISH26",
+    "recompensa": "Cristales Lunares ×100",
+    "fechaInicio": "2026-12-02",
+    "fechaVencimiento": "2027-01-03",
+    "fuente": "Código Heartopia BESTWISH26. Válido hasta 3 ene 2027 a las 16:59 (UTC-5) / 18:59 (Chile)."
+  },
+  {
+    "code": "r6q1m9a3n7k5",
+    "recompensa": "Estrella de los deseos ×3, Atractor de peces sirena ×3, Fertilizante ×10",
+    "fechaInicio": "2026-11-30",
+    "fechaVencimiento": "2026-12-03",
+    "fuente": "Beneficio semanal D.G., 30 nov 2026. Caduca el 3 dic 2026 a las 10:59 (UTC-5), 12:59 (Chile)."
+  },
+  {
+    "code": "GRATEFUL11",
+    "recompensa": "Cristal lunar×10",
+    "fechaInicio": "2026-11-26",
+    "fechaVencimiento": "2026-12-24",
+    "fuente": "Heartopia oficial"
+  },
+  {
+    "code": "a5n7k2q8r4m1",
+    "recompensa": "Estrella de los deseos ×3, Cola de sirena ×3, Fertilizante ×10",
+    "fechaInicio": "2026-11-23",
+    "fechaVencimiento": "2026-12-03",
+    "fuente": "Aportado 23 nov 2026. Misma recompensa que los códigos semanales de @MyHeartopia; vencimiento estimado 3 dic 2026 a las 12:59 (Chile) hasta confirmación oficial."
+  },
+  {
     "code": "letsgoall100",
     "recompensa": "Estrellas de Deseos ×10, Ramo arcoiris ×1, Gacha ×2",
     "fechaInicio": "2026-11-19",
     "fechaVencimiento": "2026-12-03",
     "fuente": "Cuenta oficial @MyHeartopia, 19 nov 2026. Caduca el 3 dic 2026 a las 12:59 (Chile)."
+  },
+  {
+    "code": "m3r9k6a4q2n7",
+    "recompensa": "Estrella de los deseos ×3, Cola de sirena ×3, Fertilizante ×10",
+    "fechaInicio": "2026-11-16",
+    "fechaVencimiento": "2026-12-03",
+    "fuente": "Cuenta oficial @MyHeartopia, 16 nov 2026. Caduca el 3 dic 2026 a las 12:59 (Chile)."
+  },
+  {
+    "code": "q8a2n7m5r3k9",
+    "recompensa": "Estrella de los deseos ×3, Cola de sirena ×3, Fertilizante ×10",
+    "fechaInicio": "2026-11-09",
+    "fechaVencimiento": "2026-12-03",
+    "fuente": "Cuenta oficial @MyHeartopia, 9 nov 2026. Caduca el 3 dic 2026 a las 12:59 (Chile)."
+  },
+  {
+    "code": "n1q6m4r9k8a2",
+    "recompensa": "Estrella de los deseos ×3, Cola de sirena ×3, Fertilizante ×10",
+    "fechaInicio": "2026-11-02",
+    "fechaVencimiento": "2026-12-03",
+    "fuente": "Cuenta oficial @MyHeartopia, 2 nov 2026. Caduca el 3 dic 2026 a las 12:59 (Chile)."
+  },
+  {
+    "code": "pumpkin2026",
+    "recompensa": "Semilla de calabaza ×10, Madera Liuliú ×2, Madera de Calidad ×5, Fertilizante de calidad ×10",
+    "fechaInicio": "2026-10-31",
+    "fechaVencimiento": "2026-11-30",
+    "fuente": "Cuenta oficial @MyHeartopia, 31 oct 2026. Caduca el 30 nov 2026 a las 12:59 (Chile)."
+  },
+  {
+    "code": "hangeulday1009",
+    "recompensa": "Estrella de los deseos ×10, Fluorita Pura ×2, Madera Liuliú ×2",
+    "fechaInicio": "2026-10-09",
+    "fechaVencimiento": "2026-11-30",
+    "fuente": "Cuenta oficial @Heartopiakr, 9 oct 2026. Caduca el 30 nov 2026 a las 12:59 (Chile)."
+  },
+  {
+    "code": "p7k5a3n9r2m8",
+    "recompensa": "Estrella de los deseos ×3, Cola de sirena ×3, Fertilizante ×10",
+    "fechaInicio": "2026-10-26",
+    "fechaVencimiento": "2026-12-03",
+    "fuente": "Cuenta oficial @MyHeartopia, 26 oct 2026. Caduca el 3 dic 2026 a las 12:59 (Chile)."
+  },
+  {
+    "code": "a4m8r2k7n6q5",
+    "recompensa": "Estrella de los deseos ×3, Cola de sirena ×3, Fertilizante ×10",
+    "fechaInicio": "2026-10-19",
+    "fechaVencimiento": "2026-12-03",
+    "fuente": "Cuenta oficial @MyHeartopia, 19 oct 2026. Caduca el 3 dic 2026 a las 12:59 (Chile)."
+  },
+  {
+    "code": "k9n3m5q1a7r4",
+    "recompensa": "Estrella de los deseos ×3, Cola de sirena ×3, Fertilizante ×10",
+    "fechaInicio": "2026-10-12",
+    "fechaVencimiento": "2026-12-03",
+    "fuente": "Cuenta oficial @MyHeartopia, 12 oct 2026. Caduca el 3 dic 2026 a las 12:59 (Chile)."
+  },
+  {
+    "code": "r2q7a4m9k3n6",
+    "recompensa": "Estrella de los deseos ×3, Cola de sirena ×3, Fertilizante ×10",
+    "fechaInicio": "2026-10-05",
+    "fechaVencimiento": "2026-12-03",
+    "fuente": "Cuenta oficial @MyHeartopia, 5 oct 2026. Caduca el 3 dic 2026 a las 12:59 (Chile)."
   }
 ]

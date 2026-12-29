@@ -12,11 +12,11 @@ object HobbyCatalog {
     const val AVES = "Observación de aves"
     const val INSECTOS = "Captura de insectos"
 
-    const val CAP_COCINA = 13
-    const val CAP_SIEMBRA = 13
-    const val CAP_PESCA = 14
-    const val CAP_AVES = 14
-    const val CAP_INSECTOS = 14
+    const val CAP_COCINA = 15
+    const val CAP_SIEMBRA = 15
+    const val CAP_PESCA = 15
+    const val CAP_AVES = 15
+    const val CAP_INSECTOS = 15
 
     val fixed: List<Hobby> = listOf(
         Hobby("hob-cocina", COCINA, maxLevel = CAP_COCINA),

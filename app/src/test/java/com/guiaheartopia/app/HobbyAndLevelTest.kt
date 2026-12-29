@@ -55,7 +55,7 @@ class HobbyAndLevelTest {
         assertFalse(CreatureAvailability.availableNow("Peces", 3, hobbies, timeAndWeatherOk = true))
         assertTrue(CreatureAvailability.availableNow("Peces", 2, hobbies, timeAndWeatherOk = true))
         assertFalse(CreatureAvailability.availableNow("Peces", 1, hobbies, timeAndWeatherOk = false))
-        assertTrue(CreatureAvailability.availableNow("Pájaros", 4, hobbies, timeAndWeatherOk = true))
+        assertTrue(CreatureAvailability.availableNow("Aves", 4, hobbies, timeAndWeatherOk = true))
         assertFalse(CreatureAvailability.availableNow("Insectos", 1, hobbies, timeAndWeatherOk = true))
         assertTrue(CreatureAvailability.availableNow("Fauna", 99, hobbies, timeAndWeatherOk = true))
         assertNull(HobbyCatalog.forCategory("Fauna"))
@@ -63,13 +63,13 @@ class HobbyAndLevelTest {
 
     @Test
     fun fixedCapsAreTheVerifiedOnes() {
-        assertEquals(13, HobbyCatalog.CAP_COCINA)
-        assertEquals(13, HobbyCatalog.CAP_SIEMBRA)
-        assertEquals(14, HobbyCatalog.CAP_PESCA)
-        assertEquals(14, HobbyCatalog.CAP_AVES)
-        assertEquals(14, HobbyCatalog.CAP_INSECTOS)
-        assertEquals(13, HobbyCatalog.fixed.first { it.id == "hob-cocina" }.maxLevel)
-        assertEquals(14, HobbyCatalog.fixed.first { it.id == "hob-insectos" }.maxLevel)
+        assertEquals(15, HobbyCatalog.CAP_COCINA)
+        assertEquals(15, HobbyCatalog.CAP_SIEMBRA)
+        assertEquals(15, HobbyCatalog.CAP_PESCA)
+        assertEquals(15, HobbyCatalog.CAP_AVES)
+        assertEquals(15, HobbyCatalog.CAP_INSECTOS)
+        assertEquals(15, HobbyCatalog.fixed.first { it.id == "hob-cocina" }.maxLevel)
+        assertEquals(15, HobbyCatalog.fixed.first { it.id == "hob-insectos" }.maxLevel)
     }
 
     @Test
@@ -78,7 +78,7 @@ class HobbyAndLevelTest {
             listOf(Hobby("hob-pesca", "Pesca", level = 8, maxLevel = 10, note = "río")),
         )
         val pesca = next.first { it.id == "hob-pesca" }
-        assertEquals(14, pesca.maxLevel)
+        assertEquals(15, pesca.maxLevel)
         assertEquals(8, pesca.level)
         assertEquals("río", pesca.note)
     }
@@ -89,8 +89,8 @@ class HobbyAndLevelTest {
             listOf(Hobby("hob-cocina", "Cocina", level = 20, maxLevel = 10)),
         )
         val cocina = next.first { it.id == "hob-cocina" }
-        assertEquals(13, cocina.maxLevel)
-        assertEquals(13, cocina.level)
+        assertEquals(15, cocina.maxLevel)
+        assertEquals(15, cocina.level)
     }
 
     @Test
@@ -102,18 +102,18 @@ class HobbyAndLevelTest {
         assertEquals(emptyMap<String, Int>(), HobbyCatalog.parseOverrides(null))
         assertEquals(emptyMap<String, Int>(), HobbyCatalog.parseOverrides("{"))
         val plain = HobbyCatalog.migrate(emptyList(), HobbyCatalog.parseOverrides(null))
-        assertEquals(14, plain.first { it.id == "hob-pesca" }.maxLevel)
+        assertEquals(15, plain.first { it.id == "hob-pesca" }.maxLevel)
     }
 
     @Test
     fun guideFilterReachesTheRealHobbyCap() {
-        assertEquals(14, HobbyCatalog.guideCap("Peces"))
-        assertEquals(14, HobbyCatalog.guideCap("Pájaros"))
-        assertEquals(14, HobbyCatalog.guideCap("Insectos"))
+        assertEquals(15, HobbyCatalog.guideCap("Peces"))
+        assertEquals(15, HobbyCatalog.guideCap("Pájaros"))
+        assertEquals(15, HobbyCatalog.guideCap("Insectos"))
         assertNull(HobbyCatalog.guideCap("Fauna"))
         val raw = java.io.File("src/main/assets/catalog/creatures.json").readText()
         val snail = Regex(""""name": "Caracol verde"[\s\S]*?"level": (\d+)""").find(raw)
-        assertEquals("14", snail?.groupValues?.get(1))
-        assertTrue(raw.contains(""""category": "Insectos""""))
+        assertEquals("15", snail?.groupValues?.get(1))
+        assertTrue(raw.contains("\"category\": \"Insectos\""))
     }
 }
