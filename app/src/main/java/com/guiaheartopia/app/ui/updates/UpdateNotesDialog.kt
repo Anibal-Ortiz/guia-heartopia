@@ -52,6 +52,9 @@ fun updateNotesFor(versionCode: Int): String = when (versionCode) {
     67 -> "Bienvenido a la versión 2.0.7 de WikiFan Heartopia: llega la actualización de contenido del 24 de " +
         "diciembre (nuevas criaturas, cultivos, flores y recetas) y vuelve a funcionar el filtro de " +
         "«Temporadas pasadas» en la guía de criaturas."
+    68 -> "Bienvenido a la versión 2.0.8 de WikiFan Heartopia: vuelve a mostrarse Huerto → Siembras con " +
+        "todos los cultivos de temporada (incluido el brócoli) y las recetas ya enseñan las imágenes de sus " +
+        "ingredientes, con el nombre como respaldo si falta algún dibujo."
     else -> "Novedades de la versión $versionCode de WikiFan Heartopia."
 }
 
